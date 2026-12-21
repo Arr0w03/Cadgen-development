@@ -1,0 +1,14 @@
+[
+  {
+    "feature_id": "Sketch1",
+    "type": "Sketch",
+    "depends_on": []
+  },
+  {
+    "feature_id": "Extrusion1",
+    "type": "Extrusion",
+    "depends_on": [
+      "Sketch1"
+    ]
+  }
+]

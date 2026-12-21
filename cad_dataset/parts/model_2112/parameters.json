@@ -1,0 +1,17 @@
+[
+  {
+    "name": "llg",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "avu",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "o6",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

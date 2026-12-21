@@ -1,0 +1,27 @@
+[
+  {
+    "name": "AGr",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module2",
+    "value_mm": 114.0,
+    "unit": "mm"
+  }
+]

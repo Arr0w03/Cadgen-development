@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sa",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "G0",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Lg",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

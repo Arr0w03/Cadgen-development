@@ -1,0 +1,22 @@
+[
+  {
+    "name": "JN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DDDD",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mE",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DW",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

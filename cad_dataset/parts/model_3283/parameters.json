@@ -1,0 +1,22 @@
+[
+  {
+    "name": "yj",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wV",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ow",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

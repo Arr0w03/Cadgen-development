@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Kc",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kUT",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wf",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vDu",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "XZ3N",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

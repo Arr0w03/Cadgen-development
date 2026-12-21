@@ -1,0 +1,17 @@
+[
+  {
+    "name": "al",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wJ",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hM",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

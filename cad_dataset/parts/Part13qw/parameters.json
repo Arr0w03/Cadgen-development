@@ -1,0 +1,42 @@
+[
+  {
+    "name": "fuv",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nav",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "md",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vV",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hN5",
+    "value_mm": 49.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ePT",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mnQ",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zN",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

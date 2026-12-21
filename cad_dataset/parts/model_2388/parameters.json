@@ -1,0 +1,12 @@
+[
+  {
+    "name": "fX",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mYp",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

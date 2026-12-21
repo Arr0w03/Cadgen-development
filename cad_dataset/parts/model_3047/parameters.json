@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Jd",
+    "value_mm": 0.5,
+    "unit": "mm"
+  },
+  {
+    "name": "QC",
+    "value_mm": 85.0,
+    "unit": "mm"
+  }
+]

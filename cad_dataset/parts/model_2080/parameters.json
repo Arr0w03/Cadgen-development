@@ -1,0 +1,57 @@
+[
+  {
+    "name": "r8",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Vk",
+    "value_mm": 89.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kL",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dL",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GFj",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oJ",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Nx",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "EC",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ib",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Er",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uj",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

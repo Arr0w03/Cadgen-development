@@ -1,0 +1,17 @@
+[
+  {
+    "name": "UHS",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zt",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zstX",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

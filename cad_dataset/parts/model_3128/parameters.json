@@ -1,0 +1,57 @@
+[
+  {
+    "name": "sh",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tpF",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dI",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qT",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CF",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CF",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Y4",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dh",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vF",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "WC",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QR",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

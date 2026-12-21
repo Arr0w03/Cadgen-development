@@ -1,0 +1,22 @@
+[
+  {
+    "name": "pCO",
+    "value_mm": 14.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ma",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YV",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OC",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

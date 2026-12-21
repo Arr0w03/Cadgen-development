@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Da",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AsZw",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rI",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UO",
+    "value_mm": 62.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oV",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zh",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Y3",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OHB",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "EQ",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "A2",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nJ",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UME",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "NJ",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

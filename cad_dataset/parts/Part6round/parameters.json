@@ -1,0 +1,22 @@
+[
+  {
+    "name": "HEA",
+    "value_mm": 95.0,
+    "unit": "mm"
+  },
+  {
+    "name": "P1M1E1",
+    "value_mm": 151.0,
+    "unit": "mm"
+  },
+  {
+    "name": "p0",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sS",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

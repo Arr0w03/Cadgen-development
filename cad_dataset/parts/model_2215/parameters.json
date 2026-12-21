@@ -1,0 +1,12 @@
+[
+  {
+    "name": "SO",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xQ",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

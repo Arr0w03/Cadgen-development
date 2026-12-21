@@ -1,0 +1,22 @@
+[
+  {
+    "name": "UzV",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "liK",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Px",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Nw",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

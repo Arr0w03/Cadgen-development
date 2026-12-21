@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Rj",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ca",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ch",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

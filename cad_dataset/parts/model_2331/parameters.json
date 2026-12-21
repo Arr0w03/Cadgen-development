@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Wff",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ED",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YC",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "r9",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

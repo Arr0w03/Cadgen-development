@@ -1,0 +1,22 @@
+[
+  {
+    "name": "pq",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nb",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hd",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jSU",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

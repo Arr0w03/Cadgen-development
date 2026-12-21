@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Eo",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Vm",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aeT",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Tm",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "w9",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tkZ",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "XS",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Bt",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

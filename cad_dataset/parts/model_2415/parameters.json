@@ -1,0 +1,52 @@
+[
+  {
+    "name": "jTv",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bW",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ET",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vt5",
+    "value_mm": 27.0,
+    "unit": "mm"
+  },
+  {
+    "name": "it",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GM",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "C5",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QY",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xY",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xY",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "MI",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nf",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AtV",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "NL",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "su",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

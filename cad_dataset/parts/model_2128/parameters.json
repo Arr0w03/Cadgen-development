@@ -1,0 +1,27 @@
+[
+  {
+    "name": "mjj",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qa",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "l7uA",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sI",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hu",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

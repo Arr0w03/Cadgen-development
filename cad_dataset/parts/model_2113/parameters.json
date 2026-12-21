@@ -1,0 +1,12 @@
+[
+  {
+    "name": "OC",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gN",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

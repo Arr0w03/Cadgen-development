@@ -1,0 +1,32 @@
+[
+  {
+    "name": "_O",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ss",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ms",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "is",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_s",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Qb",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

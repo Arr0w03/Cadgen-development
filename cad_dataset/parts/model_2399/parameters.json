@@ -1,0 +1,22 @@
+[
+  {
+    "name": "xg",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Gc",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Cs7",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gq4",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

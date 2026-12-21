@@ -1,0 +1,17 @@
+[
+  {
+    "name": "hg",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "N9sy",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vS",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

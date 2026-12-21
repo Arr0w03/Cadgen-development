@@ -1,0 +1,17 @@
+[
+  {
+    "name": "av",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RL",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Cn",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

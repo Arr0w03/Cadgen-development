@@ -1,0 +1,52 @@
+[
+  {
+    "name": "ZbsVHO",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "O_",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ag",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oX",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DC",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "NIEA",
+    "value_mm": 951.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module2",
+    "value_mm": 38.0,
+    "unit": "mm"
+  }
+]

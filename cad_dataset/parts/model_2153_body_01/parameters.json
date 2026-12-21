@@ -1,0 +1,32 @@
+[
+  {
+    "name": "oV",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ES",
+    "value_mm": 43.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gv",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

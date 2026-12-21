@@ -1,0 +1,630 @@
+{
+  "part_id": "cylinder_part",
+  "units": "mm",
+  "source": "",
+  "measurements": {
+    "bbox_mm": [
+      50.0,
+      50.0,
+      40.0
+    ],
+    "bbox_min_mm": [
+      -25.0,
+      -25.0,
+      -20.0
+    ],
+    "faces": 256,
+    "watertight": true,
+    "area_mm2": 10201.348,
+    "base_axis": "Z",
+    "base_axis_area_fraction": 0.3843,
+    "canonical_transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "strategy": "feature_graph",
+    "feature_graph": {
+      "part_id": "cylinder_part",
+      "base": {
+        "type": "revolve",
+        "profile": "circle",
+        "thickness": 40.0,
+        "radius": 25.0,
+        "axis": "Z",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "outline_pts": 5,
+        "outline": [
+          [
+            -20.0,
+            0.0
+          ],
+          [
+            20.0,
+            0.0
+          ],
+          [
+            20.0,
+            25.0
+          ],
+          [
+            -20.0,
+            25.0
+          ],
+          [
+            -20.0,
+            0.0
+          ]
+        ],
+        "parameters": {
+          "r_outer": 25.0,
+          "length": 40.0,
+          "axis": "Z",
+          "z0": -20.0,
+          "z1": 20.0,
+          "r_inner": 0.0
+        }
+      },
+      "features": [],
+      "metadata": {
+        "part_id": "cylinder_part",
+        "classification": "revolve_axisymmetric",
+        "extents_mm": [
+          50.0,
+          50.0,
+          40.0
+        ],
+        "bounds_mm": [
+          [
+            -25.0,
+            -25.0,
+            -20.0
+          ],
+          [
+            25.0,
+            25.0,
+            20.0
+          ]
+        ],
+        "revolve_axis": "Z",
+        "mesh_analysis": {
+          "bounding_box": {
+            "x": 50.0,
+            "y": 50.0,
+            "z": 40.0,
+            "bounds": [
+              [
+                -25.0,
+                -25.0,
+                -20.0
+              ],
+              [
+                25.0,
+                25.0,
+                20.0
+              ]
+            ]
+          },
+          "dimensions": {
+            "overall_length": 50.0,
+            "overall_width": 50.0,
+            "overall_height": 40.0
+          },
+          "dominant_planes": [
+            {
+              "id": "P01",
+              "normal": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "offset": 20.0,
+              "orientation": "XY",
+              "area": 1960.34,
+              "z": -20.0,
+              "centroid": [
+                0.0,
+                0.0,
+                -20.0
+              ],
+              "is_base_candidate": false,
+              "face_count": 64
+            },
+            {
+              "id": "P02",
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "offset": 20.0,
+              "orientation": "XY",
+              "area": 1960.34,
+              "z": 20.0,
+              "centroid": [
+                0.0,
+                0.0,
+                20.0
+              ],
+              "is_base_candidate": false,
+              "face_count": 64
+            }
+          ],
+          "cylinders": [],
+          "cones": [],
+          "holes": [],
+          "pockets": [],
+          "ribs": [],
+          "fillets": [
+            {
+              "id": "FIL01",
+              "radius": 1.6,
+              "edge_type": "transition",
+              "edge_count": 64,
+              "confidence": 0.9
+            }
+          ],
+          "symmetry": {
+            "x_plane": 1.0,
+            "y_plane": 1.0,
+            "z_plane": 1.0,
+            "is_symmetric": true
+          },
+          "patterns": {
+            "circular": [],
+            "rectangular": []
+          },
+          "topology": {
+            "base_surface_id": "P01",
+            "supported_features": [],
+            "contained_features": {}
+          },
+          "face_coverage": {
+            "segmented_faces": 128,
+            "total_faces": 256,
+            "coverage_ratio": 0.5
+          }
+        },
+        "topology": {
+          "base_surface_id": "P01",
+          "supported_features": [],
+          "contained_features": {}
+        },
+        "face_coverage": {
+          "segmented_faces": 128,
+          "total_faces": 256,
+          "coverage_ratio": 0.5
+        },
+        "feature_candidates": [
+          {
+            "id": "Base_Extrude",
+            "feature_type": "base_extrude",
+            "category": "base",
+            "operation": "base",
+            "provenance": "OBSERVED",
+            "confidence": 0.98,
+            "primitive_shape": "custom",
+            "parameters": {
+              "thickness": 40.0,
+              "width": 50.0,
+              "length": 50.0,
+              "cx": 0.0,
+              "cy": 0.0,
+              "cz": 0.0,
+              "profile_type": "polygon_contour",
+              "outline": [
+                [
+                  -0.0,
+                  -25.0
+                ],
+                [
+                  2.4504,
+                  -24.8796
+                ],
+                [
+                  4.8773,
+                  -24.5196
+                ],
+                [
+                  7.2571,
+                  -23.9235
+                ],
+                [
+                  9.5671,
+                  -23.097
+                ],
+                [
+                  11.7849,
+                  -22.048
+                ],
+                [
+                  13.8893,
+                  -20.7867
+                ],
+                [
+                  15.8598,
+                  -19.3253
+                ],
+                [
+                  17.6777,
+                  -17.6777
+                ],
+                [
+                  19.3253,
+                  -15.8598
+                ],
+                [
+                  20.7867,
+                  -13.8893
+                ],
+                [
+                  22.048,
+                  -11.7849
+                ],
+                [
+                  23.097,
+                  -9.5671
+                ],
+                [
+                  23.9235,
+                  -7.2571
+                ],
+                [
+                  24.5196,
+                  -4.8773
+                ],
+                [
+                  24.8796,
+                  -2.4504
+                ],
+                [
+                  25.0,
+                  0.0
+                ],
+                [
+                  24.8796,
+                  2.4504
+                ],
+                [
+                  24.5196,
+                  4.8773
+                ],
+                [
+                  23.9235,
+                  7.2571
+                ],
+                [
+                  23.097,
+                  9.5671
+                ],
+                [
+                  22.048,
+                  11.7849
+                ],
+                [
+                  20.7867,
+                  13.8893
+                ],
+                [
+                  19.3253,
+                  15.8598
+                ],
+                [
+                  17.6777,
+                  17.6777
+                ],
+                [
+                  15.8598,
+                  19.3253
+                ],
+                [
+                  13.8893,
+                  20.7867
+                ],
+                [
+                  11.7849,
+                  22.048
+                ],
+                [
+                  9.5671,
+                  23.097
+                ],
+                [
+                  7.2571,
+                  23.9235
+                ],
+                [
+                  4.8773,
+                  24.5196
+                ],
+                [
+                  2.4504,
+                  24.8796
+                ],
+                [
+                  0.0,
+                  25.0
+                ],
+                [
+                  -2.4504,
+                  24.8796
+                ],
+                [
+                  -4.8773,
+                  24.5196
+                ],
+                [
+                  -7.2571,
+                  23.9235
+                ],
+                [
+                  -9.5671,
+                  23.097
+                ],
+                [
+                  -11.7849,
+                  22.048
+                ],
+                [
+                  -13.8893,
+                  20.7867
+                ],
+                [
+                  -15.8598,
+                  19.3253
+                ],
+                [
+                  -17.6777,
+                  17.6777
+                ],
+                [
+                  -19.3253,
+                  15.8598
+                ],
+                [
+                  -20.7867,
+                  13.8893
+                ],
+                [
+                  -22.048,
+                  11.7849
+                ],
+                [
+                  -23.097,
+                  9.5671
+                ],
+                [
+                  -23.9235,
+                  7.2571
+                ],
+                [
+                  -24.5196,
+                  4.8773
+                ],
+                [
+                  -24.8796,
+                  2.4504
+                ],
+                [
+                  -25.0,
+                  0.0
+                ],
+                [
+                  -24.8796,
+                  -2.4504
+                ],
+                [
+                  -24.5196,
+                  -4.8773
+                ],
+                [
+                  -23.9235,
+                  -7.2571
+                ],
+                [
+                  -23.097,
+                  -9.5671
+                ],
+                [
+                  -22.048,
+                  -11.7849
+                ],
+                [
+                  -20.7867,
+                  -13.8893
+                ],
+                [
+                  -19.3253,
+                  -15.8598
+                ],
+                [
+                  -17.6777,
+                  -17.6777
+                ],
+                [
+                  -15.8598,
+                  -19.3253
+                ],
+                [
+                  -13.8893,
+                  -20.7867
+                ],
+                [
+                  -11.7849,
+                  -22.048
+                ],
+                [
+                  -9.5671,
+                  -23.097
+                ],
+                [
+                  -7.2571,
+                  -23.9235
+                ],
+                [
+                  -4.8773,
+                  -24.5196
+                ],
+                [
+                  -2.4504,
+                  -24.8796
+                ]
+              ],
+              "axis": "Z"
+            },
+            "evidence": "Dominant planar floor P01 with area 1960.3 mm^2",
+            "note": "Planar foundational solid plate"
+          },
+          {
+            "id": "Fillet_FIL01",
+            "feature_type": "fillet",
+            "category": "dressup",
+            "operation": "dress",
+            "provenance": "INFERRED",
+            "confidence": 0.9,
+            "primitive_shape": "custom",
+            "parameters": {
+              "radius": 1.6,
+              "edge_type": "transition",
+              "edge_count": 64
+            },
+            "parent_id": "Base_Extrude",
+            "evidence": "Edge curvature analysis: 64 fillet edges with R=1.6mm",
+            "note": "Targeted edge blend R=1.6mm (never all edges)"
+          }
+        ]
+      }
+    },
+    "rejected_fake_details_count": 0,
+    "quality_gate": {
+      "tier": "TIER_A_NATIVE_PARAMETRIC",
+      "verdict": "PASS",
+      "gated_rejection": false,
+      "reason": "PASS: Native Parametric CAD (IoU: 0.9979, Detail: 0.9979, Curv RMSE: 0.0000)",
+      "composite_score": 0.9877,
+      "volume_deviation_pct": 0.21
+    },
+    "gated_status": "ACCEPTED",
+    "gated_reason": "PASS: Native Parametric CAD (IoU: 0.9979, Detail: 0.9979, Curv RMSE: 0.0000)",
+    "source_filename": "cylinder_part.stl",
+    "sha256": "b7f258b2776b959061ccf3cf4f68062362dc33137141efbb043f554b2e96ca5a",
+    "extents_mm": [
+      50.0,
+      50.0,
+      40.0
+    ],
+    "bounds_mm": [
+      [
+        -25.0,
+        -25.0,
+        -20.0
+      ],
+      [
+        25.0,
+        25.0,
+        20.0
+      ]
+    ],
+    "geometry_classification": "prismatic",
+    "classification_confidence": 0.96,
+    "mesh_signature": {
+      "volume_mm3": 78413.71,
+      "area_mm2": 10201.35,
+      "sphericity": 0.8685,
+      "elongation": 1.25,
+      "flatness": 1.25,
+      "max_circularity": 1.0,
+      "components": 1,
+      "fill_ratio": 0.7841
+    },
+    "design_recipe_prior": {
+      "category": "learned_rl_cylinder_part",
+      "recommended_base": "Revolve",
+      "recipe": [
+        "Revolve"
+      ],
+      "confidence": 0.6145,
+      "notes": "Learned from high-reward RL training trajectory on cylinder_part (reward 61.5)",
+      "details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    "retrieved_reference_parts": [
+      "goldPart28",
+      "goldPart45",
+      "model_1319",
+      "model_2000",
+      "model_2002"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Base_Revolve",
+      "op": "base",
+      "confidence": 0.95,
+      "note": "Revolve cylinder R=25.00, H=40.00 along Z axis",
+      "pattern": null,
+      "mirror": null,
+      "features": [
+        {
+          "outline": [
+            [
+              -20.0,
+              0.0
+            ],
+            [
+              20.0,
+              0.0
+            ],
+            [
+              20.0,
+              25.0
+            ],
+            [
+              -20.0,
+              25.0
+            ],
+            [
+              -20.0,
+              0.0
+            ]
+          ],
+          "z_from": -20.0,
+          "z_to": 20.0,
+          "holes": [],
+          "kind": "revolve"
+        }
+      ]
+    }
+  ]
+}

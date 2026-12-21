@@ -1,0 +1,17 @@
+[
+  {
+    "name": "PM",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "z6a",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TE",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

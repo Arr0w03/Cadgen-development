@@ -1,0 +1,32 @@
+[
+  {
+    "name": "JBx",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zt",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qM",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AB",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mX",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Co",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Ez",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "eO",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fY",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

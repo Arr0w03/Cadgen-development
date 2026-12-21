@@ -1,0 +1,17 @@
+[
+  {
+    "name": "vz",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "FC",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "SwN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "gz",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oj",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cp",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ra",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sg",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

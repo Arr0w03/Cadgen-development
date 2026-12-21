@@ -1,0 +1,22 @@
+[
+  {
+    "name": "MB",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uv",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pS",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uOO",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

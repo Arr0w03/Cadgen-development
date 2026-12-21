@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ts",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GdE",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

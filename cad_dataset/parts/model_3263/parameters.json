@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Cf",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ob",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tf",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ki",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "yN",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "BA",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lbN5",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bb",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Bh",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uZ",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

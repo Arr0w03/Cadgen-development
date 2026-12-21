@@ -1,0 +1,17 @@
+[
+  {
+    "name": "nv",
+    "value_mm": 26.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dPK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aN",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

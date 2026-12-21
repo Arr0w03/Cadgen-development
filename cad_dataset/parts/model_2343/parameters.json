@@ -1,0 +1,17 @@
+[
+  {
+    "name": "xI",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "z3",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "L6",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

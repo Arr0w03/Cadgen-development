@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Ztv",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "FCB",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sz",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vJ",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "D9",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

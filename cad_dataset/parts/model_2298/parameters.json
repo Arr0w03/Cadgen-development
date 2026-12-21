@@ -1,0 +1,17 @@
+[
+  {
+    "name": "ZW",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qv",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LY",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

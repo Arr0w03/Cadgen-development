@@ -1,0 +1,17 @@
+[
+  {
+    "name": "ck",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ee",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zt",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

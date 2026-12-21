@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Ks",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DG",
+    "value_mm": 6.0,
+    "unit": "mm"
+  }
+]

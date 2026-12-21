@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Dm",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Bp",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "NG",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ek",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pz",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Block any commit that stages a credential. See scripts_secret_scan.py.
+python scripts_secret_scan.py || exit 1

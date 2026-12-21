@@ -1,0 +1,42 @@
+[
+  {
+    "name": "gyJ",
+    "value_mm": 88.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kL",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kF",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QO",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "X1",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "U2",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "s0",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "y2n",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

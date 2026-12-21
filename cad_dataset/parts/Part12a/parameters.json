@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ge",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "HL",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sS",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_z3z",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Q9",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CT",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

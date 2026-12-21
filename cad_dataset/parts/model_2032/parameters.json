@@ -1,0 +1,37 @@
+[
+  {
+    "name": "hN",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sP",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "isv",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hi",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fm",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UY",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

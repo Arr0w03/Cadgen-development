@@ -1,0 +1,22 @@
+[
+  {
+    "name": "oR",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Orc",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Os",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "m3",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "sN",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wj",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "NQ",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wO",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "e_",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Sg",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

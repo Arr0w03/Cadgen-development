@@ -1,0 +1,22 @@
+[
+  {
+    "name": "RN",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Zf",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "WG",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CE",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

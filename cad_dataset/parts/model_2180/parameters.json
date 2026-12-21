@@ -1,0 +1,27 @@
+[
+  {
+    "name": "op",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ol",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qT",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "j7",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "G1",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

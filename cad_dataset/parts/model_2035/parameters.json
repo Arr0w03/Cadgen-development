@@ -1,0 +1,12 @@
+[
+  {
+    "name": "HA",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fv",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

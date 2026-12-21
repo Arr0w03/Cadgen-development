@@ -1,0 +1,27 @@
+[
+  {
+    "name": "sv",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ufd",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "FE",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sCc",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AEn",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

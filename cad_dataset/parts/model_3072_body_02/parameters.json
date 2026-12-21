@@ -1,0 +1,47 @@
+[
+  {
+    "name": "yU",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "f2",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zfdw",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "x6z",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xm3_",
+    "value_mm": 52.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hp",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

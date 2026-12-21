@@ -1,0 +1,27 @@
+[
+  {
+    "name": "rL",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ty",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OA",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OA",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OA",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

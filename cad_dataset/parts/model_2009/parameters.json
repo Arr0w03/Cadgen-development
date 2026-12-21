@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Bh",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ch",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VS",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

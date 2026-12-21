@@ -1,0 +1,27 @@
+[
+  {
+    "name": "ze0",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "G_",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "D9Z",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "u2",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "z6",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

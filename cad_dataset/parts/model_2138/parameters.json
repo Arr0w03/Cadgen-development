@@ -1,0 +1,42 @@
+[
+  {
+    "name": "OE",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "y_",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ic",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "k05",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "N3",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zL",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ZN",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LE",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

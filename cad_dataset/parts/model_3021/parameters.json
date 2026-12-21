@@ -1,0 +1,17 @@
+[
+  {
+    "name": "rO",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ho",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Aa",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

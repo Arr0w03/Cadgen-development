@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Om",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "KM",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

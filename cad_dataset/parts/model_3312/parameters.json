@@ -1,0 +1,37 @@
+[
+  {
+    "name": "CBWg",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ed",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "o1_",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wL",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cK",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Tc",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gW",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ez",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fJ",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "x3VZ",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ptm",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Gy",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mc",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ve",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "or_",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zXR",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Rf",
+    "value_mm": 53.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wz",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AC",
+    "value_mm": 44.0,
+    "unit": "mm"
+  }
+]

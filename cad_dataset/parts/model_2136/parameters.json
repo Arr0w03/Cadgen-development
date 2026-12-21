@@ -1,0 +1,27 @@
+[
+  {
+    "name": "fvAB",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sB",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LC",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qX",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gN",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

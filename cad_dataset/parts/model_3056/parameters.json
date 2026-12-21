@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ou_",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "a3c",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sg",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "E1",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Gn",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "FN",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

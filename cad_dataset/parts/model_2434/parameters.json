@@ -1,0 +1,17 @@
+[
+  {
+    "name": "d0",
+    "expression": "100.0 mm",
+    "value_mm": 100.0
+  },
+  {
+    "name": "d1",
+    "expression": "100.0 mm",
+    "value_mm": 100.0
+  },
+  {
+    "name": "d2",
+    "expression": "10.0 mm",
+    "value_mm": 10.0
+  }
+]

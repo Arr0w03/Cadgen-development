@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/cg-icon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/cg-icon.png">
+<link rel="apple-touch-icon" href="/assets/cg-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CadGen — CAD workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;550;600;650;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/workspace.css">
+</head><body>
+<div id="buildModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span id="modalTitle" class="modal-title">Build in Inventor</span>
+      <button aria-label="Close dialog" id="modalClose" class="modal-close">×</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-footer">
+      <button id="modalCopy" class="sm">⧉ Copy Macro</button>
+      <button id="modalDl" class="sm">Download .vba</button>
+      <button id="modalDlIpt" class="sm primary" style="display:none;">Download .ipt Part</button>
+      <button id="modalOk" class="sm">Close</button>
+    </div>
+  </div>
+</div>
+
+<header class="app-header">
+  <a class="brand-home" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" class="brand-icon" width="38" height="40" alt=""></a>
+  <span class="header-divider"></span><span class="workspace-title">Workspace</span>
+  
+  <div class="header-actions"><button id="commands" class="command-trigger" aria-haspopup="dialog">Search commands <kbd>⌘ K</kbd></button><span id="connection" class="connection">Connecting</span><button class="primary" data-upload><span aria-hidden="true">＋</span> Import STL</button></div>
+  <input type="file" id="file" accept=".stl" multiple hidden>
+</header>
+<main class="app-shell">
+  <aside id="left" aria-label="Imported files">
+    <div class="sidebar-heading"><h2>Your parts</h2><span id="queueCount" class="count">0</span></div>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="partSearch" type="search" placeholder="Find a part" aria-label="Find a part"></label>
+    <div id="list"></div>
+    <button class="import-tile" data-upload><span aria-hidden="true">＋</span> Add STL files</button>
+    <div class="sidebar-bottom"><span class="small-cube" aria-hidden="true">◇</span><div><strong>One part. Every detail.</strong><p>Import, inspect, and iterate.</p></div></div>
+  </aside>
+  <section id="mid" aria-label="Model workspace">
+    <div class="document-bar"><div><span class="document-label">Current part</span><h1 id="hdrPart">Untitled workspace</h1></div><div class="document-actions"><button id="focusMode" class="sm" aria-pressed="false">Focus view</button><span class="file-type">STL</span></div></div><div class="part-overview" aria-label="Part overview"><div><span>Source dimensions</span><strong id="overviewSize">—</strong></div><div><span>Recognized features</span><strong id="overviewFeatures">—</strong></div><div><span>Estimated shape fit</span><strong id="overviewFit">—</strong></div></div>
+    <div class="canvas-shell">
+      <div class="viewer-toolbar"><span class="source-label"><span aria-hidden="true">◇</span> Source mesh</span><div class="viewer-controls"><label class="camera-select"><span class="sr-only">Camera view</span><select id="cameraView" disabled><option value="iso">Isometric</option><option value="front">Front</option><option value="top">Top</option><option value="right">Right</option></select></label><button id="gridToggle" class="sm" aria-pressed="true" disabled>Grid</button><button id="fit" class="sm" title="Fit model to view" disabled>Fit view</button><button id="wire" class="sm" aria-pressed="false" disabled>Wireframe</button><button id="rotate" class="sm" aria-pressed="false" disabled>Auto rotate</button></div></div>
+      <div id="view">
+        <div id="viewEmpty"><div class="welcome-art"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="A wireframe mesh becoming a silver mechanical part"></div><h2>A new dimension<br><span>for your next part.</span></h2><p>Bring your STL. Explore the geometry.<br>Make it your own in Inventor.</p><button class="primary" data-upload>Import your first STL <span aria-hidden="true">↗</span></button><span class="drop-hint">or drop files anywhere · multiple files supported</span><button id="sample" class="sample-link">Try a sample part <span aria-hidden="true">→</span></button></div>
+        <div id="drop">Release to import your STL files</div>
+        <div id="viewNote"></div><div id="stages" aria-live="polite"></div>
+        <div class="orbit-hint">Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Right-drag to pan</div>
+      </div>
+    </div>
+    <div class="workspace-status"><span id="geoMeta" role="status">Ready when you are</span><span class="units">Millimeters</span></div>
+  </section>
+  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="380" aria-valuemax="1000" aria-valuenow="420" tabindex="0"></div><aside id="right" aria-label="Reconstruction inspector">
+    <div class="inspector-heading"><h2>Reconstruction</h2><span class="subtle-dot" aria-hidden="true"></span></div>
+    <div class="inspector-tabs" role="tablist" aria-label="Reconstruction results"><button role="tab" id="features-tab" aria-controls="features-panel" aria-selected="true" tabindex="0">Features</button><button role="tab" id="quality-tab" aria-controls="quality-panel" aria-selected="false" tabindex="-1">Quality</button><button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">Code</button></div>
+    <section id="features-panel" class="inspector-panel" role="tabpanel" aria-labelledby="features-tab"><div id="treeWrap"><div class="panel-summary"><span>Feature tree</span><span id="treeMeta"></span></div><div id="tree"></div></div><div id="insp"></div></section>
+    <section id="quality-panel" class="inspector-panel" role="tabpanel" aria-labelledby="quality-tab" hidden><div id="qualityEmpty" class="inspector-empty"><span aria-hidden="true">◎</span><h3>Confidence, with context.</h3><p>Geometry checks will appear here after reconstruction.</p></div><div id="metricsHud" class="metrics-hud"></div><div class="validation-scope"><strong>Estimated reconstruction</strong><p>These checks evaluate the internal feature model. Native Inventor geometry has not been independently verified here.</p></div><div class="quality-actions"><button id="btnCheck" disabled>Validate features</button><button id="btnRefine" disabled>Refine result</button></div><p class="quality-note">Scores compare the reconstructed geometry with your mesh. Review them before using a part.</p></section>
+    <section id="code-panel" class="inspector-panel" role="tabpanel" aria-labelledby="code-tab" hidden>
+      <div class="editor-toolbar"><div class="editor-file"><span class="file-symbol" aria-hidden="true">{ }</span><div><strong id="codeFilename">Inventor macro</strong><span id="codeMeta">VBA · Read only</span></div></div><button id="expandCode" class="sm" aria-pressed="false">Expand</button></div>
+      <div class="editor-options"><div class="font-controls" aria-label="Code font size"><button id="codeSmaller" aria-label="Decrease code font size">A−</button><span id="codeFontSize">15</span><button id="codeLarger" aria-label="Increase code font size">A+</button></div><button id="wrapCode" class="sm" aria-pressed="true">Wrap lines</button><button id="copy" class="sm" disabled>Copy code</button></div>
+      <div id="code" class="code-editor wrap-lines" tabindex="0" role="region" aria-label="Generated VBA source code"></div>
+      <div class="editor-status"><span>Visual Basic · Read only</span><span id="codeState">Waiting for a part</span></div>
+    </section>
+    <div class="export-panel"><div><strong>Autodesk Inventor</strong><p id="inventorStatus">Checking connection…</p></div><button id="dl" class="primary" disabled>Download VBA <span aria-hidden="true">↓</span></button><button id="dlIpt" class="primary" style="display:none;" disabled>Download IPT <span aria-hidden="true">↓</span></button><button id="reportDownload" disabled>Download review report <span aria-hidden="true">↓</span></button><button id="btnBuild" disabled>Build in Inventor <span aria-hidden="true">↗</span></button></div>
+  </aside>
+</main>
+<dialog id="commandPalette" aria-labelledby="commandTitle"><div class="palette-heading"><h2 id="commandTitle">What would you like to do?</h2><button id="closeCommands" aria-label="Close commands">×</button></div><label class="command-search"><span class="sr-only">Search workspace commands</span><input id="commandSearch" type="search" placeholder="Search actions, views, and results…" autocomplete="off"></label><div id="commandResults"></div><div class="palette-footer">↑ ↓ to navigate <span>Enter to run</span><kbd>Esc</kbd> to close</div></dialog>
+<div id="toast" role="status"></div>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script type="module" src="/workspace.js"></script>
+</body></html>

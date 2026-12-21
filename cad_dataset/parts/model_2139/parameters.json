@@ -1,0 +1,32 @@
+[
+  {
+    "name": "nG",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jFA",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module2",
+    "value_mm": 37.0,
+    "unit": "mm"
+  }
+]

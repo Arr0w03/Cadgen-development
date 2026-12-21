@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Hw",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "h9",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "d4",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Jc",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VJ2",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "XqT",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Vl",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "I7",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wW",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "MF",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

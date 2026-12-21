@@ -1,0 +1,37 @@
+[
+  {
+    "name": "tc",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nC",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nX",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oC",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "EQ",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zpH",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fu",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

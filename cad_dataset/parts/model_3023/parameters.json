@@ -1,0 +1,37 @@
+[
+  {
+    "name": "AoL",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ut",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "beH",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "yT",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dE",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gL",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fq",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

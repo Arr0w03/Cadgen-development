@@ -1,0 +1,57 @@
+[
+  {
+    "name": "xI",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "or5G",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Q0",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jp",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "G8",
+    "value_mm": 89878.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tS",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nh",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

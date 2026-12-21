@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Pw",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RzE",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zJ_",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Og",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kc",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Kc",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rQ",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Gg76",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DCT",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ch",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_J",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Qi",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hC",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lu",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nB",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sr",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hq",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nKxU",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UT",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

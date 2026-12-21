@@ -1,0 +1,37 @@
+[
+  {
+    "name": "d7",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nMK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Bu",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aK",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uQ",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aC",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "WN",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

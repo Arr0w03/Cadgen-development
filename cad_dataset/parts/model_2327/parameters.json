@@ -1,0 +1,42 @@
+[
+  {
+    "name": "G_",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "E1",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wi",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RNf",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lV",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lA",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "PQ",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mlF",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

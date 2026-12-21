@@ -1,0 +1,27 @@
+[
+  {
+    "name": "xI",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "t7",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "H1",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "R5",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "G1",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

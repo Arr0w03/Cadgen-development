@@ -1,0 +1,37 @@
+[
+  {
+    "name": "N4",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gz",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "t8",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jo",
+    "value_mm": 18.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QTo",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wHF",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ia",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

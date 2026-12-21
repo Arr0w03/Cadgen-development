@@ -1,0 +1,17 @@
+[
+  {
+    "name": "GN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gxn",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OO",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

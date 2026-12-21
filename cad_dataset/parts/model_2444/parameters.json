@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Cf",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nF",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "E3m",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

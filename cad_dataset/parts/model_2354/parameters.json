@@ -1,0 +1,12 @@
+[
+  {
+    "name": "pt",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RCC",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

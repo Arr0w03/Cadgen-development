@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Tv",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lRMIEA",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hq",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

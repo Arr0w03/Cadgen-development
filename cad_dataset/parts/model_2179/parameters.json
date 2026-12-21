@@ -1,0 +1,32 @@
+[
+  {
+    "name": "gv",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pa",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Pd",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zi",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UL",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UL",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

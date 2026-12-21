@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Ns",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ry",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

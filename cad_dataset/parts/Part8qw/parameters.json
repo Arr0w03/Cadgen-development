@@ -1,0 +1,27 @@
+[
+  {
+    "name": "An",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "HV",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QME",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oPvOAd",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RMIEA",
+    "value_mm": 951.0,
+    "unit": "mm"
+  }
+]

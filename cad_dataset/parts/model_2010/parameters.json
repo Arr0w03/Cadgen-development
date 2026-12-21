@@ -1,0 +1,42 @@
+[
+  {
+    "name": "e3",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "if",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jzoC",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ib",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qE",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vt",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "i1",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cu",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

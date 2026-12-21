@@ -1,0 +1,22 @@
+[
+  {
+    "name": "nV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zt",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rYh",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nz",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

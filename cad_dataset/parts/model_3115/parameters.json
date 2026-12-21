@@ -1,0 +1,27 @@
+[
+  {
+    "name": "xGp",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Vq",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "D0",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kx",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sU",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "ZM",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pq",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "t1",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sG",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ub",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sd",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lU",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "T6",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ziv",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

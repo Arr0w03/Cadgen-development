@@ -1,0 +1,22 @@
+[
+  {
+    "name": "ME",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "MX",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "s5",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DA",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

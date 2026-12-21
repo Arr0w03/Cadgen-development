@@ -1,0 +1,47 @@
+[
+  {
+    "name": "sc",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cP",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "v5",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uT",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vgz",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Sa",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bt",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xt",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xt",
+    "value_mm": 6.0,
+    "unit": "mm"
+  }
+]

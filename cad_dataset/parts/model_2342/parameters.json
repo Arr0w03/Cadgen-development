@@ -1,0 +1,17 @@
+[
+  {
+    "name": "pT",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LU",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ZBH",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,981 @@
+{
+  "part_id": "flanged_mount_plate",
+  "units": "mm",
+  "source": "",
+  "measurements": {
+    "bbox_mm": [
+      100.0,
+      70.0,
+      10.0
+    ],
+    "bbox_min_mm": [
+      -50.0,
+      -35.0,
+      0.0
+    ],
+    "faces": 1312,
+    "watertight": true,
+    "area_mm2": 17872.752,
+    "base_axis": "Z",
+    "base_axis_area_fraction": 0.7043,
+    "canonical_transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "strategy": "feature_graph",
+    "feature_graph": {
+      "part_id": "flanged_mount_plate",
+      "base": {
+        "type": "extrusion",
+        "profile": "polygon_contour",
+        "width": 100.0,
+        "height": 70.0,
+        "thickness": 10.0,
+        "axis": "Z",
+        "origin": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "outline_pts": 4,
+        "outline": [
+          [
+            -50.0,
+            -35.0
+          ],
+          [
+            50.0,
+            -35.0
+          ],
+          [
+            50.0,
+            35.0
+          ],
+          [
+            -50.0,
+            35.0
+          ]
+        ],
+        "parameters": {
+          "cz": 5.0,
+          "thickness": 10.0,
+          "holes": [
+            [
+              [
+                12.0,
+                0.0
+              ],
+              [
+                11.9404,
+                1.1948
+              ],
+              [
+                11.7621,
+                2.3778
+              ],
+              [
+                11.4669,
+                3.5371
+              ],
+              [
+                11.0577,
+                4.6612
+              ],
+              [
+                10.5387,
+                5.739
+              ],
+              [
+                9.9149,
+                6.7598
+              ],
+              [
+                9.1925,
+                7.7135
+              ],
+              [
+                8.3788,
+                8.5904
+              ],
+              [
+                7.4819,
+                9.382
+              ],
+              [
+                6.5106,
+                10.0803
+              ],
+              [
+                5.4745,
+                10.6785
+              ],
+              [
+                4.3841,
+                11.1705
+              ],
+              [
+                3.2501,
+                11.5515
+              ],
+              [
+                2.0838,
+                11.8177
+              ],
+              [
+                0.8968,
+                11.9664
+              ],
+              [
+                -0.2992,
+                11.9963
+              ],
+              [
+                -1.4921,
+                11.9069
+              ],
+              [
+                -2.6703,
+                11.6991
+              ],
+              [
+                -3.8218,
+                11.3751
+              ],
+              [
+                -4.9354,
+                10.9381
+              ],
+              [
+                -6.0,
+                10.3923
+              ],
+              [
+                -7.0049,
+                9.7433
+              ],
+              [
+                -7.9402,
+                8.9974
+              ],
+              [
+                -8.7966,
+                8.1621
+              ],
+              [
+                -9.5656,
+                7.2457
+              ],
+              [
+                -10.2395,
+                6.2572
+              ],
+              [
+                -10.8116,
+                5.2066
+              ],
+              [
+                -11.2763,
+                4.1042
+              ],
+              [
+                -11.6289,
+                2.9611
+              ],
+              [
+                -11.866,
+                1.7885
+              ],
+              [
+                -11.9851,
+                0.5982
+              ],
+              [
+                -11.9851,
+                -0.5982
+              ],
+              [
+                -11.866,
+                -1.7885
+              ],
+              [
+                -11.6289,
+                -2.9611
+              ],
+              [
+                -11.2763,
+                -4.1042
+              ],
+              [
+                -10.8116,
+                -5.2066
+              ],
+              [
+                -10.2395,
+                -6.2572
+              ],
+              [
+                -9.5656,
+                -7.2457
+              ],
+              [
+                -8.7966,
+                -8.1621
+              ],
+              [
+                -7.9402,
+                -8.9974
+              ],
+              [
+                -7.0049,
+                -9.7433
+              ],
+              [
+                -6.0,
+                -10.3923
+              ],
+              [
+                -4.9354,
+                -10.9381
+              ],
+              [
+                -3.8218,
+                -11.3751
+              ],
+              [
+                -2.6703,
+                -11.6991
+              ],
+              [
+                -1.4921,
+                -11.9069
+              ],
+              [
+                -0.2992,
+                -11.9963
+              ],
+              [
+                0.8968,
+                -11.9664
+              ],
+              [
+                2.0838,
+                -11.8177
+              ],
+              [
+                3.2501,
+                -11.5515
+              ],
+              [
+                4.3841,
+                -11.1705
+              ],
+              [
+                5.4745,
+                -10.6785
+              ],
+              [
+                6.5106,
+                -10.0803
+              ],
+              [
+                7.4819,
+                -9.382
+              ],
+              [
+                8.3788,
+                -8.5904
+              ],
+              [
+                9.1925,
+                -7.7135
+              ],
+              [
+                9.9149,
+                -6.7598
+              ],
+              [
+                10.5387,
+                -5.739
+              ],
+              [
+                11.0577,
+                -4.6612
+              ],
+              [
+                11.4669,
+                -3.5371
+              ],
+              [
+                11.7621,
+                -2.3778
+              ],
+              [
+                11.9404,
+                -1.1948
+              ]
+            ]
+          ],
+          "r_inner": 12.0
+        }
+      },
+      "features": [
+        {
+          "id": "plate_holes",
+          "type": "hole",
+          "operation": "cut",
+          "repeat": 5,
+          "radius": 12.001,
+          "cx": -0.0,
+          "cy": -0.0,
+          "all_holes": [
+            {
+              "cx": -1.016547956922409e-15,
+              "cy": -8.326672684688674e-17,
+              "radius": 12.001013774552321
+            },
+            {
+              "cx": -35.00000005960464,
+              "cy": -19.99999997019769,
+              "radius": 4.500380074852412
+            },
+            {
+              "cx": -35.00000005960464,
+              "cy": 19.999999970197667,
+              "radius": 4.500380074852412
+            },
+            {
+              "cx": 35.00000005960464,
+              "cy": -19.999999970197685,
+              "radius": 4.500380074852412
+            },
+            {
+              "cx": 35.00000005960464,
+              "cy": 19.999999970197674,
+              "radius": 4.500380074852412
+            }
+          ],
+          "confidence": 0.95,
+          "note": "5x ray-verified drilled holes"
+        }
+      ],
+      "metadata": {
+        "part_id": "flanged_mount_plate",
+        "classification": "prismatic_plate",
+        "extents_mm": [
+          100.0,
+          70.0,
+          10.0
+        ],
+        "bounds_mm": [
+          [
+            -50.0,
+            -35.0,
+            0.0
+          ],
+          [
+            50.0,
+            35.0,
+            10.0
+          ]
+        ],
+        "base_thickness_mm": 10.0,
+        "mesh_analysis": {
+          "bounding_box": {
+            "x": 100.0,
+            "y": 70.0,
+            "z": 10.0,
+            "bounds": [
+              [
+                -50.0,
+                -35.0,
+                0.0
+              ],
+              [
+                50.0,
+                35.0,
+                10.0
+              ]
+            ]
+          },
+          "dimensions": {
+            "overall_length": 100.0,
+            "overall_width": 70.0,
+            "overall_height": 10.0
+          },
+          "dominant_planes": [
+            {
+              "id": "P01",
+              "normal": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "offset": 0.0,
+              "orientation": "XY",
+              "area": 6294.28,
+              "z": -0.0,
+              "centroid": [
+                0.337,
+                -0.366,
+                0.0
+              ],
+              "is_base_candidate": true,
+              "face_count": 332
+            },
+            {
+              "id": "P02",
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "offset": 10.0,
+              "orientation": "XY",
+              "area": 6294.28,
+              "z": 10.0,
+              "centroid": [
+                0.337,
+                -0.366,
+                10.0
+              ],
+              "is_base_candidate": true,
+              "face_count": 332
+            }
+          ],
+          "cylinders": [],
+          "cones": [],
+          "holes": [],
+          "pockets": [],
+          "ribs": [],
+          "fillets": [
+            {
+              "id": "FIL01",
+              "radius": 0.5,
+              "edge_type": "transition",
+              "edge_count": 320,
+              "confidence": 0.9
+            }
+          ],
+          "symmetry": {
+            "x_plane": 1.0,
+            "y_plane": 1.0,
+            "z_plane": 1.0,
+            "is_symmetric": true
+          },
+          "patterns": {
+            "circular": [],
+            "rectangular": []
+          },
+          "topology": {
+            "base_surface_id": "P01",
+            "supported_features": [],
+            "contained_features": {}
+          },
+          "face_coverage": {
+            "segmented_faces": 664,
+            "total_faces": 1312,
+            "coverage_ratio": 0.506
+          }
+        },
+        "topology": {
+          "base_surface_id": "P01",
+          "supported_features": [],
+          "contained_features": {}
+        },
+        "face_coverage": {
+          "segmented_faces": 664,
+          "total_faces": 1312,
+          "coverage_ratio": 0.506
+        },
+        "feature_candidates": [
+          {
+            "id": "Base_Extrude",
+            "feature_type": "base_extrude",
+            "category": "base",
+            "operation": "base",
+            "provenance": "OBSERVED",
+            "confidence": 0.98,
+            "primitive_shape": "custom",
+            "parameters": {
+              "thickness": 10.0,
+              "width": 100.0,
+              "length": 70.0,
+              "cx": 0.0,
+              "cy": 0.0,
+              "cz": 5.0,
+              "profile_type": "polygon_contour",
+              "outline": [
+                [
+                  -50.0,
+                  -35.0
+                ],
+                [
+                  50.0,
+                  -35.0
+                ],
+                [
+                  50.0,
+                  35.0
+                ],
+                [
+                  -50.0,
+                  35.0
+                ]
+              ],
+              "axis": "Z"
+            },
+            "evidence": "Dominant planar floor P01 with area 6294.3 mm^2",
+            "note": "Planar foundational solid plate"
+          },
+          {
+            "id": "Fillet_FIL01",
+            "feature_type": "fillet",
+            "category": "dressup",
+            "operation": "dress",
+            "provenance": "INFERRED",
+            "confidence": 0.9,
+            "primitive_shape": "custom",
+            "parameters": {
+              "radius": 0.5,
+              "edge_type": "transition",
+              "edge_count": 320
+            },
+            "parent_id": "Base_Extrude",
+            "evidence": "Edge curvature analysis: 320 fillet edges with R=0.5mm",
+            "note": "Targeted edge blend R=0.5mm (never all edges)"
+          }
+        ]
+      }
+    },
+    "rejected_fake_details_count": 0,
+    "quality_gate": {
+      "tier": "TIER_A_NATIVE_PARAMETRIC",
+      "verdict": "PASS",
+      "gated_rejection": false,
+      "reason": "PASS: Native Parametric CAD (IoU: 0.9994, Detail: 0.9994, Curv RMSE: 0.0000)",
+      "composite_score": 0.9844,
+      "volume_deviation_pct": 0.06
+    },
+    "gated_status": "ACCEPTED",
+    "gated_reason": "PASS: Native Parametric CAD (IoU: 0.9994, Detail: 0.9994, Curv RMSE: 0.0000)",
+    "source_filename": "flanged_mount_plate.stl",
+    "sha256": "b27d0ac140d36ae2658de7a6a3e93ca6a1fa94ba883863a92b60a807cac372a9",
+    "extents_mm": [
+      100.0,
+      70.0,
+      10.0
+    ],
+    "bounds_mm": [
+      [
+        -50.0,
+        -35.0,
+        0.0
+      ],
+      [
+        50.0,
+        35.0,
+        10.0
+      ]
+    ],
+    "geometry_classification": "prismatic",
+    "classification_confidence": 0.96,
+    "mesh_signature": {
+      "volume_mm3": 62942.77,
+      "area_mm2": 17872.75,
+      "sphericity": 0.4281,
+      "elongation": 10.0,
+      "flatness": 7.0,
+      "max_circularity": 0.7,
+      "components": 1,
+      "fill_ratio": 0.8992
+    },
+    "design_recipe_prior": {
+      "category": "learned_rl_flanged_mount_plate",
+      "recommended_base": "Plate",
+      "recipe": [
+        "Plate",
+        "Hole",
+        "Hole"
+      ],
+      "confidence": 0.6284000000000001,
+      "notes": "Learned from high-reward RL training trajectory on flanged_mount_plate (reward 62.8)",
+      "details": {
+        "iou": 0.9997,
+        "vol_error_pct": 1.65,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    "retrieved_reference_parts": [
+      "goldPart28",
+      "goldPart45",
+      "model_1319",
+      "model_2000",
+      "model_2002"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Base_Extrude",
+      "op": "base",
+      "confidence": 0.95,
+      "note": "Base polygon_contour plate",
+      "pattern": null,
+      "mirror": null,
+      "features": [
+        {
+          "width": 100.0,
+          "depth": 70.0,
+          "thickness": 10.0,
+          "cx": 0.0,
+          "cy": 0.0,
+          "cz": 5.0,
+          "outline": [
+            [
+              -50.0,
+              -35.0
+            ],
+            [
+              50.0,
+              -35.0
+            ],
+            [
+              50.0,
+              35.0
+            ],
+            [
+              -50.0,
+              35.0
+            ]
+          ],
+          "holes": [
+            [
+              [
+                12.0,
+                0.0
+              ],
+              [
+                11.9404,
+                1.1948
+              ],
+              [
+                11.7621,
+                2.3778
+              ],
+              [
+                11.4669,
+                3.5371
+              ],
+              [
+                11.0577,
+                4.6612
+              ],
+              [
+                10.5387,
+                5.739
+              ],
+              [
+                9.9149,
+                6.7598
+              ],
+              [
+                9.1925,
+                7.7135
+              ],
+              [
+                8.3788,
+                8.5904
+              ],
+              [
+                7.4819,
+                9.382
+              ],
+              [
+                6.5106,
+                10.0803
+              ],
+              [
+                5.4745,
+                10.6785
+              ],
+              [
+                4.3841,
+                11.1705
+              ],
+              [
+                3.2501,
+                11.5515
+              ],
+              [
+                2.0838,
+                11.8177
+              ],
+              [
+                0.8968,
+                11.9664
+              ],
+              [
+                -0.2992,
+                11.9963
+              ],
+              [
+                -1.4921,
+                11.9069
+              ],
+              [
+                -2.6703,
+                11.6991
+              ],
+              [
+                -3.8218,
+                11.3751
+              ],
+              [
+                -4.9354,
+                10.9381
+              ],
+              [
+                -6.0,
+                10.3923
+              ],
+              [
+                -7.0049,
+                9.7433
+              ],
+              [
+                -7.9402,
+                8.9974
+              ],
+              [
+                -8.7966,
+                8.1621
+              ],
+              [
+                -9.5656,
+                7.2457
+              ],
+              [
+                -10.2395,
+                6.2572
+              ],
+              [
+                -10.8116,
+                5.2066
+              ],
+              [
+                -11.2763,
+                4.1042
+              ],
+              [
+                -11.6289,
+                2.9611
+              ],
+              [
+                -11.866,
+                1.7885
+              ],
+              [
+                -11.9851,
+                0.5982
+              ],
+              [
+                -11.9851,
+                -0.5982
+              ],
+              [
+                -11.866,
+                -1.7885
+              ],
+              [
+                -11.6289,
+                -2.9611
+              ],
+              [
+                -11.2763,
+                -4.1042
+              ],
+              [
+                -10.8116,
+                -5.2066
+              ],
+              [
+                -10.2395,
+                -6.2572
+              ],
+              [
+                -9.5656,
+                -7.2457
+              ],
+              [
+                -8.7966,
+                -8.1621
+              ],
+              [
+                -7.9402,
+                -8.9974
+              ],
+              [
+                -7.0049,
+                -9.7433
+              ],
+              [
+                -6.0,
+                -10.3923
+              ],
+              [
+                -4.9354,
+                -10.9381
+              ],
+              [
+                -3.8218,
+                -11.3751
+              ],
+              [
+                -2.6703,
+                -11.6991
+              ],
+              [
+                -1.4921,
+                -11.9069
+              ],
+              [
+                -0.2992,
+                -11.9963
+              ],
+              [
+                0.8968,
+                -11.9664
+              ],
+              [
+                2.0838,
+                -11.8177
+              ],
+              [
+                3.2501,
+                -11.5515
+              ],
+              [
+                4.3841,
+                -11.1705
+              ],
+              [
+                5.4745,
+                -10.6785
+              ],
+              [
+                6.5106,
+                -10.0803
+              ],
+              [
+                7.4819,
+                -9.382
+              ],
+              [
+                8.3788,
+                -8.5904
+              ],
+              [
+                9.1925,
+                -7.7135
+              ],
+              [
+                9.9149,
+                -6.7598
+              ],
+              [
+                10.5387,
+                -5.739
+              ],
+              [
+                11.0577,
+                -4.6612
+              ],
+              [
+                11.4669,
+                -3.5371
+              ],
+              [
+                11.7621,
+                -2.3778
+              ],
+              [
+                11.9404,
+                -1.1948
+              ]
+            ]
+          ],
+          "kind": "plate"
+        }
+      ]
+    },
+    {
+      "name": "Hole_plate_holes",
+      "op": "cut",
+      "confidence": 0.95,
+      "note": "5x Hole",
+      "pattern": null,
+      "mirror": null,
+      "features": [
+        {
+          "cx": -1.016547956922409e-15,
+          "cy": -8.326672684688674e-17,
+          "radius": 12.001013774552321,
+          "kind": "hole"
+        }
+      ]
+    },
+    {
+      "name": "Hole_plate_holes_Grid_2x2",
+      "op": "cut",
+      "confidence": 0.95,
+      "note": "2x2 rectangular grid pattern",
+      "pattern": {
+        "type": "rectangular",
+        "nx": 2,
+        "ny": 2,
+        "count": 4,
+        "count_x": 2,
+        "count_y": 2,
+        "dx": 70.0,
+        "dy": 40.0,
+        "spacing_x": 70.0,
+        "spacing_y": 40.0,
+        "x0": -35.0,
+        "y0": -20.0
+      },
+      "mirror": null,
+      "features": [
+        {
+          "cx": -35.00000005960464,
+          "cy": -19.99999997019769,
+          "radius": 4.500380074852412,
+          "kind": "hole"
+        }
+      ]
+    }
+  ]
+}

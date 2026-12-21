@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Sketch1",
+    "plane": "XY Plane",
+    "lines_count": 4,
+    "arcs_count": 0,
+    "circles_count": 1,
+    "constraints": [
+      "coincident",
+      "horizontal",
+      "vertical"
+    ],
+    "dimensions": [
+      {
+        "name": "d0",
+        "value": 100.0
+      },
+      {
+        "name": "d1",
+        "value": 100.0
+      }
+    ]
+  }
+]

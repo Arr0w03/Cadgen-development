@@ -1,0 +1,17 @@
+[
+  {
+    "name": "oj",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wx",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Qxw",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

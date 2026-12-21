@@ -1,0 +1,72 @@
+[
+  {
+    "name": "hTc",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vC",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QM",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fB",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "NC6",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rtD",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Vz",
+    "value_mm": 91.0,
+    "unit": "mm"
+  },
+  {
+    "name": "A2",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TN",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DO",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sZ",
+    "value_mm": 6.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "z_w",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Q6ku",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "T7",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xm",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ce",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

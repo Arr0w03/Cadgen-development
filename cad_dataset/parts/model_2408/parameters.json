@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Fa",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jm",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wM",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QJsQ",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oy",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YJ",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QE",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ny",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "yK",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "g7",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zK",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

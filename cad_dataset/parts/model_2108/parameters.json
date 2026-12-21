@@ -1,0 +1,22 @@
+[
+  {
+    "name": "fK",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "D9h",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VT",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

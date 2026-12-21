@@ -1,0 +1,17 @@
+[
+  {
+    "name": "CNI",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ej",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "X3n",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

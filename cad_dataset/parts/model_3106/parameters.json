@@ -1,0 +1,12 @@
+[
+  {
+    "name": "or",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vQ",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

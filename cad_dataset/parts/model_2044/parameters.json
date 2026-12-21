@@ -1,0 +1,27 @@
+[
+  {
+    "name": "KQ",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mm",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "U9s",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "co",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qk",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

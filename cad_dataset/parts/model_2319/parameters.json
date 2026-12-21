@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Ih",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "O3",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "in",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "SB",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "WQ6c",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bO",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

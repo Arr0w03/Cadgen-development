@@ -1,0 +1,27 @@
+[
+  {
+    "name": "_W",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "R3",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "O4",
+    "value_mm": 45.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dd",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "s_",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

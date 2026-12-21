@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Np",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gZZ",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "se",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "zlb",
+    "value_mm": 57.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jY",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ur",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VI",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cD",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "eo",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

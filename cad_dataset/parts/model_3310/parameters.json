@@ -1,0 +1,42 @@
+[
+  {
+    "name": "pc",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ia",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bI",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wI",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rta",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Tb",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dg",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xg",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

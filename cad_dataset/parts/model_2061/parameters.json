@@ -1,0 +1,22 @@
+[
+  {
+    "name": "SO",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "KN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Cn",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bTF",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

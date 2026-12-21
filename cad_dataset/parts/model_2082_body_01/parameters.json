@@ -1,0 +1,67 @@
+[
+  {
+    "name": "fU",
+    "value_mm": 39.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hjT",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GoL",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cn",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "E2",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "V2",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CV",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cR",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jXOE",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sZ",
+    "value_mm": 6.0,
+    "unit": "mm"
+  }
+]

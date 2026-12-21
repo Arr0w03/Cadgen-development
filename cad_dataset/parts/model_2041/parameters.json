@@ -1,0 +1,32 @@
+[
+  {
+    "name": "kr0q",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OE",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fo",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hs",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fI",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

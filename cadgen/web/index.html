@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<link rel="icon" href="/assets/cg-icon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/cg-icon.png">
+<link rel="apple-touch-icon" href="/assets/cg-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080809">
+  <meta name="description" content="Turn STL meshes into a reviewable CAD feature tree and Inventor VBA. Explore your geometry with CadGen.">
+  <title>CadGen — Give your mesh a new dimension</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/assets/mesh-to-solid.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="/landing.css">
+  <script src="/landing.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 10v9m-9-14 9 5 9-5"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  </defs></svg>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a href="/" class="brand" aria-label="CadGen home"><img src="/assets/cg-icon.png" width="44" height="46" alt="" class="brand-icon"></a>
+      <nav class="nav-links" id="navigation" aria-label="Main navigation">
+        <a href="#explore">Explore</a><a href="#workflow">How it works</a><a href="#faq">Questions</a>
+      </nav>
+      <a class="button button-light nav-cta" href="/app">Open workspace <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy container">
+        <h1 id="hero-title">Give your mesh<br><span>a new dimension.</span></h1>
+        <p>Go from raw geometry to a part you understand.<br class="desktop-break"> Inspect, reconstruct, and take the next step in Inventor.</p>
+        <div class="hero-actions">
+          <a href="/app" class="button button-light">Start creating <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="#explore" class="button button-quiet">See how it works <span class="down-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <div class="art-motion"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="A silver mechanical part transitions from a triangular wireframe into a finished metal surface." fetchpriority="high"></div>
+        <figcaption><span>From triangles</span><span class="art-caption-line" aria-hidden="true"></span><span>To possibilities</span></figcaption>
+      </figure>
+      <div class="format-flow container reveal" aria-label="STL to geometry to feature tree to Inventor VBA"><span>STL mesh</span><svg aria-hidden="true"><use href="#arrow"/></svg><span>Measured geometry</span><svg aria-hidden="true"><use href="#arrow"/></svg><span>Feature tree</span><svg aria-hidden="true"><use href="#arrow"/></svg><span>Inventor VBA</span></div>
+    </section>
+
+    <section class="explore section container" id="explore" aria-labelledby="explore-title">
+      <div class="section-heading reveal"><h2 id="explore-title">A little less guesswork.<br><span>A lot more perspective.</span></h2><p>Keep the source, the structure, and the next step connected.</p></div>
+      <div class="feature-tabs reveal" role="tablist" aria-label="Explore CadGen features">
+        <button role="tab" id="tab-inspect" aria-selected="true" aria-controls="panel-inspect" tabindex="0"><svg aria-hidden="true"><use href="#cube"/></svg>Inspect</button>
+        <button role="tab" id="tab-understand" aria-selected="false" aria-controls="panel-understand" tabindex="-1"><svg aria-hidden="true"><use href="#layers"/></svg>Understand</button>
+        <button role="tab" id="tab-build" aria-selected="false" aria-controls="panel-build" tabindex="-1"><svg aria-hidden="true"><use href="#code"/></svg>Build</button>
+      </div>
+      <div class="feature-stage reveal">
+        <div class="feature-panel" role="tabpanel" id="panel-inspect" aria-labelledby="tab-inspect">
+          <div class="feature-copy"><h3>See every angle.<br>Find the details.</h3><p>Rotate your STL, explore its surfaces, and see the measurements behind the reconstruction. It all starts with the geometry you already have.</p><a class="text-link" href="/app">Explore your part <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+          <div class="feature-visual inspect-visual"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" loading="lazy" alt="Close view of the mesh and solid surfaces of a bearing mount."><div class="scan-line" aria-hidden="true"></div><span class="visual-label">A closer look at your geometry</span></div>
+        </div>
+        <div class="feature-panel" role="tabpanel" id="panel-understand" aria-labelledby="tab-understand" hidden>
+          <div class="feature-copy"><h3>A shape becomes<br>a sequence.</h3><p>Review the proposed features, their dimensions, and how they fit together. Select individual operations and make sense of the build before you run it.</p><a class="text-link" href="/app">Review a feature tree <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+          <div class="feature-visual tree-visual" aria-label="Illustrative feature sequence"><div class="tree-root"><svg aria-hidden="true"><use href="#cube"/></svg> Your part <span>Feature tree</span></div><div class="tree-branch"><div class="tree-node"><span class="node-icon">01</span><span>Base extrusion<small>The starting profile</small></span><svg aria-hidden="true"><use href="#layers"/></svg></div><div class="tree-node"><span class="node-icon">02</span><span>Through holes<small>Measured openings</small></span><svg aria-hidden="true"><use href="#cube"/></svg></div><div class="tree-node"><span class="node-icon">03</span><span>Circular pattern<small>Repeated geometry</small></span><svg aria-hidden="true"><use href="#layers"/></svg></div></div></div>
+        </div>
+        <div class="feature-panel" role="tabpanel" id="panel-build" aria-labelledby="tab-build" hidden>
+          <div class="feature-copy"><h3>Your next step.<br>Already in view.</h3><p>Take the generated VBA into Inventor. Or build directly in a connected Windows desktop session, then review and save your part there.</p><a class="text-link" href="/app">Open the workspace <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+          <div class="feature-visual code-visual"><div class="code-label"><svg aria-hidden="true"><use href="#code"/></svg> Inventor VBA <span>.vba</span></div><pre aria-label="Illustrative VBA code"><span class="code-comment">' A new beginning for your part</span>
+<span class="code-keyword">Public Sub</span> Build_Part()
+
+  <span class="code-keyword">Dim</span> part <span class="code-keyword">As</span> PartDocument
+  <span class="code-keyword">Set</span> part = ThisApplication _
+    .Documents.Add( _
+      kPartDocumentObject)
+
+  <span class="code-comment">' Your feature sequence follows</span>
+
+<span class="code-keyword">End Sub</span></pre><span class="visual-label">Code you can inspect and take with you</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow section" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="section-heading reveal"><h2 id="workflow-title">From first look<br><span>to next iteration.</span></h2><p>A focused flow. Room for your judgment.</p></div>
+        <div class="steps">
+          <article class="step reveal"><div class="step-top"><span>01</span><div class="step-line"></div></div><h3>Drop in your mesh.</h3><p>Bring an STL into the workspace. See the part as CadGen measures its geometry.</p><svg class="step-icon" aria-hidden="true"><use href="#cube"/></svg></article>
+          <article class="step reveal"><div class="step-top"><span>02</span><div class="step-line"></div></div><h3>Explore the result.</h3><p>Inspect the proposed features and geometry checks. Make adjustments where they matter.</p><svg class="step-icon" aria-hidden="true"><use href="#layers"/></svg></article>
+          <article class="step reveal"><div class="step-top"><span>03</span><div class="step-line"></div></div><h3>Make your next move.</h3><p>Export the VBA, continue in Inventor, and validate the built part for your use.</p><svg class="step-icon" aria-hidden="true"><use href="#arrow"/></svg></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq section container" id="faq" aria-labelledby="faq-title">
+      <div class="section-heading reveal"><h2 id="faq-title">A few things<br><span>you might be wondering.</span></h2></div>
+      <div class="faq-list reveal">
+        <article class="faq-item"><h3><button class="faq-question" id="q1" aria-expanded="false" aria-controls="a1">What can I upload?<span class="plus" aria-hidden="true"></span></button></h3><div class="faq-answer" id="a1" role="region" aria-labelledby="q1" inert><div><p>CadGen accepts STL meshes. Start with one part or queue multiple files in the workspace, then inspect each reconstruction individually.</p></div></div></article>
+        <article class="faq-item"><h3><button class="faq-question" id="q2" aria-expanded="false" aria-controls="a2">Do I need Inventor to get started?<span class="plus" aria-hidden="true"></span></button></h3><div class="faq-answer" id="a2" role="region" aria-labelledby="q2" inert><div><p>You can inspect the STL, review its proposed feature tree, and download VBA in the browser. Running the macro or using the live build path requires Autodesk Inventor on Windows.</p></div></div></article>
+        <article class="faq-item"><h3><button class="faq-question" id="q3" aria-expanded="false" aria-controls="a3">Can I export an Inventor part?<span class="plus" aria-hidden="true"></span></button></h3><div class="faq-answer" id="a3" role="region" aria-labelledby="q3" inert><div><p>CadGen exports Inventor VBA. You can run it in Inventor, or use the connected desktop build path, and then review and save the resulting document as an .ipt file.</p></div></div></article>
+        <article class="faq-item"><h3><button class="faq-question" id="q4" aria-expanded="false" aria-controls="a4">How should I read the accuracy score?<span class="plus" aria-hidden="true"></span></button></h3><div class="faq-answer" id="a4" role="region" aria-labelledby="q4" inert><div><p>The score compares the proposed feature tree with the source mesh. It helps you review the reconstruction; the finished Inventor part still needs its own dimensional and geometry checks before production use.</p></div></div></article>
+      </div>
+    </section>
+
+    <section class="closing section" aria-labelledby="closing-title"><div class="closing-orbit" aria-hidden="true"></div><div class="container reveal"><h2 id="closing-title">Your next part<br><span>starts with a mesh.</span></h2><a class="button button-light" href="/app">Open workspace <svg aria-hidden="true"><use href="#arrow"/></svg></a></div></section>
+  </main>
+
+  <footer class="site-footer container"><a class="brand" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" width="44" height="46" alt="" class="brand-icon"></a><span class="footer-note">A new perspective on your geometry.</span><nav aria-label="Footer navigation"><a href="#faq">Questions</a><a href="/app">Workspace <span aria-hidden="true">↗</span></a></nav></footer>
+</body>
+</html>

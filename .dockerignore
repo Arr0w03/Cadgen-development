@@ -1,0 +1,16 @@
+.git/
+frontend/
+3d_dataset/
+automated_output/
+cadgen_corpus/
+cadgen_uploads/
+ai_training/
+fine_tuning/
+**/__pycache__/
+*.pyc
+*.stl
+*.vba
+*.ipt
+scratchpad/
+.claude/
+.vercel/

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "MP",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "O0",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "XY",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GW",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "I3",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "k9",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uF",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pc_",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ylWp",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "a4",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vq",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "v9",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

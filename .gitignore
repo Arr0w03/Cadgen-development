@@ -1,0 +1,51 @@
+# ---- datasets & generated output (huge; not source) ----
+3d_dataset/
+automated_output/
+cadgen_corpus/
+cadgen_uploads/
+reverse_engineered_output/
+reverse_engineered_output*/
+generated_macros/
+cadgen_output/
+ai_training/
+fine_tuning/
+organized_macros*/
+*.stl
+*.vba
+*.ipt
+*.step
+*.stp
+
+# ---- python ----
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# ---- node / frontend ----
+node_modules/
+frontend/dist/
+.vite/
+
+# ---- misc ----
+*.log
+*.txt
+*.png
+*.sqlite
+*.db
+benchmark_gate_report.json
+.DS_Store
+.env
+.env.local
+scratchpad/
+scratch/
+cadgen/scratch/
+
+# ---- tooling / local ----
+.claude/
+.vercel/
+.vercelignore

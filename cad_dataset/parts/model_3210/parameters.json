@@ -1,0 +1,17 @@
+[
+  {
+    "name": "M5",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Rp",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Vs",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

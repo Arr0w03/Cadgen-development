@@ -1,0 +1,12 @@
+[
+  {
+    "name": "CT",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dj",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

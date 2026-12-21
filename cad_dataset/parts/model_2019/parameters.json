@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ax1bA",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uX_",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UUZ",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uO",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wO",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "HsP",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "er",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ti",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "nV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "PznsDQ",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Sw",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

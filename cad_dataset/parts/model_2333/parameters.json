@@ -1,0 +1,22 @@
+[
+  {
+    "name": "tj",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "eh",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "KL",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YL5",
+    "value_mm": 41.0,
+    "unit": "mm"
+  }
+]

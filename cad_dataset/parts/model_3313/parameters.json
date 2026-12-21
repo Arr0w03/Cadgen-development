@@ -1,0 +1,22 @@
+[
+  {
+    "name": "zt",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aA",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VZ",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "SwN",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

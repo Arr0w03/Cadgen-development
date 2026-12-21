@@ -1,0 +1,17 @@
+[
+  {
+    "name": "p6",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tLa6",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UW",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

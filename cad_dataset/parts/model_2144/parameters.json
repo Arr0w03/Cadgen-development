@@ -1,0 +1,27 @@
+[
+  {
+    "name": "rV",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "EOc",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Tv",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vmN",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

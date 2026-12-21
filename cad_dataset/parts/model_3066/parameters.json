@@ -1,0 +1,22 @@
+[
+  {
+    "name": "_m",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ca",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Je",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Nj",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

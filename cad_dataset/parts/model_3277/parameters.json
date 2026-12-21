@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Z0",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "N4",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aF",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "J6",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xm",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "w4",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

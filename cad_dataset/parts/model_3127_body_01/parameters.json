@@ -1,0 +1,47 @@
+[
+  {
+    "name": "QgI",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sS",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "IE",
+    "value_mm": 55.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ru",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "e2",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lo8",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

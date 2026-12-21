@@ -1,0 +1,47 @@
+[
+  {
+    "name": "xX",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Zb",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Al",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Mq",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ab",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YQ",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ePha",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "La",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

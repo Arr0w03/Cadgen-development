@@ -1,0 +1,32 @@
+[
+  {
+    "name": "VP",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nYZe",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "eV",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Dr",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Y7t",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nb",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

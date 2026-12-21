@@ -1,0 +1,27 @@
+[
+  {
+    "name": "xB",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "S9O",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dwp",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VGs",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fi",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "SO",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "jv",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Kz",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

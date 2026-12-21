@@ -1,0 +1,27 @@
+[
+  {
+    "name": "DI9SV",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fL",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "PZ",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qp",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LO",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

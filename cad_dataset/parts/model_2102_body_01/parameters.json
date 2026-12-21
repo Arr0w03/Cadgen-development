@@ -1,0 +1,62 @@
+[
+  {
+    "name": "bS",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QS",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hfQi",
+    "value_mm": 72.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hf",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Em",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "yv",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tn",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "A0",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_l",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

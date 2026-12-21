@@ -1,0 +1,37 @@
+[
+  {
+    "name": "rp",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fi",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "N_O",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sC",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ZR",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tM",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ad",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

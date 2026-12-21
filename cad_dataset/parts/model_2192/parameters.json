@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ig",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UR",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "WR",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_4",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "N6",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zy",
+    "value_mm": 5.0,
+    "unit": "mm"
+  }
+]

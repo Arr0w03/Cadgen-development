@@ -1,0 +1,12 @@
+[
+  {
+    "name": "NE",
+    "value_mm": 95.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hy",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

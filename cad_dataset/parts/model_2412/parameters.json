@@ -1,0 +1,17 @@
+[
+  {
+    "name": "VDMY",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "PQ",
+    "value_mm": 70.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hc",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

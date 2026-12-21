@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Hiv",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xe",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zA",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "g4P",
+    "value_mm": 6.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Ui",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nO",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "HhY",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

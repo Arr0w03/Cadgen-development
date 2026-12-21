@@ -1,0 +1,27 @@
+[
+  {
+    "name": "YW",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Kqt",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QQ5",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "n0",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "e0",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "RU",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xq",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ae",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lAA",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "eT",
+    "value_mm": 26.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CWt",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zM",
+    "value_mm": 86.0,
+    "unit": "mm"
+  }
+]

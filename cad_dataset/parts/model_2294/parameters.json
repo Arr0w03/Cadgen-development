@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Bu",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vG",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hc",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ds",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sK",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "HI",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AC",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "e9",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "FzC",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vo",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cA",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Qj",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Mr",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zZPa",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "PPa",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "IPa",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ZPa",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "WPa",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "GPa",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

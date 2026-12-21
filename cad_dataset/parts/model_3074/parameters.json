@@ -1,0 +1,27 @@
+[
+  {
+    "name": "RF",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LA",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "t_",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ez",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fq",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

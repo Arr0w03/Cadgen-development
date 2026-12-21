@@ -1,0 +1,95 @@
+{
+  "part_id": "flanged_mount_plate",
+  "strategy": "feature_graph",
+  "verdict": "PASS",
+  "metrics": {
+    "status": "ok",
+    "method": "exact_sections",
+    "iou": 0.99938,
+    "iou_stderr": 0.00011,
+    "missing_fraction": 0.00062,
+    "excess_fraction": 0.0,
+    "mesh_volume_mm3": 63056.33,
+    "recon_volume_mm3": 63017.04,
+    "slabs": 32,
+    "samples": 64000,
+    "watertight": true,
+    "low_confidence": false,
+    "iou_global": 0.99938,
+    "iou_base": 1.0,
+    "iou_detail": 0.99938,
+    "primary_shape": 1.0,
+    "silhouette_iou": 0.8992,
+    "region_topology": 0.98,
+    "detail_coverage": 0.99938,
+    "feature_correctness": 0.95,
+    "tree_quality": 1.0,
+    "pattern_consistency": 0.98,
+    "composite_score": 0.9844,
+    "quality_tier": "TIER_A_NATIVE_PARAMETRIC",
+    "false_geometry_penalty": 0.0,
+    "volume_deviation_pct": 0.06
+  },
+  "confidence": 0.984,
+  "checks": [
+    {
+      "group": "Base_Extrude",
+      "index": 0,
+      "kind": "plate",
+      "group_confidence": 0.95,
+      "iou": 1.0,
+      "missing_mm3": 0.0,
+      "excess_mm3": 0.0,
+      "truth_mm3": 68860.39,
+      "recon_mm3": 68860.39,
+      "check": "geometric",
+      "status": "PASS"
+    },
+    {
+      "group": "Hole_plate_holes",
+      "index": 0,
+      "kind": "hole",
+      "group_confidence": 0.95,
+      "iou": 0.9948,
+      "missing_mm3": 19.52,
+      "excess_mm3": 0.0,
+      "truth_mm3": 3756.78,
+      "recon_mm3": 3737.26,
+      "check": "geometric",
+      "status": "PASS"
+    },
+    {
+      "group": "Hole_plate_holes_Grid_2x2",
+      "index": 0,
+      "kind": "hole",
+      "group_confidence": 0.95,
+      "iou": 1.0,
+      "missing_mm3": 0.0,
+      "excess_mm3": 0.0,
+      "truth_mm3": 1177.88,
+      "recon_mm3": 1177.88,
+      "check": "geometric",
+      "status": "PASS"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Base_Extrude",
+      "op": "base",
+      "confidence": 0.95,
+      "features": 1
+    },
+    {
+      "name": "Hole_plate_holes",
+      "op": "cut",
+      "confidence": 0.95,
+      "features": 1
+    },
+    {
+      "name": "Hole_plate_holes_Grid_2x2",
+      "op": "cut",
+      "confidence": 0.95,
+      "features": 1
+    }
+  ]
+}

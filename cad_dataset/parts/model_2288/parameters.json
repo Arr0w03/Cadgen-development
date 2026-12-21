@@ -1,0 +1,17 @@
+[
+  {
+    "name": "OF",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nE",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Pl",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

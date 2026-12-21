@@ -1,0 +1,17 @@
+[
+  {
+    "name": "vt",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ze",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tb",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

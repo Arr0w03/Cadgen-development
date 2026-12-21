@@ -1,0 +1,37 @@
+[
+  {
+    "name": "ou",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "id",
+    "value_mm": 25.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xv",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "kem",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Lt",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "HD",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

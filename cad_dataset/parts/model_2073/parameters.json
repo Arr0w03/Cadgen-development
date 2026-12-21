@@ -1,0 +1,42 @@
+[
+  {
+    "name": "G5",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "w9T",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cj",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Up",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Rw",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rc",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Af",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lg",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

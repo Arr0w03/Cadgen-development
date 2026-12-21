@@ -1,0 +1,22 @@
+[
+  {
+    "name": "va",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xz",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "yW",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "f0tY",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

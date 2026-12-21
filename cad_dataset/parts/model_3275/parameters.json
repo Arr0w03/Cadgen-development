@@ -1,0 +1,32 @@
+[
+  {
+    "name": "__",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "U3",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nw",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "JK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "m9",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Jr",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

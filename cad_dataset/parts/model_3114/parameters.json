@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Dp",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "N4",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vu",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "R4",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uh",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "d1I",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wx",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qqe",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OM",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

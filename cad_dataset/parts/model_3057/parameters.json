@@ -1,0 +1,17 @@
+[
+  {
+    "name": "h9V",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tu",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fk",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

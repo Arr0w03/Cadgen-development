@@ -1,0 +1,17 @@
+[
+  {
+    "name": "I_",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "VE",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "XY",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

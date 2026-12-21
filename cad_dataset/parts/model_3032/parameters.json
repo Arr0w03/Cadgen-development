@@ -1,0 +1,32 @@
+[
+  {
+    "name": "AY",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gj",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "fp",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "DR",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TzV",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TzV",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,87 @@
+[
+  {
+    "name": "v1",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zgK",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "LIEC",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Hl",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ny0",
+    "value_mm": 40.0,
+    "unit": "mm"
+  },
+  {
+    "name": "K5",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mP",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hBi",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QZ",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Qx",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RUS",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gS",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "xm",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ls",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "EA",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "AA",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "OQ",
+    "value_mm": 8.0,
+    "unit": "mm"
+  }
+]

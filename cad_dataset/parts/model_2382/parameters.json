@@ -1,0 +1,17 @@
+[
+  {
+    "name": "sbd",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "KdMo",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tM",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

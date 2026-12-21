@@ -1,0 +1,27 @@
+[
+  {
+    "name": "ND",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_K",
+    "value_mm": 58.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gz",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "IAe",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "CX",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

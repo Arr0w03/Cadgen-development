@@ -1,0 +1,17 @@
+[
+  {
+    "name": "_E",
+    "value_mm": 0.9,
+    "unit": "mm"
+  },
+  {
+    "name": "XJ",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wr",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

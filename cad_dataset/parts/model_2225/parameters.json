@@ -1,0 +1,47 @@
+[
+  {
+    "name": "pb",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ANj",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "J2",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xpo",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rkk",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dhxi",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UsK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Pate",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xm",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

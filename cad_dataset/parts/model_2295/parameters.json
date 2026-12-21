@@ -1,0 +1,17 @@
+[
+  {
+    "name": "b0",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "su",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "btyy",
+    "value_mm": 2.0,
+    "unit": "mm"
+  }
+]

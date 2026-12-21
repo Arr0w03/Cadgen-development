@@ -1,0 +1,37 @@
+[
+  {
+    "name": "NB",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "hg",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "RrmE",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zpbvb",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xkj",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Xi",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Fl",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

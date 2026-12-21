@@ -1,0 +1,57 @@
+[
+  {
+    "name": "JzL",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_9g",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Yz",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ps",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ja",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pJ",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "n0",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "V2",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "MCE",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pT",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mx",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

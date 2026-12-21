@@ -1,0 +1,97 @@
+[
+  {
+    "name": "ns",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "nA",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TQMIEA",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TQMIEA",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "TQMIEA",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "bQ",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YUQMIEA",
+    "value_mm": 95.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YUQMIEA",
+    "value_mm": 95.0,
+    "unit": "mm"
+  },
+  {
+    "name": "YUQMIEA",
+    "value_mm": 951.0,
+    "unit": "mm"
+  },
+  {
+    "name": "lkZ",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "MY",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "i1",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "EBA3",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "SK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Kc",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "E5Q",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Module1",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Functions",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ThisDocument",
+    "value_mm": 0.0,
+    "unit": "mm"
+  }
+]

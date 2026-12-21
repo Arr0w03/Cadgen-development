@@ -1,0 +1,22 @@
+[
+  {
+    "name": "T6",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "m4",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Gmm",
+    "value_mm": 5661.0,
+    "unit": "mm"
+  },
+  {
+    "name": "V_q0",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

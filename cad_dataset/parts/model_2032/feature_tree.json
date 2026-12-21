@@ -1,0 +1,16 @@
+[
+  {
+    "order": 1,
+    "name": "Sketch1",
+    "type": "Sketch",
+    "operation": "Default",
+    "suppressed": false
+  },
+  {
+    "order": 2,
+    "name": "Extrusion1",
+    "type": "Extrusion",
+    "operation": "Join",
+    "suppressed": false
+  }
+]

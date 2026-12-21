@@ -1,0 +1,6178 @@
+{
+  "total_ipt_scanned": 598,
+  "successfully_parsed": 418,
+  "failed_parses": 0,
+  "avg_feature_count": 18.24,
+  "feature_frequencies": {
+    "Extrusion": 1912,
+    "Sketch": 1381,
+    "Solid": 800,
+    "Fillet": 645,
+    "Thread": 436,
+    "Projected Loop": 235,
+    "Work Plane": 219,
+    "Chamfer": 207,
+    "Delete Face": 189,
+    "Direct Edit": 178,
+    "Srf": 175,
+    "Combine": 146,
+    "Loft": 137,
+    "Mirror": 136,
+    "Circular Pattern": 111,
+    "Shell": 108,
+    "ExtrusionSrf": 75,
+    "Replace Face": 74,
+    "Split": 67,
+    "Revolution": 67,
+    "Edges": 61,
+    "FaceDraft": 58,
+    "Move Body": 49,
+    "Thicken": 37,
+    "Extend": 33,
+    "Prism": 358,
+    "Sphere": 39,
+    "Pocket": 479,
+    "Plate": 92,
+    "Boss": 13,
+    "Draft": 6,
+    "Revolve": 17,
+    "Straight_slot": 10,
+    "Arc_slot": 30,
+    "Tilted_tube": 2,
+    "Hole": 47,
+    "Detail_profile": 2,
+    "Rib": 4,
+    "Solid_loft": 3,
+    "Shelled_prism": 5
+  },
+  "part_prevalence_pct": {
+    "Solid": 99.52,
+    "Sketch": 88.52,
+    "Extrusion": 85.89,
+    "Fillet": 49.04,
+    "Work Plane": 31.58,
+    "Projected Loop": 28.47,
+    "Direct Edit": 20.1,
+    "Shell": 20.1,
+    "Combine": 19.62,
+    "Delete Face": 18.66,
+    "Circular Pattern": 17.94,
+    "Chamfer": 16.99,
+    "Loft": 16.75,
+    "Mirror": 15.79,
+    "Srf": 15.31,
+    "Revolution": 10.29,
+    "Replace Face": 9.81,
+    "ExtrusionSrf": 7.42,
+    "Edges": 7.18,
+    "FaceDraft": 6.46
+  },
+  "top_transitions": {
+    "Extrusion -> Extrusion": 661,
+    "Sketch -> Extrusion": 618,
+    "Thread -> Thread": 425,
+    "Solid -> Sketch": 376,
+    "Extrusion -> Sketch": 319,
+    "Extrusion -> Solid": 269,
+    "Extrusion -> Fillet": 188,
+    "Fillet -> Fillet": 165,
+    "Work Plane -> Sketch": 160,
+    "Sketch -> Projected Loop": 156,
+    "Projected Loop -> Extrusion": 132,
+    "Sketch -> Sketch": 115,
+    "Solid -> Solid": 112,
+    "Chamfer -> Chamfer": 103,
+    "Fillet -> Sketch": 99,
+    "Fillet -> Extrusion": 94,
+    "Extrusion -> Work Plane": 83,
+    "Solid -> Extrusion": 75,
+    "ExtrusionSrf -> Srf": 72,
+    "Delete Face -> Delete Face": 54,
+    "Sketch -> Fillet": 47,
+    "Mirror -> Mirror": 47,
+    "Extrusion -> Chamfer": 46,
+    "Solid -> Combine": 43,
+    "Sketch -> Solid": 43
+  },
+  "transition_probabilities": {
+    "Fillet": {
+      "Solid": 0.0523,
+      "Replace Face": 0.0126,
+      "Fillet": 3.4978,
+      "Extrusion": 0.1697,
+      "Sketch": 0.1787,
+      "Loft": 0.0144,
+      "OffsetSrf": 0.0018,
+      "Delete Face": 0.0271,
+      "Shell": 0.0542,
+      "Edges": 0.0018,
+      "Circular Pattern": 0.0162,
+      "Srf": 0.0181,
+      "Combine": 0.0235,
+      "Chamfer": 0.4199,
+      "Extend": 0.0072,
+      "Revolution": 0.0072,
+      "Projected Loop": 0.0181,
+      "Work Plane": 0.0343,
+      "Direct Edit": 0.0217,
+      "Mirror": 0.0108,
+      "Rectangular Pattern": 0.0018,
+      "Work Point": 0.0018,
+      "ExtrusionSrf": 0.0054,
+      "Thicken": 0.0018,
+      "FaceDraft": 0.0018,
+      "Draft": 0.1
+    },
+    "Solid": {
+      "Sketch": 0.5033,
+      "Base": 0.0187,
+      "Extrusion": 0.1004,
+      "Edges": 0.008,
+      "Combine": 0.0576,
+      "Solid": 0.1499,
+      "Projected Loop": 0.0013,
+      "Direct Edit": 0.0107,
+      "Mirror": 0.0067,
+      "Fillet": 0.0281,
+      "Move Body": 0.008,
+      "Shell": 0.012,
+      "Delete Face": 0.008,
+      "Replace Face": 0.0067,
+      "Work Plane": 0.008,
+      "Thicken": 0.0228,
+      "Split": 0.0094,
+      "Extend": 0.004,
+      "Revolution": 0.0067,
+      "Loft": 0.0054,
+      "Work Axis": 0.0013,
+      "Chamfer": 0.004,
+      "Rectangular Pattern": 0.0013,
+      "Sweep": 0.0013,
+      "OffsetSrf": 0.0027,
+      "Circular Pattern": 0.0027,
+      "ExtrusionSrf": 0.0027,
+      "FaceDraft": 0.0067,
+      "Stitch Surface": 0.0013
+    },
+    "Sketch": {
+      "Extrusion": 0.5095,
+      "Projected Loop": 0.1286,
+      "Fillet": 0.0387,
+      "Sketch": 0.0948,
+      "Loft": 0.0322,
+      "ExtrusionSrf": 0.0157,
+      "Work Axis": 0.0033,
+      "Solid": 0.0354,
+      "Delete Face": 0.0041,
+      "OffsetSrf": 0.0008,
+      "Work Plane": 0.0322,
+      "Circular Pattern": 0.0066,
+      "Combine": 0.0033,
+      "Split": 0.0041,
+      "Srf": 0.0033,
+      "Shell": 0.0074,
+      "Direct Edit": 0.0124,
+      "Sweep": 0.0099,
+      "Chamfer": 0.0049,
+      "Revolution": 0.0272,
+      "Replace Face": 0.0025,
+      "Emboss": 0.0058,
+      "Edges": 0.0058,
+      "Coil": 0.0025,
+      "Mirror": 0.0033,
+      "Thicken": 0.0016,
+      "Move Body": 0.0008,
+      "FaceDraft": 0.0016,
+      "Work Point": 0.0008,
+      "Rectangular Pattern": 0.0008
+    },
+    "Extrusion": {
+      "Extrusion": 0.362,
+      "Sketch": 0.1747,
+      "Solid": 0.1473,
+      "Loft": 0.0033,
+      "Rectangular Pattern": 0.0011,
+      "Fillet": 0.103,
+      "Delete Face": 0.0225,
+      "Edges": 0.0055,
+      "Mirror": 0.0126,
+      "Replace Face": 0.0082,
+      "Work Plane": 0.0455,
+      "Chamfer": 0.0252,
+      "Direct Edit": 0.0197,
+      "Circular Pattern": 0.0142,
+      "Revolution": 0.0044,
+      "Srf": 0.0005,
+      "Shell": 0.0148,
+      "Thicken": 0.0022,
+      "Combine": 0.0099,
+      "Projected Loop": 0.0044,
+      "Hole": 0.0011,
+      "FaceDraft": 0.0055,
+      "ExtrusionSrf": 0.0027,
+      "Emboss": 0.0005,
+      "Thread": 0.0016,
+      "OffsetSrf": 0.0011,
+      "Split": 0.0022,
+      "Work Point": 0.0005,
+      "Extend": 0.0005,
+      "Move Body": 0.0016,
+      "Work Axis": 0.0016
+    },
+    "Projected Loop": {
+      "Extrusion": 0.5764,
+      "Solid": 0.0437,
+      "Edges": 0.0218,
+      "Sketch": 0.0699,
+      "Loft": 0.0306,
+      "Projected Loop": 0.1572,
+      "ExtrusionSrf": 0.0131,
+      "Fillet": 0.0175,
+      "Chamfer": 0.0087,
+      "Emboss": 0.0131,
+      "Mirror": 0.0044,
+      "Delete Face": 0.0087,
+      "Work Plane": 0.0218,
+      "OffsetSrf": 0.0087,
+      "FaceDraft": 0.0044
+    },
+    "Base": {
+      "Sketch": 0.7,
+      "Solid": 0.2,
+      "Direct Edit": 0.1
+    },
+    "Edges": {
+      "Edges": 0.2881,
+      "Loft": 0.5085,
+      "Extrusion": 0.0339,
+      "Extend": 0.0339,
+      "Work Plane": 0.0169,
+      "Sketch": 0.0678,
+      "Direct Edit": 0.0169,
+      "Solid": 0.0169,
+      "Fillet": 0.0169
+    },
+    "Loft": {
+      "Delete Face": 0.0448,
+      "Solid": 0.1493,
+      "Loft": 0.0373,
+      "Combine": 0.0299,
+      "Edges": 0.0597,
+      "Work Plane": 0.0373,
+      "Mirror": 0.0149,
+      "Sketch": 0.0896,
+      "Extrusion": 0.1343,
+      "Srf": 0.291,
+      "Circular Pattern": 0.0373,
+      "Shell": 0.0522,
+      "Projected Loop": 0.0075,
+      "Fillet": 0.0075,
+      "Direct Edit": 0.0075
+    },
+    "Delete Face": {
+      "Delete Face": 0.2903,
+      "Combine": 0.0914,
+      "Sketch": 0.1505,
+      "Loft": 0.0054,
+      "Extrusion": 0.1452,
+      "Chamfer": 0.0161,
+      "Srf": 0.0323,
+      "Fillet": 0.0914,
+      "Direct Edit": 0.0591,
+      "Projected Loop": 0.0108,
+      "Work Plane": 0.0161,
+      "Mirror": 0.0054,
+      "Solid": 0.0161,
+      "Move Body": 0.0054,
+      "Circular Pattern": 0.0108,
+      "ExtrusionSrf": 0.0161,
+      "Split": 0.0108,
+      "FaceDraft": 0.0161,
+      "Edges": 0.0054,
+      "Shell": 0.0054
+    },
+    "Combine": {
+      "Fillet": 0.0775,
+      "Combine": 0.1127,
+      "Edges": 0.007,
+      "Sketch": 0.169,
+      "Extrusion": 0.1972,
+      "Mirror": 0.007,
+      "Solid": 0.0493,
+      "Delete Face": 0.1056,
+      "Loft": 0.0423,
+      "Work Plane": 0.0352,
+      "Direct Edit": 0.0775,
+      "Chamfer": 0.0423,
+      "Srf": 0.007,
+      "Extend": 0.007,
+      "Shell": 0.0141,
+      "Projected Loop": 0.007,
+      "Circular Pattern": 0.007,
+      "Move Body": 0.0352
+    },
+    "Replace Face": {
+      "Sketch": 0.2027,
+      "Fillet": 0.2568,
+      "Srf": 0.0135,
+      "Extrusion": 0.1351,
+      "Replace Face": 0.1486,
+      "Work Plane": 0.0811,
+      "Delete Face": 0.0135,
+      "FaceDraft": 0.0135,
+      "Combine": 0.027,
+      "Shell": 0.0135,
+      "Direct Edit": 0.0135,
+      "Emboss": 0.027,
+      "Mirror": 0.0135,
+      "Chamfer": 0.0135,
+      "Edges": 0.0135,
+      "ExtrusionSrf": 0.0135
+    },
+    "ExtrusionSrf": {
+      "Srf": 0.9863,
+      "Solid": 0.0137
+    },
+    "Srf": {
+      "Mirror": 0.0294,
+      "Sketch": 0.0824,
+      "Extend": 0.0706,
+      "Replace Face": 0.0647,
+      "ExtrusionSrf": 0.1824,
+      "Boundary": 0.1824,
+      "Loft": 0.1353,
+      "Thicken": 0.0235,
+      "Trim": 0.0118,
+      "Stitch Surface": 0.0059,
+      "OffsetSrf": 0.0176,
+      "Split": 0.0353,
+      "Extrusion": 0.0588,
+      "Circular Pattern": 0.0118,
+      "Work Plane": 0.0353,
+      "Solid": 0.0294,
+      "Move Body": 0.0059,
+      "Srf": 0.0059,
+      "Fillet": 0.0059,
+      "Delete Face": 0.0059
+    },
+    "Mirror": {
+      "Extrusion": 0.1029,
+      "Solid": 0.2353,
+      "Sketch": 0.0662,
+      "Mirror": 0.3456,
+      "Direct Edit": 0.0441,
+      "Replace Face": 0.0221,
+      "Combine": 0.0074,
+      "Fillet": 0.0221,
+      "Circular Pattern": 0.0294,
+      "Work Plane": 0.0588,
+      "Chamfer": 0.0074,
+      "Thread": 0.0147,
+      "Loft": 0.0147,
+      "Rectangular Pattern": 0.0147,
+      "Edges": 0.0074,
+      "Shell": 0.0074
+    },
+    "Rectangular Pattern": {
+      "Combine": 0.1,
+      "Rectangular Pattern": 0.25,
+      "Chamfer": 0.05,
+      "Extrusion": 0.05,
+      "Solid": 0.2,
+      "Delete Face": 0.05,
+      "Sketch": 0.05,
+      "Circular Pattern": 0.05,
+      "Mirror": 0.1,
+      "Replace Face": 0.05,
+      "Move Body": 0.05
+    },
+    "Work Axis": {
+      "Move Body": 0.375,
+      "Work Plane": 0.125,
+      "Sketch": 0.375,
+      "Mirror": 0.125
+    },
+    "Move Body": {
+      "Replace Face": 0.0426,
+      "Combine": 0.1489,
+      "Move Body": 0.383,
+      "Direct Edit": 0.0638,
+      "Chamfer": 0.0213,
+      "Sketch": 0.1489,
+      "Extrusion": 0.0851,
+      "Split": 0.0213,
+      "Delete Face": 0.0213,
+      "Fillet": 0.0426,
+      "Mirror": 0.0213
+    },
+    "Direct Edit": {
+      "Direct Edit": 0.2412,
+      "Edges": 0.0059,
+      "Extrusion": 0.1647,
+      "Sketch": 0.1588,
+      "Delete Face": 0.0647,
+      "Solid": 0.0412,
+      "Replace Face": 0.0059,
+      "Chamfer": 0.0176,
+      "Mirror": 0.0118,
+      "Circular Pattern": 0.0176,
+      "Projected Loop": 0.0176,
+      "Fillet": 0.1,
+      "OffsetSrf": 0.0059,
+      "Combine": 0.0118,
+      "Revolution": 0.0059,
+      "Shell": 0.0059,
+      "Work Plane": 0.0353,
+      "Move Body": 0.0294,
+      "Thicken": 0.0118,
+      "FaceDraft": 0.0353,
+      "ExtrusionSrf": 0.0059,
+      "Loft": 0.0059
+    },
+    "Work Plane": {
+      "Sketch": 0.7442,
+      "Extrusion": 0.0744,
+      "Delete Face": 0.0093,
+      "Work Plane": 0.0233,
+      "ExtrusionSrf": 0.0093,
+      "Thicken": 0.0047,
+      "Mirror": 0.0326,
+      "Rectangular Pattern": 0.0047,
+      "Projected Loop": 0.0233,
+      "Thread": 0.014,
+      "Direct Edit": 0.0047,
+      "Sweep": 0.0093,
+      "Move Body": 0.0047,
+      "Loft": 0.0093,
+      "Emboss": 0.0047,
+      "Split": 0.0047,
+      "Fillet": 0.014,
+      "Replace Face": 0.0047,
+      "Solid": 0.0047
+    },
+    "OffsetSrf": {
+      "Srf": 1.0
+    },
+    "Extend": {
+      "Split": 0.1875,
+      "Replace Face": 0.1875,
+      "Solid": 0.1562,
+      "Extrusion": 0.125,
+      "Extend": 0.2188,
+      "Delete Face": 0.0312,
+      "Edges": 0.0312,
+      "Work Plane": 0.0312,
+      "Stitch Surface": 0.0312
+    },
+    "Split": {
+      "Fillet": 0.0152,
+      "Split": 0.5,
+      "Extrusion": 0.0455,
+      "Combine": 0.0909,
+      "Sketch": 0.0606,
+      "Direct Edit": 0.0303,
+      "Work Axis": 0.0152,
+      "Solid": 0.0455,
+      "Work Plane": 0.0152,
+      "Circular Pattern": 0.0152,
+      "ExtrusionSrf": 0.0303,
+      "Delete Face": 0.1061,
+      "Move Body": 0.0152,
+      "Srf": 0.0152
+    },
+    "Chamfer": {
+      "Chamfer": 0.5282,
+      "Sketch": 0.1436,
+      "Extrusion": 0.0667,
+      "Fillet": 0.1231,
+      "Shell": 0.0308,
+      "Direct Edit": 0.0205,
+      "Mirror": 0.0051,
+      "Delete Face": 0.0256,
+      "Solid": 0.0256,
+      "Work Plane": 0.0103,
+      "Emboss": 0.0051,
+      "Replace Face": 0.0051,
+      "Combine": 0.0051,
+      "Revolution": 0.0051
+    },
+    "Circular Pattern": {
+      "Extrusion": 0.1441,
+      "Sketch": 0.1441,
+      "Circular Pattern": 0.1802,
+      "Solid": 0.2252,
+      "Combine": 0.027,
+      "Fillet": 0.0901,
+      "Loft": 0.018,
+      "Direct Edit": 0.036,
+      "FaceDraft": 0.018,
+      "Mirror": 0.009,
+      "Projected Loop": 0.009,
+      "Edges": 0.009,
+      "Delete Face": 0.027,
+      "ExtrusionSrf": 0.009,
+      "Move Body": 0.009,
+      "Work Plane": 0.018,
+      "Trim": 0.009,
+      "Shell": 0.009,
+      "Rectangular Pattern": 0.009
+    },
+    "Shell": {
+      "Fillet": 0.2158,
+      "Sketch": 0.3684,
+      "Chamfer": 0.0421,
+      "Extend": 0.0105,
+      "Direct Edit": 0.0421,
+      "Extrusion": 0.2,
+      "Solid": 0.0526,
+      "Work Plane": 0.0316,
+      "Delete Face": 0.0421,
+      "Replace Face": 0.0211,
+      "Combine": 0.0316,
+      "Projected Loop": 0.0211,
+      "Shell": 0.0211,
+      "Boss": 0.3,
+      "Draft": 0.2
+    },
+    "Boundary": {
+      "Stitch Surface": 0.1667,
+      "Srf": 0.3333,
+      "Split": 0.0667,
+      "Sketch": 0.2667,
+      "OffsetSrf": 0.0333,
+      "Thicken": 0.0667,
+      "Delete Face": 0.0333,
+      "Extend": 0.0333
+    },
+    "Stitch Surface": {
+      "Shell": 0.1111,
+      "Srf": 0.4444,
+      "Extrusion": 0.1111,
+      "Sketch": 0.2222,
+      "Solid": 0.1111
+    },
+    "Thicken": {
+      "Thicken": 0.1176,
+      "Solid": 0.6176,
+      "Work Plane": 0.0294,
+      "Replace Face": 0.0294,
+      "Sketch": 0.0588,
+      "Srf": 0.0588,
+      "Extrusion": 0.0294,
+      "Extend": 0.0294,
+      "Fillet": 0.0294
+    },
+    "FaceDraft": {
+      "FaceDraft": 0.3962,
+      "Extrusion": 0.1132,
+      "Revolution": 0.0189,
+      "Solid": 0.0377,
+      "Sketch": 0.2453,
+      "Delete Face": 0.0377,
+      "Direct Edit": 0.0566,
+      "Chamfer": 0.0377,
+      "Fillet": 0.0566
+    },
+    "Revolution": {
+      "Revolution": 0.1475,
+      "Solid": 0.2787,
+      "Work Plane": 0.0328,
+      "Circular Pattern": 0.0984,
+      "Shell": 0.0164,
+      "Sketch": 0.0984,
+      "Fillet": 0.1803,
+      "Srf": 0.0328,
+      "Emboss": 0.0164,
+      "Extrusion": 0.0492,
+      "Direct Edit": 0.0164,
+      "Delete Face": 0.0164,
+      "Chamfer": 0.0164
+    },
+    "Trim": {
+      "Loft": 0.0556,
+      "Trim": 0.8333,
+      "Stitch Surface": 0.0556,
+      "OffsetSrf": 0.0556
+    },
+    "Sweep": {
+      "Solid": 0.1538,
+      "Projected Loop": 0.1538,
+      "Srf": 0.4615,
+      "Sketch": 0.0769,
+      "Replace Face": 0.0769,
+      "Work Plane": 0.0769
+    },
+    "Hole": {
+      "Hole": 2.95,
+      "Extrusion": 0.5,
+      "Mirror": 0.25,
+      "Arc_slot": 0.2,
+      "Fillet": 0.5,
+      "Pocket": 0.6
+    },
+    "Emboss": {
+      "Extrusion": 0.2105,
+      "Emboss": 0.2105,
+      "Fillet": 0.0526,
+      "Work Plane": 0.1053,
+      "Sketch": 0.3158,
+      "Solid": 0.0526,
+      "ExtrusionSrf": 0.0526
+    },
+    "Coil": {
+      "Extrusion": 0.5,
+      "Sketch": 0.5
+    },
+    "Thread": {
+      "Thread": 0.9748,
+      "Mirror": 0.0023,
+      "Work Plane": 0.0069,
+      "Extrusion": 0.0161
+    },
+    "Work Point": {
+      "Work Plane": 0.5,
+      "Solid": 0.5
+    },
+    "Prism": {
+      "Sphere": 0.1,
+      "Pocket": 3.3,
+      "Prism": 27.3,
+      "Shell": 0.5,
+      "Fillet": 0.7,
+      "Chamfer": 0.1,
+      "Detail_profile": 0.1
+    },
+    "Sphere": {
+      "Sphere": 3.0,
+      "Pocket": 0.1,
+      "Prism": 0.1,
+      "Fillet": 0.7
+    },
+    "Pocket": {
+      "Pocket": 38.0,
+      "Sphere": 0.2,
+      "Fillet": 0.7,
+      "Prism": 2.6,
+      "Straight_slot": 0.2,
+      "Tilted_tube": 0.2,
+      "Hole": 0.6,
+      "Shell": 0.1,
+      "Rib": 0.1
+    },
+    "Plate": {
+      "Pocket": 5.5,
+      "Fillet": 0.2,
+      "Sphere": 0.6,
+      "Boss": 0.4,
+      "Hole": 0.8
+    },
+    "Boss": {
+      "Boss": 0.6,
+      "Draft": 0.3,
+      "Hole": 0.4
+    },
+    "Draft": {
+      "Fillet": 0.2
+    },
+    "Revolve": {
+      "Prism": 0.2,
+      "Hole": 0.2
+    },
+    "Straight_slot": {
+      "Straight_slot": 0.6,
+      "Arc_slot": 0.2,
+      "Pocket": 0.2
+    },
+    "Arc_slot": {
+      "Arc_slot": 2.6,
+      "Pocket": 0.2,
+      "Straight_slot": 0.2
+    },
+    "Detail_profile": {
+      "Detail_profile": 0.1
+    },
+    "Rib": {
+      "Rib": 0.3,
+      "Fillet": 0.1
+    }
+  },
+  "learned_signature_recipes": [
+    {
+      "part_id": "model_3048_body_01",
+      "signature": {
+        "volume_mm3": 7673.84,
+        "area_mm2": 5308.66,
+        "sphericity": 0.3544,
+        "elongation": 5.5803,
+        "flatness": 5.5783,
+        "max_circularity": 0.9996,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Sphere",
+        "Prism",
+        "Pocket",
+        "Fillet",
+        "Chamfer"
+      ],
+      "reward": 27.33,
+      "timestamp": 1789446876.7935746,
+      "recipe_details": {
+        "iou": 0.0433,
+        "vol_error_pct": 17.9,
+        "groups_count": 8,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_1319_body_01",
+      "signature": {
+        "volume_mm3": 101772.42,
+        "area_mm2": 32044.0,
+        "sphericity": 0.329,
+        "elongation": 2.4214,
+        "flatness": 1.0476,
+        "max_circularity": 0.9545,
+        "components": 1,
+        "fill_ratio": 0.5415
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Shell",
+        "Fillet",
+        "Chamfer"
+      ],
+      "reward": 26.37,
+      "timestamp": 1789446927.0125747,
+      "recipe_details": {
+        "iou": 0.2242,
+        "vol_error_pct": 60.1,
+        "groups_count": 4,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2000_body_01",
+      "signature": {
+        "volume_mm3": 14428.31,
+        "area_mm2": 5282.25,
+        "sphericity": 0.5426,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 80.49,
+      "timestamp": 1789446931.9928913,
+      "recipe_details": {
+        "iou": 0.9711,
+        "vol_error_pct": 0.03,
+        "groups_count": 4,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2002_body_01",
+      "signature": {
+        "volume_mm3": 21643.44,
+        "area_mm2": 5277.73,
+        "sphericity": 0.7116,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.75
+      },
+      "feature_sequence": [
+        "Plate",
+        "Fillet"
+      ],
+      "reward": 69.8,
+      "timestamp": 1789446933.4266996,
+      "recipe_details": {
+        "iou": 0.9389,
+        "vol_error_pct": 3.49,
+        "groups_count": 2,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2005_body_01",
+      "signature": {
+        "volume_mm3": 31488.41,
+        "area_mm2": 50372.08,
+        "sphericity": 0.0957,
+        "elongation": 4.9615,
+        "flatness": 4.9615,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.0728
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Shell",
+        "Boss",
+        "Boss",
+        "Boss",
+        "Boss",
+        "Draft",
+        "Fillet",
+        "Chamfer"
+      ],
+      "reward": 57.13,
+      "timestamp": 1789446945.2333035,
+      "recipe_details": {
+        "iou": 0.9716,
+        "vol_error_pct": 26.04,
+        "groups_count": 6,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2006_body_01",
+      "signature": {
+        "volume_mm3": 222751.09,
+        "area_mm2": 41048.81,
+        "sphericity": 0.4329,
+        "elongation": 4.8118,
+        "flatness": 4.8101,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Shell",
+        "Draft",
+        "Fillet",
+        "Chamfer"
+      ],
+      "reward": 66.31,
+      "timestamp": 1789446962.7292478,
+      "recipe_details": {
+        "iou": 0.9508,
+        "vol_error_pct": 2.11,
+        "groups_count": 5,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2008_body_01",
+      "signature": {
+        "volume_mm3": 19373.6,
+        "area_mm2": 5549.72,
+        "sphericity": 0.6286,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7758
+      },
+      "feature_sequence": [
+        "Plate",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 79.65,
+      "timestamp": 1789446971.1627264,
+      "recipe_details": {
+        "iou": 0.9615,
+        "vol_error_pct": 0.67,
+        "groups_count": 3,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2009_body_01",
+      "signature": {
+        "volume_mm3": 19402.34,
+        "area_mm2": 5606.71,
+        "sphericity": 0.6228,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7769
+      },
+      "feature_sequence": [
+        "Plate",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 79.73,
+      "timestamp": 1789446979.5096135,
+      "recipe_details": {
+        "iou": 0.9637,
+        "vol_error_pct": 0.52,
+        "groups_count": 3,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2010_body_01",
+      "signature": {
+        "volume_mm3": 19457.11,
+        "area_mm2": 5616.94,
+        "sphericity": 0.6228,
+        "elongation": 5.0,
+        "flatness": 5.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7783
+      },
+      "feature_sequence": [
+        "Plate",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 79.68,
+      "timestamp": 1789446987.7638388,
+      "recipe_details": {
+        "iou": 0.9623,
+        "vol_error_pct": 0.06,
+        "groups_count": 3,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2011_body_01",
+      "signature": {
+        "volume_mm3": 160.51,
+        "area_mm2": 324.64,
+        "sphericity": 0.44,
+        "elongation": 11.4365,
+        "flatness": 8.7076,
+        "max_circularity": 0.7614,
+        "components": 3,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 49.51,
+      "timestamp": 1789446991.9735434,
+      "recipe_details": {
+        "iou": 0.2971,
+        "vol_error_pct": 18.14,
+        "groups_count": 2,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2012_body_01",
+      "signature": {
+        "volume_mm3": 12486.71,
+        "area_mm2": 5647.28,
+        "sphericity": 0.4609,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 79.74,
+      "timestamp": 1789447000.4370236,
+      "recipe_details": {
+        "iou": 0.9641,
+        "vol_error_pct": 0.41,
+        "groups_count": 3,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2011_body_01",
+      "signature": {
+        "volume_mm3": 75.65,
+        "area_mm2": 324.64,
+        "sphericity": 0.2664,
+        "elongation": 11.4365,
+        "flatness": 8.7076,
+        "max_circularity": 0.7614,
+        "components": 3,
+        "fill_ratio": 0.2356
+      },
+      "feature_sequence": [
+        "Revolve",
+        "Prism"
+      ],
+      "reward": 37.58,
+      "timestamp": 1789447690.6291351,
+      "recipe_details": {
+        "iou": 0.1023,
+        "vol_error_pct": 5.92,
+        "groups_count": 2,
+        "has_fillets": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 76.0,
+      "timestamp": 1789447699.1265178,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 2,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 76.0,
+      "timestamp": 1789448232.6557178,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 2,
+        "has_fillets": true
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 53.22,
+      "timestamp": 1789448358.706195,
+      "recipe_details": {
+        "iou": 0.9924,
+        "vol_error_pct": 1.51,
+        "groups_count": 15,
+        "has_fillets": false
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 59.14,
+      "timestamp": 1789449603.1956515,
+      "recipe_details": {
+        "iou": 0.9822,
+        "vol_error_pct": 2.63,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 5,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2000_body_01",
+      "signature": {
+        "volume_mm3": 14428.31,
+        "area_mm2": 5282.25,
+        "sphericity": 0.5426,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Fillet"
+      ],
+      "reward": 88.5,
+      "timestamp": 1789449850.1425383,
+      "recipe_details": {
+        "iou": 0.9856,
+        "vol_error_pct": 0.98,
+        "groups_count": 4,
+        "has_fillets": true,
+        "live_built": 4,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Fillet"
+      ],
+      "reward": 91.13,
+      "timestamp": 1789449922.5788183,
+      "recipe_details": {
+        "iou": 0.9822,
+        "vol_error_pct": 2.63,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 6,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2002_body_01",
+      "signature": {
+        "volume_mm3": 21643.44,
+        "area_mm2": 5277.73,
+        "sphericity": 0.7116,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.75
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 84.82,
+      "timestamp": 1789449971.406308,
+      "recipe_details": {
+        "iou": 0.9591,
+        "vol_error_pct": 5.63,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 1,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2008_body_01",
+      "signature": {
+        "volume_mm3": 19373.6,
+        "area_mm2": 5549.72,
+        "sphericity": 0.6286,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7758
+      },
+      "feature_sequence": [
+        "Plate",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 88.14,
+      "timestamp": 1789450003.9865143,
+      "recipe_details": {
+        "iou": 0.9828,
+        "vol_error_pct": 2.87,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 4,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2011_body_01",
+      "signature": {
+        "volume_mm3": 160.51,
+        "area_mm2": 324.64,
+        "sphericity": 0.44,
+        "elongation": 11.4365,
+        "flatness": 8.7076,
+        "max_circularity": 0.7614,
+        "components": 3,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Chamfer"
+      ],
+      "reward": 64.48,
+      "timestamp": 1789450025.0090222,
+      "recipe_details": {
+        "iou": 0.31,
+        "vol_error_pct": 23.6,
+        "groups_count": 2,
+        "has_fillets": true,
+        "live_built": 2,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2012_body_01",
+      "signature": {
+        "volume_mm3": 12486.71,
+        "area_mm2": 5647.28,
+        "sphericity": 0.4609,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Sphere",
+        "Fillet"
+      ],
+      "reward": 88.45,
+      "timestamp": 1789450043.7789283,
+      "recipe_details": {
+        "iou": 0.9855,
+        "vol_error_pct": 2.6,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 4,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 76.0,
+      "timestamp": 1789450138.0599537,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 2,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 76.0,
+      "timestamp": 1789450228.2483845,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 2,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 66.5,
+      "timestamp": 1789452034.090606,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 87.58,
+      "timestamp": 1789452114.173262,
+      "recipe_details": {
+        "iou": 0.9315,
+        "vol_error_pct": 2.25,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 3,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 78.44,
+      "timestamp": 1789452258.0319574,
+      "recipe_details": {
+        "iou": 0.9822,
+        "vol_error_pct": 2.63,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 5,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2011_body_01",
+      "signature": {
+        "volume_mm3": 160.51,
+        "area_mm2": 324.64,
+        "sphericity": 0.44,
+        "elongation": 11.4365,
+        "flatness": 8.7076,
+        "max_circularity": 0.7614,
+        "components": 3,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 49.16,
+      "timestamp": 1789452675.0030556,
+      "recipe_details": {
+        "iou": 0.31,
+        "vol_error_pct": 23.6,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 2,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2012_body_01",
+      "signature": {
+        "volume_mm3": 12486.71,
+        "area_mm2": 5647.28,
+        "sphericity": 0.4609,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 82.93,
+      "timestamp": 1789452775.916034,
+      "recipe_details": {
+        "iou": 0.9978,
+        "vol_error_pct": 1.09,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 9,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 66.5,
+      "timestamp": 1789452909.8433313,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 66.5,
+      "timestamp": 1789453015.415493,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 78.44,
+      "timestamp": 1789453225.8193052,
+      "recipe_details": {
+        "iou": 0.9822,
+        "vol_error_pct": 2.63,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 5,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2005_body_01",
+      "signature": {
+        "volume_mm3": 31488.41,
+        "area_mm2": 50372.08,
+        "sphericity": 0.0957,
+        "elongation": 4.9615,
+        "flatness": 4.9615,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.0728
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Shell",
+        "Boss",
+        "Boss",
+        "Boss",
+        "Boss",
+        "Draft"
+      ],
+      "reward": 53.13,
+      "timestamp": 1789454292.2242193,
+      "recipe_details": {
+        "iou": 0.9716,
+        "vol_error_pct": 26.04,
+        "groups_count": 4,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2006_body_01",
+      "signature": {
+        "volume_mm3": 222751.09,
+        "area_mm2": 41048.81,
+        "sphericity": 0.4329,
+        "elongation": 4.8118,
+        "flatness": 4.8101,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Shell",
+        "Draft"
+      ],
+      "reward": 57.41,
+      "timestamp": 1789455280.0244317,
+      "recipe_details": {
+        "iou": 0.9508,
+        "vol_error_pct": 2.11,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2082_body_01",
+      "signature": {
+        "volume_mm3": 176597.78,
+        "area_mm2": 26988.26,
+        "sphericity": 0.564,
+        "elongation": 3.9555,
+        "flatness": 3.8503,
+        "max_circularity": 0.9734,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Straight_slot",
+        "Straight_slot",
+        "Straight_slot",
+        "Straight_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Tilted_tube"
+      ],
+      "reward": 60.02,
+      "timestamp": 1789456107.3593376,
+      "recipe_details": {
+        "iou": 0.6027,
+        "vol_error_pct": 1.63,
+        "groups_count": 12,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2102_body_01",
+      "signature": {
+        "volume_mm3": 19112.71,
+        "area_mm2": 26532.91,
+        "sphericity": 0.1303,
+        "elongation": 10.7549,
+        "flatness": 10.4619,
+        "max_circularity": 0.9728,
+        "components": 1,
+        "fill_ratio": 0.1467
+      },
+      "feature_sequence": [
+        "Plate",
+        "Boss",
+        "Hole",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Straight_slot",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Hole",
+        "Fillet"
+      ],
+      "reward": 58.82,
+      "timestamp": 1789456480.8602188,
+      "recipe_details": {
+        "iou": 0.6568,
+        "vol_error_pct": 26.16,
+        "groups_count": 12,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2153_body_01",
+      "signature": {
+        "volume_mm3": 257182475.08,
+        "area_mm2": 4316518.77,
+        "sphericity": 0.4531,
+        "elongation": 3.4483,
+        "flatness": 3.2759,
+        "max_circularity": 0.95,
+        "components": 1,
+        "fill_ratio": 0.9335
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 79.7,
+      "timestamp": 1789456793.3355863,
+      "recipe_details": {
+        "iou": 0.9929,
+        "vol_error_pct": 0.46,
+        "groups_count": 8,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2001_body_01",
+      "signature": {
+        "volume_mm3": 3900.0,
+        "area_mm2": 3569.49,
+        "sphericity": 0.3357,
+        "elongation": 3.0,
+        "flatness": 2.6,
+        "max_circularity": 0.8667,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 83.44,
+      "timestamp": 1789479438.2829409,
+      "recipe_details": {
+        "iou": 0.9822,
+        "vol_error_pct": 2.63,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 5,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2006_body_01",
+      "signature": {
+        "volume_mm3": 222751.09,
+        "area_mm2": 41048.81,
+        "sphericity": 0.4329,
+        "elongation": 4.8118,
+        "flatness": 4.8101,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Pocket"
+      ],
+      "reward": 36.6,
+      "timestamp": 1789481188.3613083,
+      "recipe_details": {
+        "iou": 0.7596,
+        "vol_error_pct": 0.1,
+        "groups_count": 37,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2082_body_01",
+      "signature": {
+        "volume_mm3": 176597.78,
+        "area_mm2": 26988.26,
+        "sphericity": 0.564,
+        "elongation": 3.9555,
+        "flatness": 3.8503,
+        "max_circularity": 0.9734,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Straight_slot",
+        "Straight_slot",
+        "Straight_slot",
+        "Straight_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Tilted_tube"
+      ],
+      "reward": 62.81,
+      "timestamp": 1789482031.3235111,
+      "recipe_details": {
+        "iou": 0.6027,
+        "vol_error_pct": 1.63,
+        "groups_count": 12,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2102_body_01",
+      "signature": {
+        "volume_mm3": 19112.71,
+        "area_mm2": 26532.91,
+        "sphericity": 0.1303,
+        "elongation": 10.7549,
+        "flatness": 10.4619,
+        "max_circularity": 0.9728,
+        "components": 1,
+        "fill_ratio": 0.1467
+      },
+      "feature_sequence": [
+        "Plate",
+        "Boss",
+        "Hole",
+        "Arc_slot",
+        "Arc_slot",
+        "Arc_slot",
+        "Straight_slot",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Hole",
+        "Fillet"
+      ],
+      "reward": 73.95,
+      "timestamp": 1789482296.3328319,
+      "recipe_details": {
+        "iou": 0.6568,
+        "vol_error_pct": 26.16,
+        "groups_count": 12,
+        "has_fillets": true,
+        "live_built": 19,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2153_body_01",
+      "signature": {
+        "volume_mm3": 257182475.08,
+        "area_mm2": 4316518.77,
+        "sphericity": 0.4531,
+        "elongation": 3.4483,
+        "flatness": 3.2759,
+        "max_circularity": 0.95,
+        "components": 1,
+        "fill_ratio": 0.9335
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 92.86,
+      "timestamp": 1789482375.1363769,
+      "recipe_details": {
+        "iou": 0.9929,
+        "vol_error_pct": 0.46,
+        "groups_count": 8,
+        "has_fillets": false,
+        "live_built": 34,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2158_body_01",
+      "signature": {
+        "volume_mm3": 7247.98,
+        "area_mm2": 2751.7,
+        "sphericity": 0.6582,
+        "elongation": 3.48,
+        "flatness": 2.105,
+        "max_circularity": 0.6049,
+        "components": 1,
+        "fill_ratio": 0.9894
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 70.49,
+      "timestamp": 1789482483.5640213,
+      "recipe_details": {
+        "iou": 0.9999,
+        "vol_error_pct": 0.87,
+        "groups_count": 9,
+        "has_fillets": false,
+        "live_built": 15,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_2242_body_01",
+      "signature": {
+        "volume_mm3": 4297.89,
+        "area_mm2": 1534.49,
+        "sphericity": 0.8331,
+        "elongation": 2.8582,
+        "flatness": 2.6004,
+        "max_circularity": 0.9098,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Detail_profile",
+        "Detail_profile"
+      ],
+      "reward": 50.97,
+      "timestamp": 1789482568.9326408,
+      "recipe_details": {
+        "iou": 0.8635,
+        "vol_error_pct": 5.22,
+        "groups_count": 10,
+        "has_fillets": false,
+        "live_built": 8,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_3072_body_02",
+      "signature": {
+        "volume_mm3": 16656.89,
+        "area_mm2": 5992.81,
+        "sphericity": 0.5263,
+        "elongation": 2.991,
+        "flatness": 2.991,
+        "max_circularity": 1.0,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Revolve",
+        "Prism"
+      ],
+      "reward": 41.7,
+      "timestamp": 1789482581.8225172,
+      "recipe_details": {
+        "iou": 0.4319,
+        "vol_error_pct": 22.62,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_3158_body_02",
+      "signature": {
+        "volume_mm3": 18976.43,
+        "area_mm2": 8892.7,
+        "sphericity": 0.3869,
+        "elongation": 3.8116,
+        "flatness": 3.3993,
+        "max_circularity": 0.8918,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Boss",
+        "Hole",
+        "Fillet"
+      ],
+      "reward": 30.14,
+      "timestamp": 1789482589.7495413,
+      "recipe_details": {
+        "iou": 0.061,
+        "vol_error_pct": 51.87,
+        "groups_count": 4,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_3159_body_02",
+      "signature": {
+        "volume_mm3": 19230.83,
+        "area_mm2": 8163.29,
+        "sphericity": 0.4252,
+        "elongation": 3.7612,
+        "flatness": 3.3543,
+        "max_circularity": 0.8918,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 39.7,
+      "timestamp": 1789482614.846452,
+      "recipe_details": {
+        "iou": 0.2887,
+        "vol_error_pct": 14.65,
+        "groups_count": 4,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_3236_body_12",
+      "signature": {
+        "volume_mm3": 6079.29,
+        "area_mm2": 4950.3,
+        "sphericity": 0.3254,
+        "elongation": 5.1713,
+        "flatness": 4.634,
+        "max_circularity": 0.8961,
+        "components": 8,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Shell",
+        "Boss",
+        "Draft"
+      ],
+      "reward": 43.01,
+      "timestamp": 1789482619.9481432,
+      "recipe_details": {
+        "iou": 0.8235,
+        "vol_error_pct": 19.66,
+        "groups_count": 5,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_3296_body_01",
+      "signature": {
+        "volume_mm3": 13448.83,
+        "area_mm2": 6414.8,
+        "sphericity": 0.4263,
+        "elongation": 2.9703,
+        "flatness": 2.9703,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Boss",
+        "Hole",
+        "Fillet"
+      ],
+      "reward": 25.43,
+      "timestamp": 1789482623.1522443,
+      "recipe_details": {
+        "iou": 0.0086,
+        "vol_error_pct": 94.89,
+        "groups_count": 4,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_05",
+      "signature": {
+        "volume_mm3": 5282.75,
+        "area_mm2": 5355.6,
+        "sphericity": 0.2739,
+        "elongation": 4.5941,
+        "flatness": 1.7059,
+        "max_circularity": 0.5862,
+        "components": 2,
+        "fill_ratio": 0.1372
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 23.39,
+      "timestamp": 1789482630.3576956,
+      "recipe_details": {
+        "iou": 0.0,
+        "vol_error_pct": 95.16,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2000_body_01",
+      "signature": {
+        "volume_mm3": 14428.31,
+        "area_mm2": 5282.25,
+        "sphericity": 0.5426,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Fillet"
+      ],
+      "reward": 72.68,
+      "timestamp": 1789482632.922175,
+      "recipe_details": {
+        "iou": 0.9939,
+        "vol_error_pct": 1.83,
+        "groups_count": 4,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2002_body_01",
+      "signature": {
+        "volume_mm3": 21643.44,
+        "area_mm2": 5277.73,
+        "sphericity": 0.7116,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.75
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 57.32,
+      "timestamp": 1789482636.3613918,
+      "recipe_details": {
+        "iou": 0.9591,
+        "vol_error_pct": 5.63,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2003_body_02",
+      "signature": {
+        "volume_mm3": 22.53,
+        "area_mm2": 125.22,
+        "sphericity": 0.308,
+        "elongation": 8.9968,
+        "flatness": 8.9936,
+        "max_circularity": 0.9996,
+        "components": 3,
+        "fill_ratio": 0.2784
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 60.21,
+      "timestamp": 1789482640.7794013,
+      "recipe_details": {
+        "iou": 0.9483,
+        "vol_error_pct": 2.74,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2004_body_01",
+      "signature": {
+        "volume_mm3": 89757.19,
+        "area_mm2": 41789.13,
+        "sphericity": 0.232,
+        "elongation": 21.0965,
+        "flatness": 6.9159,
+        "max_circularity": 0.3278,
+        "components": 1,
+        "fill_ratio": 0.28
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 45.24,
+      "timestamp": 1789482649.2995155,
+      "recipe_details": {
+        "iou": 0.4293,
+        "vol_error_pct": 135.72,
+        "groups_count": 6,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2007_body_01",
+      "signature": {
+        "volume_mm3": 11269.37,
+        "area_mm2": 3907.07,
+        "sphericity": 0.6222,
+        "elongation": 5.1002,
+        "flatness": 5.0984,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7752
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.36,
+      "timestamp": 1789482651.5784242,
+      "recipe_details": {
+        "iou": 0.9981,
+        "vol_error_pct": 1.48,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2008_body_01",
+      "signature": {
+        "volume_mm3": 19373.6,
+        "area_mm2": 5549.72,
+        "sphericity": 0.6286,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7758
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.2,
+      "timestamp": 1789482653.2980509,
+      "recipe_details": {
+        "iou": 0.9949,
+        "vol_error_pct": 1.61,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2009_body_01",
+      "signature": {
+        "volume_mm3": 19402.34,
+        "area_mm2": 5606.71,
+        "sphericity": 0.6228,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7769
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.26,
+      "timestamp": 1789482655.5176156,
+      "recipe_details": {
+        "iou": 0.9971,
+        "vol_error_pct": 1.46,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2010_body_01",
+      "signature": {
+        "volume_mm3": 19457.11,
+        "area_mm2": 5616.94,
+        "sphericity": 0.6228,
+        "elongation": 5.0,
+        "flatness": 5.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7783
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.18,
+      "timestamp": 1789482659.4351404,
+      "recipe_details": {
+        "iou": 0.9983,
+        "vol_error_pct": 1.14,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2011_body_01",
+      "signature": {
+        "volume_mm3": 160.51,
+        "area_mm2": 324.64,
+        "sphericity": 0.44,
+        "elongation": 11.4365,
+        "flatness": 8.7076,
+        "max_circularity": 0.7614,
+        "components": 3,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 33.94,
+      "timestamp": 1789482663.5106368,
+      "recipe_details": {
+        "iou": 0.31,
+        "vol_error_pct": 23.6,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2011_body_02",
+      "signature": {
+        "volume_mm3": 19433.96,
+        "area_mm2": 5611.5,
+        "sphericity": 0.6229,
+        "elongation": 5.0,
+        "flatness": 5.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7774
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 62.51,
+      "timestamp": 1789482667.142592,
+      "recipe_details": {
+        "iou": 0.9932,
+        "vol_error_pct": 1.72,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2012_body_01",
+      "signature": {
+        "volume_mm3": 12486.71,
+        "area_mm2": 5647.28,
+        "sphericity": 0.4609,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 64.84,
+      "timestamp": 1789482671.314859,
+      "recipe_details": {
+        "iou": 0.9978,
+        "vol_error_pct": 1.09,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2013_body_01",
+      "signature": {
+        "volume_mm3": 19401.27,
+        "area_mm2": 5577.4,
+        "sphericity": 0.626,
+        "elongation": 4.9982,
+        "flatness": 4.9965,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7769
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.26,
+      "timestamp": 1789482673.2713218,
+      "recipe_details": {
+        "iou": 0.9969,
+        "vol_error_pct": 1.47,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2015_body_01",
+      "signature": {
+        "volume_mm3": 43823.89,
+        "area_mm2": 11300.57,
+        "sphericity": 0.5319,
+        "elongation": 7.4973,
+        "flatness": 7.4947,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7799
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.7,
+      "timestamp": 1789482674.8931842,
+      "recipe_details": {
+        "iou": 0.9993,
+        "vol_error_pct": 1.68,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2016_body_01",
+      "signature": {
+        "volume_mm3": 37353.45,
+        "area_mm2": 10032.97,
+        "sphericity": 0.5386,
+        "elongation": 7.1415,
+        "flatness": 7.1411,
+        "max_circularity": 0.9999,
+        "components": 1,
+        "fill_ratio": 0.7782
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 64.08,
+      "timestamp": 1789482678.7330062,
+      "recipe_details": {
+        "iou": 0.9914,
+        "vol_error_pct": 2.18,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2017_body_01",
+      "signature": {
+        "volume_mm3": 37413.68,
+        "area_mm2": 9987.56,
+        "sphericity": 0.5416,
+        "elongation": 7.1429,
+        "flatness": 7.1403,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7794
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.56,
+      "timestamp": 1789482680.8088267,
+      "recipe_details": {
+        "iou": 0.9978,
+        "vol_error_pct": 1.4,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2020_body_02",
+      "signature": {
+        "volume_mm3": 9883.83,
+        "area_mm2": 4084.43,
+        "sphericity": 0.5453,
+        "elongation": 3.233,
+        "flatness": 3.2319,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 39.35,
+      "timestamp": 1789482687.0427227,
+      "recipe_details": {
+        "iou": 0.9756,
+        "vol_error_pct": 0.94,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2024_body_01",
+      "signature": {
+        "volume_mm3": 12257.65,
+        "area_mm2": 4049.63,
+        "sphericity": 0.6349,
+        "elongation": 3.9011,
+        "flatness": 3.8997,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7482
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket"
+      ],
+      "reward": 67.57,
+      "timestamp": 1789482687.752381,
+      "recipe_details": {
+        "iou": 0.9858,
+        "vol_error_pct": 0.24,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2024_body_02",
+      "signature": {
+        "volume_mm3": 9888.06,
+        "area_mm2": 4111.67,
+        "sphericity": 0.5418,
+        "elongation": 3.2331,
+        "flatness": 3.233,
+        "max_circularity": 0.9999,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 57.67,
+      "timestamp": 1789482691.6512988,
+      "recipe_details": {
+        "iou": 0.975,
+        "vol_error_pct": 1.08,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2025_body_01",
+      "signature": {
+        "volume_mm3": 114015.02,
+        "area_mm2": 18824.47,
+        "sphericity": 0.604,
+        "elongation": 5.8537,
+        "flatness": 2.439,
+        "max_circularity": 0.4167,
+        "components": 1,
+        "fill_ratio": 0.927
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 64.11,
+      "timestamp": 1789482695.0785577,
+      "recipe_details": {
+        "iou": 0.9744,
+        "vol_error_pct": 1.12,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2029_body_01",
+      "signature": {
+        "volume_mm3": 56766.45,
+        "area_mm2": 37739.48,
+        "sphericity": 0.1893,
+        "elongation": 1.1547,
+        "flatness": 1.1547,
+        "max_circularity": 1.0,
+        "components": 28,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Rib",
+        "Rib",
+        "Rib",
+        "Rib",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Fillet",
+        "Draft"
+      ],
+      "reward": 55.06,
+      "timestamp": 1789482699.844372,
+      "recipe_details": {
+        "iou": 0.7609,
+        "vol_error_pct": 12.68,
+        "groups_count": 5,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2030_body_01",
+      "signature": {
+        "volume_mm3": 11250.0,
+        "area_mm2": 7021.9,
+        "sphericity": 0.3458,
+        "elongation": 7.5,
+        "flatness": 3.0,
+        "max_circularity": 0.4,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.42,
+      "timestamp": 1789482701.8879936,
+      "recipe_details": {
+        "iou": 0.9806,
+        "vol_error_pct": 0.28,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2032_body_03",
+      "signature": {
+        "volume_mm3": 4508.94,
+        "area_mm2": 2411.3,
+        "sphericity": 0.5474,
+        "elongation": 2.0862,
+        "flatness": 2.0856,
+        "max_circularity": 0.9997,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.92,
+      "timestamp": 1789482705.6877966,
+      "recipe_details": {
+        "iou": 0.9861,
+        "vol_error_pct": 4.47,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2033_body_01",
+      "signature": {
+        "volume_mm3": 119.51,
+        "area_mm2": 265.35,
+        "sphericity": 0.4422,
+        "elongation": 7.9673,
+        "flatness": 2.819,
+        "max_circularity": 0.3547,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 53.21,
+      "timestamp": 1789482710.5183547,
+      "recipe_details": {
+        "iou": 0.8907,
+        "vol_error_pct": 0.76,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2034_body_01",
+      "signature": {
+        "volume_mm3": 1870.39,
+        "area_mm2": 7592.26,
+        "sphericity": 0.0967,
+        "elongation": 4.5279,
+        "flatness": 3.3031,
+        "max_circularity": 0.7295,
+        "components": 1,
+        "fill_ratio": 0.0624
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism"
+      ],
+      "reward": 23.61,
+      "timestamp": 1789482714.7223542,
+      "recipe_details": {
+        "iou": 0.0124,
+        "vol_error_pct": 77.66,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2035_body_01",
+      "signature": {
+        "volume_mm3": 3914.41,
+        "area_mm2": 1861.0,
+        "sphericity": 0.6454,
+        "elongation": 1.8333,
+        "flatness": 1.8306,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.675
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 56.73,
+      "timestamp": 1789482718.0672622,
+      "recipe_details": {
+        "iou": 0.9234,
+        "vol_error_pct": 5.81,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2037_body_01",
+      "signature": {
+        "volume_mm3": 9651.88,
+        "area_mm2": 3472.1,
+        "sphericity": 0.6314,
+        "elongation": 4.1469,
+        "flatness": 2.3486,
+        "max_circularity": 0.5663,
+        "components": 1,
+        "fill_ratio": 0.991
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 64.93,
+      "timestamp": 1789482721.5503645,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 1.07,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2038_body_01",
+      "signature": {
+        "volume_mm3": 6520.56,
+        "area_mm2": 2602.42,
+        "sphericity": 0.6486,
+        "elongation": 3.48,
+        "flatness": 1.9006,
+        "max_circularity": 0.5461,
+        "components": 1,
+        "fill_ratio": 0.9859
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.95,
+      "timestamp": 1789482722.4907022,
+      "recipe_details": {
+        "iou": 0.9984,
+        "vol_error_pct": 0.98,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2039_body_01",
+      "signature": {
+        "volume_mm3": 9327.23,
+        "area_mm2": 3369.54,
+        "sphericity": 0.6359,
+        "elongation": 4.0074,
+        "flatness": 2.35,
+        "max_circularity": 0.5864,
+        "components": 1,
+        "fill_ratio": 0.9904
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 64.87,
+      "timestamp": 1789482726.1609597,
+      "recipe_details": {
+        "iou": 0.999,
+        "vol_error_pct": 1.1,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2040_body_01",
+      "signature": {
+        "volume_mm3": 8946.97,
+        "area_mm2": 3273.29,
+        "sphericity": 0.6367,
+        "elongation": 4.016,
+        "flatness": 2.25,
+        "max_circularity": 0.5603,
+        "components": 1,
+        "fill_ratio": 0.9901
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 46.0,
+      "timestamp": 1789482730.5379584,
+      "recipe_details": {
+        "iou": 0.9884,
+        "vol_error_pct": 2.21,
+        "groups_count": 12,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2041_body_01",
+      "signature": {
+        "volume_mm3": 8719.26,
+        "area_mm2": 3243.41,
+        "sphericity": 0.6316,
+        "elongation": 3.916,
+        "flatness": 2.25,
+        "max_circularity": 0.5746,
+        "components": 1,
+        "fill_ratio": 0.9896
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 64.62,
+      "timestamp": 1789482734.2461736,
+      "recipe_details": {
+        "iou": 0.9977,
+        "vol_error_pct": 1.31,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2042_body_01",
+      "signature": {
+        "volume_mm3": 7991.5,
+        "area_mm2": 3878.86,
+        "sphericity": 0.4983,
+        "elongation": 3.9986,
+        "flatness": 3.9972,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket"
+      ],
+      "reward": 67.03,
+      "timestamp": 1789482735.8527658,
+      "recipe_details": {
+        "iou": 0.9893,
+        "vol_error_pct": 2.41,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2042_body_02",
+      "signature": {
+        "volume_mm3": 12701.61,
+        "area_mm2": 3846.84,
+        "sphericity": 0.6844,
+        "elongation": 3.2381,
+        "flatness": 3.2381,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6426
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 61.17,
+      "timestamp": 1789482739.063656,
+      "recipe_details": {
+        "iou": 0.9891,
+        "vol_error_pct": 0.32,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2045_body_02",
+      "signature": {
+        "volume_mm3": 2679.97,
+        "area_mm2": 1226.55,
+        "sphericity": 0.7607,
+        "elongation": 2.0524,
+        "flatness": 1.9232,
+        "max_circularity": 0.937,
+        "components": 1,
+        "fill_ratio": 0.6789
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 62.98,
+      "timestamp": 1789482743.0183885,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 1.52,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2045_body_03",
+      "signature": {
+        "volume_mm3": 13145.72,
+        "area_mm2": 3911.11,
+        "sphericity": 0.6887,
+        "elongation": 3.0975,
+        "flatness": 3.0964,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6371
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 65.38,
+      "timestamp": 1789482744.0658739,
+      "recipe_details": {
+        "iou": 0.9836,
+        "vol_error_pct": 1.23,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2045_body_04",
+      "signature": {
+        "volume_mm3": 11778.88,
+        "area_mm2": 3892.13,
+        "sphericity": 0.6432,
+        "elongation": 4.1011,
+        "flatness": 4.0997,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7559
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.74,
+      "timestamp": 1789482745.25722,
+      "recipe_details": {
+        "iou": 0.9914,
+        "vol_error_pct": 0.68,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2047_body_01",
+      "signature": {
+        "volume_mm3": 23415.86,
+        "area_mm2": 6652.04,
+        "sphericity": 0.595,
+        "elongation": 4.2105,
+        "flatness": 4.2105,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.8915
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 66.04,
+      "timestamp": 1789482745.732221,
+      "recipe_details": {
+        "iou": 0.9847,
+        "vol_error_pct": 0.33,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2047_body_02",
+      "signature": {
+        "volume_mm3": 22303.95,
+        "area_mm2": 6726.65,
+        "sphericity": 0.5696,
+        "elongation": 4.8,
+        "flatness": 4.8,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.9681
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 60.3,
+      "timestamp": 1789482749.2310195,
+      "recipe_details": {
+        "iou": 0.9931,
+        "vol_error_pct": 1.11,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2048_body_01",
+      "signature": {
+        "volume_mm3": 21756.9,
+        "area_mm2": 7032.51,
+        "sphericity": 0.5359,
+        "elongation": 7.5,
+        "flatness": 3.0,
+        "max_circularity": 0.4,
+        "components": 1,
+        "fill_ratio": 0.967
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.68,
+      "timestamp": 1789482750.4442255,
+      "recipe_details": {
+        "iou": 0.9894,
+        "vol_error_pct": 0.89,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2049_body_01",
+      "signature": {
+        "volume_mm3": 1280.16,
+        "area_mm2": 1221.09,
+        "sphericity": 0.4669,
+        "elongation": 3.375,
+        "flatness": 1.25,
+        "max_circularity": 0.8,
+        "components": 1,
+        "fill_ratio": 0.5927
+      },
+      "feature_sequence": [
+        "Solid_loft"
+      ],
+      "reward": 28.2,
+      "timestamp": 1789482759.2396786,
+      "recipe_details": {
+        "iou": 0.2812,
+        "vol_error_pct": 52.34,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2050_body_01",
+      "signature": {
+        "volume_mm3": 19996.69,
+        "area_mm2": 5541.25,
+        "sphericity": 0.643,
+        "elongation": 2.0526,
+        "flatness": 2.0496,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.693
+      },
+      "feature_sequence": [
+        "Revolve",
+        "Hole",
+        "Fillet"
+      ],
+      "reward": 65.45,
+      "timestamp": 1789482762.4357235,
+      "recipe_details": {
+        "iou": 0.9,
+        "vol_error_pct": 1.55,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2051_body_01",
+      "signature": {
+        "volume_mm3": 27027.17,
+        "area_mm2": 7747.3,
+        "sphericity": 0.5622,
+        "elongation": 6.0,
+        "flatness": 5.998,
+        "max_circularity": 0.9997,
+        "components": 1,
+        "fill_ratio": 0.751
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.57,
+      "timestamp": 1789482763.6693354,
+      "recipe_details": {
+        "iou": 0.9857,
+        "vol_error_pct": 0.56,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2051_body_02",
+      "signature": {
+        "volume_mm3": 22488.94,
+        "area_mm2": 7692.0,
+        "sphericity": 0.5009,
+        "elongation": 4.7998,
+        "flatness": 4.7996,
+        "max_circularity": 1.0,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Solid_loft"
+      ],
+      "reward": 34.53,
+      "timestamp": 1789482768.160317,
+      "recipe_details": {
+        "iou": 0.8917,
+        "vol_error_pct": 4.39,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2052_body_01",
+      "signature": {
+        "volume_mm3": 8313.85,
+        "area_mm2": 6480.49,
+        "sphericity": 0.3063,
+        "elongation": 17.3205,
+        "flatness": 15.0,
+        "max_circularity": 0.866,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 44.48,
+      "timestamp": 1789482785.4007888,
+      "recipe_details": {
+        "iou": 0.5668,
+        "vol_error_pct": 93.76,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2053_body_01",
+      "signature": {
+        "volume_mm3": 836661.54,
+        "area_mm2": 101204.05,
+        "sphericity": 0.4243,
+        "elongation": 13.3333,
+        "flatness": 4.7917,
+        "max_circularity": 0.3594,
+        "components": 1,
+        "fill_ratio": 0.9473
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 70.51,
+      "timestamp": 1789482786.9294722,
+      "recipe_details": {
+        "iou": 0.9838,
+        "vol_error_pct": 0.47,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2055_body_01",
+      "signature": {
+        "volume_mm3": 2427.48,
+        "area_mm2": 1443.43,
+        "sphericity": 0.6051,
+        "elongation": 2.5,
+        "flatness": 1.942,
+        "max_circularity": 0.7768,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.79,
+      "timestamp": 1789482787.9483974,
+      "recipe_details": {
+        "iou": 0.9929,
+        "vol_error_pct": 0.02,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2055_body_05",
+      "signature": {
+        "volume_mm3": 4116.07,
+        "area_mm2": 1970.11,
+        "sphericity": 0.6304,
+        "elongation": 1.475,
+        "flatness": 1.1463,
+        "max_circularity": 0.8724,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 58.32,
+      "timestamp": 1789482791.3729148,
+      "recipe_details": {
+        "iou": 0.9806,
+        "vol_error_pct": 3.86,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2057_body_01",
+      "signature": {
+        "volume_mm3": 3249795.68,
+        "area_mm2": 203178.58,
+        "sphericity": 0.5222,
+        "elongation": 2.8887,
+        "flatness": 2.25,
+        "max_circularity": 0.7789,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Solid_loft"
+      ],
+      "reward": 32.78,
+      "timestamp": 1789482795.083542,
+      "recipe_details": {
+        "iou": 0.426,
+        "vol_error_pct": 50.0,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2059_body_01",
+      "signature": {
+        "volume_mm3": 1680947.35,
+        "area_mm2": 534231.6,
+        "sphericity": 0.128,
+        "elongation": 59.5,
+        "flatness": 39.5,
+        "max_circularity": 0.6639,
+        "components": 1,
+        "fill_ratio": 0.7152
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Fillet"
+      ],
+      "reward": 51.6,
+      "timestamp": 1789482801.4674017,
+      "recipe_details": {
+        "iou": 0.7401,
+        "vol_error_pct": 41.03,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2061_body_01",
+      "signature": {
+        "volume_mm3": 26982.26,
+        "area_mm2": 7769.77,
+        "sphericity": 0.5599,
+        "elongation": 5.9979,
+        "flatness": 5.9957,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7503
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.33,
+      "timestamp": 1789482804.02489,
+      "recipe_details": {
+        "iou": 0.9869,
+        "vol_error_pct": 1.2,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2061_body_02",
+      "signature": {
+        "volume_mm3": 29118.28,
+        "area_mm2": 7709.05,
+        "sphericity": 0.5937,
+        "elongation": 4.7989,
+        "flatness": 4.7972,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6478
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 48.08,
+      "timestamp": 1789482807.3876553,
+      "recipe_details": {
+        "iou": 0.9764,
+        "vol_error_pct": 0.23,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2062_body_02",
+      "signature": {
+        "volume_mm3": 12428.42,
+        "area_mm2": 3891.32,
+        "sphericity": 0.6668,
+        "elongation": 3.2459,
+        "flatness": 3.2448,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6312
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 39.72,
+      "timestamp": 1789482810.540255,
+      "recipe_details": {
+        "iou": 0.9902,
+        "vol_error_pct": 2.22,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 72.12,
+      "timestamp": 1789482824.2132306,
+      "recipe_details": {
+        "iou": 0.9831,
+        "vol_error_pct": 2.87,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_02",
+      "signature": {
+        "volume_mm3": 12224.46,
+        "area_mm2": 3942.55,
+        "sphericity": 0.6509,
+        "elongation": 3.9985,
+        "flatness": 3.997,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7649
+      },
+      "feature_sequence": [
+        "Revolve",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "reward": 43.02,
+      "timestamp": 1789482829.2577896,
+      "recipe_details": {
+        "iou": 0.9574,
+        "vol_error_pct": 1.7,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_03",
+      "signature": {
+        "volume_mm3": 9949.86,
+        "area_mm2": 3899.48,
+        "sphericity": 0.5737,
+        "elongation": 3.2116,
+        "flatness": 3.2104,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 73.08,
+      "timestamp": 1789482836.0564446,
+      "recipe_details": {
+        "iou": 0.9898,
+        "vol_error_pct": 2.11,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2065_body_01",
+      "signature": {
+        "volume_mm3": 33518.18,
+        "area_mm2": 8010.12,
+        "sphericity": 0.6276,
+        "elongation": 2.6306,
+        "flatness": 2.6297,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7064
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket"
+      ],
+      "reward": 67.38,
+      "timestamp": 1789482838.053842,
+      "recipe_details": {
+        "iou": 0.9988,
+        "vol_error_pct": 1.14,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2067_body_01",
+      "signature": {
+        "volume_mm3": 12113.6,
+        "area_mm2": 3953.92,
+        "sphericity": 0.6451,
+        "elongation": 3.9921,
+        "flatness": 3.9842,
+        "max_circularity": 0.998,
+        "components": 1,
+        "fill_ratio": 0.7616
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 71.77,
+      "timestamp": 1789482845.7714334,
+      "recipe_details": {
+        "iou": 0.986,
+        "vol_error_pct": 0.49,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2067_body_02",
+      "signature": {
+        "volume_mm3": 9883.55,
+        "area_mm2": 3927.66,
+        "sphericity": 0.5671,
+        "elongation": 3.2331,
+        "flatness": 3.232,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 40.19,
+      "timestamp": 1789482848.9795694,
+      "recipe_details": {
+        "iou": 0.985,
+        "vol_error_pct": 0.01,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2068_body_01",
+      "signature": {
+        "volume_mm3": 63.88,
+        "area_mm2": 149.75,
+        "sphericity": 0.516,
+        "elongation": 3.9034,
+        "flatness": 1.9549,
+        "max_circularity": 0.5115,
+        "components": 0,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Plate",
+        "Fillet"
+      ],
+      "reward": 55.55,
+      "timestamp": 1789482852.1847627,
+      "recipe_details": {
+        "iou": 0.8771,
+        "vol_error_pct": 12.64,
+        "groups_count": 2,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2069_body_01",
+      "signature": {
+        "volume_mm3": 32689.19,
+        "area_mm2": 8128.38,
+        "sphericity": 0.6083,
+        "elongation": 2.6306,
+        "flatness": 2.6297,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6889
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket"
+      ],
+      "reward": 66.15,
+      "timestamp": 1789482855.8002715,
+      "recipe_details": {
+        "iou": 0.9921,
+        "vol_error_pct": 1.11,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2070_body_06",
+      "signature": {
+        "volume_mm3": 1290686.92,
+        "area_mm2": 128607.76,
+        "sphericity": 0.4458,
+        "elongation": 10.0,
+        "flatness": 5.0,
+        "max_circularity": 0.5,
+        "components": 1,
+        "fill_ratio": 0.9561
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "reward": 70.4,
+      "timestamp": 1789482860.8775747,
+      "recipe_details": {
+        "iou": 0.9968,
+        "vol_error_pct": 0.19,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2070_body_07",
+      "signature": {
+        "volume_mm3": 1320609.24,
+        "area_mm2": 122532.11,
+        "sphericity": 0.4751,
+        "elongation": 10.0,
+        "flatness": 5.0,
+        "max_circularity": 0.5,
+        "components": 1,
+        "fill_ratio": 0.9782
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "reward": 70.5,
+      "timestamp": 1789482862.317142,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.64,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2070_body_10",
+      "signature": {
+        "volume_mm3": 23498.72,
+        "area_mm2": 7876.19,
+        "sphericity": 0.5037,
+        "elongation": 7.5312,
+        "flatness": 1.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7618
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket"
+      ],
+      "reward": 67.42,
+      "timestamp": 1789482862.7979813,
+      "recipe_details": {
+        "iou": 0.9806,
+        "vol_error_pct": 0.26,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2073_body_01",
+      "signature": {
+        "volume_mm3": 26803.39,
+        "area_mm2": 7808.62,
+        "sphericity": 0.5547,
+        "elongation": 6.0,
+        "flatness": 5.9912,
+        "max_circularity": 0.9985,
+        "components": 1,
+        "fill_ratio": 0.7456
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.31,
+      "timestamp": 1789482865.62768,
+      "recipe_details": {
+        "iou": 0.9863,
+        "vol_error_pct": 1.28,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2073_body_02",
+      "signature": {
+        "volume_mm3": 29220.16,
+        "area_mm2": 7740.17,
+        "sphericity": 0.5927,
+        "elongation": 4.7989,
+        "flatness": 4.7972,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6501
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 45.03,
+      "timestamp": 1789482869.15672,
+      "recipe_details": {
+        "iou": 0.9731,
+        "vol_error_pct": 0.58,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2075_body_01",
+      "signature": {
+        "volume_mm3": 26633.09,
+        "area_mm2": 7881.92,
+        "sphericity": 0.5472,
+        "elongation": 5.9979,
+        "flatness": 5.9957,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.7406
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 67.38,
+      "timestamp": 1789482871.8267047,
+      "recipe_details": {
+        "iou": 0.9856,
+        "vol_error_pct": 1.19,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2075_body_02",
+      "signature": {
+        "volume_mm3": 29347.59,
+        "area_mm2": 7802.26,
+        "sphericity": 0.5897,
+        "elongation": 4.7986,
+        "flatness": 4.7969,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6529
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 42.35,
+      "timestamp": 1789482875.2713366,
+      "recipe_details": {
+        "iou": 0.9707,
+        "vol_error_pct": 1.0,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2087_body_01",
+      "signature": {
+        "volume_mm3": 7481372.07,
+        "area_mm2": 406467.97,
+        "sphericity": 0.4551,
+        "elongation": 8.8429,
+        "flatness": 5.3057,
+        "max_circularity": 0.6,
+        "components": 1,
+        "fill_ratio": 0.8821
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket"
+      ],
+      "reward": 68.0,
+      "timestamp": 1789482875.7732215,
+      "recipe_details": {
+        "iou": 0.9999,
+        "vol_error_pct": 0.14,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_04",
+      "signature": {
+        "volume_mm3": 455456.37,
+        "area_mm2": 85067.36,
+        "sphericity": 0.3365,
+        "elongation": 2.8986,
+        "flatness": 2.4155,
+        "max_circularity": 0.8333,
+        "components": 2,
+        "fill_ratio": 0.4694
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole",
+        "Pocket",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 25.0,
+      "timestamp": 1789482880.3677306,
+      "recipe_details": {
+        "iou": 0.0,
+        "vol_error_pct": 100.0,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_19",
+      "signature": {
+        "volume_mm3": 134719.97,
+        "area_mm2": 24534.39,
+        "sphericity": 0.518,
+        "elongation": 5.0,
+        "flatness": 3.8375,
+        "max_circularity": 0.7675,
+        "components": 1,
+        "fill_ratio": 0.8777
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 71.0,
+      "timestamp": 1789482889.5516984,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_20",
+      "signature": {
+        "volume_mm3": 134708.38,
+        "area_mm2": 24534.4,
+        "sphericity": 0.518,
+        "elongation": 5.0,
+        "flatness": 3.8375,
+        "max_circularity": 0.7675,
+        "components": 1,
+        "fill_ratio": 0.8776
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 71.0,
+      "timestamp": 1789482891.1041775,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 1.0,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_24",
+      "signature": {
+        "volume_mm3": 38375.0,
+        "area_mm2": 17117.5,
+        "sphericity": 0.3214,
+        "elongation": 20.0,
+        "flatness": 15.35,
+        "max_circularity": 0.7675,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 62.18,
+      "timestamp": 1789482894.3893056,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 2.32,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_25",
+      "signature": {
+        "volume_mm3": 38375.0,
+        "area_mm2": 17117.5,
+        "sphericity": 0.3214,
+        "elongation": 20.0,
+        "flatness": 15.35,
+        "max_circularity": 0.7675,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 62.18,
+      "timestamp": 1789482898.014614,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 2.32,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_27",
+      "signature": {
+        "volume_mm3": 3010000.0,
+        "area_mm2": 204000.0,
+        "sphericity": 0.4942,
+        "elongation": 10.0,
+        "flatness": 2.8,
+        "max_circularity": 0.3571,
+        "components": 1,
+        "fill_ratio": 0.86
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket"
+      ],
+      "reward": 31.82,
+      "timestamp": 1789482902.7375758,
+      "recipe_details": {
+        "iou": 0.3274,
+        "vol_error_pct": 60.04,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2088_body_28",
+      "signature": {
+        "volume_mm3": 490000.0,
+        "area_mm2": 53200.0,
+        "sphericity": 0.565,
+        "elongation": 5.6,
+        "flatness": 5.6,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Plate"
+      ],
+      "reward": 24.07,
+      "timestamp": 1789482906.7749097,
+      "recipe_details": {
+        "iou": 0.1846,
+        "vol_error_pct": 79.69,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2310_body_01",
+      "signature": {
+        "volume_mm3": 11172.34,
+        "area_mm2": 9723.22,
+        "sphericity": 0.2486,
+        "elongation": 4.9351,
+        "flatness": 3.4416,
+        "max_circularity": 0.6974,
+        "components": 1,
+        "fill_ratio": 0.1801
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 44.66,
+      "timestamp": 1789703253.237113,
+      "recipe_details": {
+        "iou": 0.81,
+        "vol_error_pct": 45.55,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 6,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "dt_wall_m_sunken",
+      "signature": {
+        "volume_mm3": 22433.1,
+        "area_mm2": 8578.68,
+        "sphericity": 0.4484,
+        "elongation": 4.0,
+        "flatness": 3.0667,
+        "max_circularity": 0.7667,
+        "components": 1,
+        "fill_ratio": 0.5419
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 70.47,
+      "timestamp": 1789703345.3271883,
+      "recipe_details": {
+        "iou": 0.9396,
+        "vol_error_pct": 0.15,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 6,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "dt_wall_m_sunken",
+      "signature": {
+        "volume_mm3": 22433.1,
+        "area_mm2": 8578.68,
+        "sphericity": 0.4484,
+        "elongation": 4.0,
+        "flatness": 3.0667,
+        "max_circularity": 0.7667,
+        "components": 1,
+        "fill_ratio": 0.5419
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 88.19,
+      "timestamp": 1789703595.1849997,
+      "recipe_details": {
+        "iou": 0.9396,
+        "vol_error_pct": 0.15,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 6,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "model_3107_body_02",
+      "signature": {
+        "volume_mm3": 41674.76,
+        "area_mm2": 11255.31,
+        "sphericity": 0.5165,
+        "elongation": 4.9524,
+        "flatness": 3.0426,
+        "max_circularity": 0.6144,
+        "components": 1,
+        "fill_ratio": 0.8195
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket"
+      ],
+      "reward": 71.71,
+      "timestamp": 1789703670.3192065,
+      "recipe_details": {
+        "iou": 0.9631,
+        "vol_error_pct": 3.06,
+        "groups_count": 2,
+        "has_fillets": false,
+        "live_built": 2,
+        "live_ok": true
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 71.5,
+      "timestamp": 1789703998.4004562,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 71.5,
+      "timestamp": 1789704137.1404886,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 46.56,
+      "timestamp": 1789705044.6162384,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 53.04,
+      "timestamp": 1789705108.2419124,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "dt_wall_m_sunken",
+      "signature": {
+        "volume_mm3": 22433.1,
+        "area_mm2": 8578.68,
+        "sphericity": 0.4484,
+        "elongation": 4.0,
+        "flatness": 3.0667,
+        "max_circularity": 0.7667,
+        "components": 1,
+        "fill_ratio": 0.5419
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 78.19,
+      "timestamp": 1789705187.829957,
+      "recipe_details": {
+        "iou": 0.9396,
+        "vol_error_pct": 0.15,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 61.51,
+      "timestamp": 1789705494.658908,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 46.56,
+      "timestamp": 1789705551.3052437,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 46.56,
+      "timestamp": 1789705617.844596,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 61.51,
+      "timestamp": 1789705709.3216808,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "dt_wall_m_sunken",
+      "signature": {
+        "volume_mm3": 22433.1,
+        "area_mm2": 8578.68,
+        "sphericity": 0.4484,
+        "elongation": 4.0,
+        "flatness": 3.0667,
+        "max_circularity": 0.7667,
+        "components": 1,
+        "fill_ratio": 0.5419
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 78.19,
+      "timestamp": 1789705736.2271252,
+      "recipe_details": {
+        "iou": 0.9396,
+        "vol_error_pct": 0.15,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "dt_wall_m_sunken",
+      "signature": {
+        "volume_mm3": 22433.1,
+        "area_mm2": 8578.68,
+        "sphericity": 0.4484,
+        "elongation": 4.0,
+        "flatness": 3.0667,
+        "max_circularity": 0.7667,
+        "components": 1,
+        "fill_ratio": 0.5419
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 78.19,
+      "timestamp": 1789705804.6053436,
+      "recipe_details": {
+        "iou": 0.9396,
+        "vol_error_pct": 0.15,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2063_body_01",
+      "signature": {
+        "volume_mm3": 12862.69,
+        "area_mm2": 3942.83,
+        "sphericity": 0.6733,
+        "elongation": 3.0982,
+        "flatness": 3.0982,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.6227
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 46.56,
+      "timestamp": 1789705917.0618765,
+      "recipe_details": {
+        "iou": 0.991,
+        "vol_error_pct": 1.25,
+        "groups_count": 7,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "dt_wall_m_sunken",
+      "signature": {
+        "volume_mm3": 22433.1,
+        "area_mm2": 8578.68,
+        "sphericity": 0.4484,
+        "elongation": 4.0,
+        "flatness": 3.0667,
+        "max_circularity": 0.7667,
+        "components": 1,
+        "fill_ratio": 0.5419
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism"
+      ],
+      "reward": 78.19,
+      "timestamp": 1789705944.1209261,
+      "recipe_details": {
+        "iou": 0.9396,
+        "vol_error_pct": 0.15,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 71.5,
+      "timestamp": 1789705982.839861,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2452_body_03",
+      "signature": {
+        "volume_mm3": 2146394.05,
+        "area_mm2": 162620.58,
+        "sphericity": 0.4948,
+        "elongation": 6.0,
+        "flatness": 3.0,
+        "max_circularity": 0.5,
+        "components": 1,
+        "fill_ratio": 0.954
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 58.22,
+      "timestamp": 1789707443.1977284,
+      "recipe_details": {
+        "iou": 0.9704,
+        "vol_error_pct": 2.66,
+        "groups_count": 10,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 71.5,
+      "timestamp": 1789708511.7880983,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2452_body_03",
+      "signature": {
+        "volume_mm3": 2146394.05,
+        "area_mm2": 162620.58,
+        "sphericity": 0.4948,
+        "elongation": 6.0,
+        "flatness": 3.0,
+        "max_circularity": 0.5,
+        "components": 1,
+        "fill_ratio": 0.954
+      },
+      "feature_sequence": [
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Pocket",
+        "Prism",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 78.1,
+      "timestamp": 1789708705.4830515,
+      "recipe_details": {
+        "iou": 0.9759,
+        "vol_error_pct": 0.63,
+        "groups_count": 13,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2452_body_03",
+      "signature": {
+        "volume_mm3": 2146394.05,
+        "area_mm2": 162620.58,
+        "sphericity": 0.4948,
+        "elongation": 6.0,
+        "flatness": 3.0,
+        "max_circularity": 0.5,
+        "components": 1,
+        "fill_ratio": 0.954
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Hole"
+      ],
+      "reward": 62.9,
+      "timestamp": 1789708950.2100325,
+      "recipe_details": {
+        "iou": 0.9525,
+        "vol_error_pct": 1.45,
+        "groups_count": 5,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2452_body_03",
+      "signature": {
+        "volume_mm3": 2146394.05,
+        "area_mm2": 162620.58,
+        "sphericity": 0.4948,
+        "elongation": 6.0,
+        "flatness": 3.0,
+        "max_circularity": 0.5,
+        "components": 1,
+        "fill_ratio": 0.954
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket",
+        "Pocket",
+        "Hole"
+      ],
+      "reward": 76.64,
+      "timestamp": 1789710698.634498,
+      "recipe_details": {
+        "iou": 0.9803,
+        "vol_error_pct": 1.64,
+        "groups_count": 5,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 71.5,
+      "timestamp": 1789711678.3966112,
+      "recipe_details": {
+        "iou": 1.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "test_rl_part",
+      "signature": {
+        "volume_mm3": 9000.0,
+        "area_mm2": 3000.0,
+        "sphericity": 0.6975,
+        "elongation": 3.0,
+        "flatness": 3.0,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 1.0
+      },
+      "feature_sequence": [
+        "Prism"
+      ],
+      "reward": 41.5,
+      "timestamp": 1790842595.726364,
+      "recipe_details": {
+        "iou": 0.0,
+        "vol_error_pct": 0.99,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "flanged_mount_plate",
+      "signature": {
+        "volume_mm3": 62942.77,
+        "area_mm2": 17872.75,
+        "sphericity": 0.4281,
+        "elongation": 10.0,
+        "flatness": 7.0,
+        "max_circularity": 0.7,
+        "components": 1,
+        "fill_ratio": 0.8992
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole"
+      ],
+      "reward": 62.84,
+      "timestamp": 1790842646.3230772,
+      "recipe_details": {
+        "iou": 0.9997,
+        "vol_error_pct": 1.65,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder_part",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 61.45,
+      "timestamp": 1790842840.188585,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder_part",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 61.45,
+      "timestamp": 1790842962.8002272,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "flanged_mount_plate",
+      "signature": {
+        "volume_mm3": 62942.77,
+        "area_mm2": 17872.75,
+        "sphericity": 0.4281,
+        "elongation": 10.0,
+        "flatness": 7.0,
+        "max_circularity": 0.7,
+        "components": 1,
+        "fill_ratio": 0.8992
+      },
+      "feature_sequence": [
+        "Plate",
+        "Hole",
+        "Hole"
+      ],
+      "reward": 62.84,
+      "timestamp": 1790842974.0346088,
+      "recipe_details": {
+        "iou": 0.9997,
+        "vol_error_pct": 1.65,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder_part",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 76.45,
+      "timestamp": 1790842996.332855,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder_part",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 76.45,
+      "timestamp": 1790843732.426591,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cadgen-workspace-smoke",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 61.45,
+      "timestamp": 1790861579.0718458,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder-example",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 61.45,
+      "timestamp": 1790861624.697189,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder-example",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 76.45,
+      "timestamp": 1790861813.202624,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "cylinder-example",
+      "signature": {
+        "volume_mm3": 78413.71,
+        "area_mm2": 10201.35,
+        "sphericity": 0.8685,
+        "elongation": 1.25,
+        "flatness": 1.25,
+        "max_circularity": 1.0,
+        "components": 1,
+        "fill_ratio": 0.7841
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 76.45,
+      "timestamp": 1790861896.0152981,
+      "recipe_details": {
+        "iou": 0.9982,
+        "vol_error_pct": 0.88,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_03",
+      "signature": {
+        "volume_mm3": 1725.62,
+        "area_mm2": 3772.3,
+        "sphericity": 0.1844,
+        "elongation": 4.4857,
+        "flatness": 1.1429,
+        "max_circularity": 0.875,
+        "components": 2,
+        "fill_ratio": 0.0628
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 37.65,
+      "timestamp": 1791788089.764494,
+      "recipe_details": {
+        "iou": 0.1311,
+        "vol_error_pct": 3.41,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2061_body_02",
+      "signature": {
+        "volume_mm3": 29118.28,
+        "area_mm2": 7709.05,
+        "sphericity": 0.5937,
+        "elongation": 4.7989,
+        "flatness": 4.7972,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6478
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 43.83,
+      "timestamp": 1793508694.5692565,
+      "recipe_details": {
+        "iou": 0.8054,
+        "vol_error_pct": 18.34,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_02",
+      "signature": {
+        "volume_mm3": 3009.48,
+        "area_mm2": 2914.45,
+        "sphericity": 0.3459,
+        "elongation": 7.1364,
+        "flatness": 1.2727,
+        "max_circularity": 0.7857,
+        "components": 2,
+        "fill_ratio": 0.2489
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 27.61,
+      "timestamp": 1793514539.385013,
+      "recipe_details": {
+        "iou": 0.1341,
+        "vol_error_pct": 74.08,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_02",
+      "signature": {
+        "volume_mm3": 3009.48,
+        "area_mm2": 2914.45,
+        "sphericity": 0.3459,
+        "elongation": 7.1364,
+        "flatness": 1.2727,
+        "max_circularity": 0.7857,
+        "components": 2,
+        "fill_ratio": 0.2489
+      },
+      "feature_sequence": [
+        "Revolve"
+      ],
+      "reward": 35.11,
+      "timestamp": 1793515192.1108592,
+      "recipe_details": {
+        "iou": 0.1341,
+        "vol_error_pct": 74.08,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "seed",
+      "signature": {
+        "volume_mm3": 1504.74,
+        "area_mm2": 1457.22,
+        "sphericity": 0.4358,
+        "elongation": 1.5,
+        "flatness": 1.2727,
+        "max_circularity": 0.8485,
+        "components": 1,
+        "fill_ratio": 0.5922
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Pocket"
+      ],
+      "reward": 45.67,
+      "timestamp": 1793515529.663577,
+      "recipe_details": {
+        "iou": 0.6127,
+        "vol_error_pct": 32.07,
+        "groups_count": 3,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2330_body_01",
+      "signature": {
+        "volume_mm3": 20356.96,
+        "area_mm2": 11244.89,
+        "sphericity": 0.3206,
+        "elongation": 3.4906,
+        "flatness": 2.7948,
+        "max_circularity": 0.8007,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Shelled_prism"
+      ],
+      "reward": 56.66,
+      "timestamp": 1794716407.5414903,
+      "recipe_details": {
+        "iou": 0.6238,
+        "vol_error_pct": 58.65,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2330_body_01",
+      "signature": {
+        "volume_mm3": 20356.96,
+        "area_mm2": 11244.89,
+        "sphericity": 0.3206,
+        "elongation": 3.4906,
+        "flatness": 2.7948,
+        "max_circularity": 0.8007,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Shelled_prism"
+      ],
+      "reward": 53.35,
+      "timestamp": 1794716887.831115,
+      "recipe_details": {
+        "iou": 0.6239,
+        "vol_error_pct": 58.28,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_02",
+      "signature": {
+        "volume_mm3": 3009.48,
+        "area_mm2": 2914.45,
+        "sphericity": 0.3459,
+        "elongation": 7.1364,
+        "flatness": 1.2727,
+        "max_circularity": 0.7857,
+        "components": 2,
+        "fill_ratio": 0.2489
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Fillet"
+      ],
+      "reward": 31.57,
+      "timestamp": 1794717549.0132718,
+      "recipe_details": {
+        "iou": 0.2478,
+        "vol_error_pct": 218.76,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_02",
+      "signature": {
+        "volume_mm3": 3009.48,
+        "area_mm2": 2914.45,
+        "sphericity": 0.3459,
+        "elongation": 7.1364,
+        "flatness": 1.2727,
+        "max_circularity": 0.7857,
+        "components": 2,
+        "fill_ratio": 0.2489
+      },
+      "feature_sequence": [
+        "Plate",
+        "Pocket",
+        "Fillet"
+      ],
+      "reward": 31.57,
+      "timestamp": 1794717621.3930144,
+      "recipe_details": {
+        "iou": 0.2478,
+        "vol_error_pct": 218.76,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2330_body_01",
+      "signature": {
+        "volume_mm3": 20356.96,
+        "area_mm2": 11244.89,
+        "sphericity": 0.3206,
+        "elongation": 3.4906,
+        "flatness": 2.7948,
+        "max_circularity": 0.8007,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Shelled_prism"
+      ],
+      "reward": 56.66,
+      "timestamp": 1794717833.0877476,
+      "recipe_details": {
+        "iou": 0.6238,
+        "vol_error_pct": 58.65,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_1319_body_02",
+      "signature": {
+        "volume_mm3": 3009.48,
+        "area_mm2": 2914.45,
+        "sphericity": 0.3459,
+        "elongation": 7.1364,
+        "flatness": 1.2727,
+        "max_circularity": 0.7857,
+        "components": 2,
+        "fill_ratio": 0.2489
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Fillet"
+      ],
+      "reward": 66.91,
+      "timestamp": 1794718515.8372762,
+      "recipe_details": {
+        "iou": 0.877,
+        "vol_error_pct": 2.4,
+        "groups_count": 3,
+        "has_fillets": true,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2061_body_02",
+      "signature": {
+        "volume_mm3": 29118.28,
+        "area_mm2": 7709.05,
+        "sphericity": 0.5937,
+        "elongation": 4.7989,
+        "flatness": 4.7972,
+        "max_circularity": 0.9996,
+        "components": 1,
+        "fill_ratio": 0.6478
+      },
+      "feature_sequence": [
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism",
+        "Prism"
+      ],
+      "reward": 29.6,
+      "timestamp": 1794720308.2667444,
+      "recipe_details": {
+        "iou": 0.9013,
+        "vol_error_pct": 7.91,
+        "groups_count": 6,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2330_body_01",
+      "signature": {
+        "volume_mm3": 20356.96,
+        "area_mm2": 11244.89,
+        "sphericity": 0.3206,
+        "elongation": 3.4906,
+        "flatness": 2.7948,
+        "max_circularity": 0.8007,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Shelled_prism"
+      ],
+      "reward": 53.35,
+      "timestamp": 1794720368.6416743,
+      "recipe_details": {
+        "iou": 0.6239,
+        "vol_error_pct": 58.28,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    },
+    {
+      "part_id": "model_2330_body_01",
+      "signature": {
+        "volume_mm3": 20356.96,
+        "area_mm2": 11244.89,
+        "sphericity": 0.3206,
+        "elongation": 3.4906,
+        "flatness": 2.7948,
+        "max_circularity": 0.8007,
+        "components": 2,
+        "fill_ratio": 0.5
+      },
+      "feature_sequence": [
+        "Shelled_prism"
+      ],
+      "reward": 53.35,
+      "timestamp": 1794720584.160023,
+      "recipe_details": {
+        "iou": 0.6239,
+        "vol_error_pct": 58.28,
+        "groups_count": 1,
+        "has_fillets": false,
+        "live_built": 0,
+        "live_ok": false
+      }
+    }
+  ]
+}

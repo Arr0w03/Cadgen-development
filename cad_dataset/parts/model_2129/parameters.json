@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Cx",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_P",
+    "value_mm": 91.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cC",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "UKlD",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

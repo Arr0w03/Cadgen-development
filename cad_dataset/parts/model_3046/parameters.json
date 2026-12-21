@@ -1,0 +1,52 @@
+[
+  {
+    "name": "WT",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "d9t",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ro",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "MU",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ex",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "r0",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Oh",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "eEu",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aY",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Eq",
+    "value_mm": 9.0,
+    "unit": "mm"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "s0",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "om",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wr",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

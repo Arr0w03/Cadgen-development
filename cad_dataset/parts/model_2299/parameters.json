@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Cb",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rL",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "_X",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "c4Fdt",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "no9",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "qD",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Mi",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "y8",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Fv",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

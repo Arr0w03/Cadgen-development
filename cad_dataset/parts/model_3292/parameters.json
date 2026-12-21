@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Zz",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "ma",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Nf",
+    "value_mm": 8.0,
+    "unit": "mm"
+  },
+  {
+    "name": "G5",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "zr",
+    "value_mm": 4.0,
+    "unit": "mm"
+  }
+]

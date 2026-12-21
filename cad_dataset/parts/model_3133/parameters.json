@@ -1,0 +1,62 @@
+[
+  {
+    "name": "u9",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "JA",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "QM",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "wC",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "vi",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "sDc",
+    "value_mm": 9.0,
+    "unit": "mm"
+  },
+  {
+    "name": "cR",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oQ",
+    "value_mm": 2.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Lc",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "s6",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "My",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "aN",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

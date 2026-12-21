@@ -1,0 +1,37 @@
+[
+  {
+    "name": "XWE",
+    "value_mm": 3.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oR",
+    "value_mm": 26.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oC",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ap",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mduf",
+    "value_mm": 36.0,
+    "unit": "mm"
+  },
+  {
+    "name": "gC",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "f5",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

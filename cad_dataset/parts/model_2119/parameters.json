@@ -1,0 +1,37 @@
+[
+  {
+    "name": "OO",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "XcF",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "e5",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "mR",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "g0",
+    "value_mm": 0.0,
+    "unit": "mm"
+  },
+  {
+    "name": "pz",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "o3",
+    "value_mm": 1.0,
+    "unit": "mm"
+  }
+]

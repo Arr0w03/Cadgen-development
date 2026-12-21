@@ -1,0 +1,27 @@
+[
+  {
+    "name": "OWG",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "IK",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "Ga",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "oO",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "rB",
+    "value_mm": 7.0,
+    "unit": "mm"
+  }
+]

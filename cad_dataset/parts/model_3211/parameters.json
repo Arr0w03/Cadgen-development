@@ -1,0 +1,27 @@
+[
+  {
+    "name": "M5",
+    "value_mm": 1.0,
+    "unit": "mm"
+  },
+  {
+    "name": "tzA",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "U6",
+    "value_mm": 7.0,
+    "unit": "mm"
+  },
+  {
+    "name": "a6T",
+    "value_mm": 4.0,
+    "unit": "mm"
+  },
+  {
+    "name": "srC",
+    "value_mm": 3.0,
+    "unit": "mm"
+  }
+]

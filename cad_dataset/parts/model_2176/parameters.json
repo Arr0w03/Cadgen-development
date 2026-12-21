@@ -1,0 +1,17 @@
+[
+  {
+    "name": "OV",
+    "value_mm": 5.0,
+    "unit": "mm"
+  },
+  {
+    "name": "uI",
+    "value_mm": 6.0,
+    "unit": "mm"
+  },
+  {
+    "name": "dY",
+    "value_mm": 84.0,
+    "unit": "mm"
+  }
+]
