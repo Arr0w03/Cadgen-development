@@ -1,24 +1,24 @@
 :root {
   color-scheme: dark;
   --bg:#09090b;
-  --surface:#111114;
-  --surface-2:#18181c;
-  --glass:rgba(18, 18, 22, 0.86);
-  --fg:#f5f5f7;
+  --surface:#111113;
+  --surface-2:#18181b;
+  --glass:rgba(16, 16, 19, 0.80);
+  --fg:#f4f4f5;
   --fg-dim:#a1a1aa;
   --fg-faint:#71717a;
   --line:rgba(255,255,255,0.08);
-  --line-2:rgba(255,255,255,0.16);
-  --ok:#34d399;
-  --warn:#fbbf24;
-  --bad:#f87171;
+  --line-2:rgba(255,255,255,0.15);
+  --ok:#86efac;
+  --warn:#fcd34d;
+  --bad:#fca5a5;
   --unk:#71717a;
-  --accent:#38bdf8;
-  --accent-soft:rgba(56,189,248,0.14);
-  --accent-border:rgba(56,189,248,0.45);
-  --amber:#fbbf24;
-  --amber-soft:rgba(251,191,36,0.14);
-  --amber-border:rgba(251,191,36,0.50);
+  --accent:#93c5fd;
+  --accent-soft:rgba(255,255,255,0.06);
+  --accent-border:rgba(255,255,255,0.22);
+  --amber:#e4e4e7;
+  --amber-soft:rgba(255,255,255,0.10);
+  --amber-border:rgba(255,255,255,0.26);
   --left-width:232px;
   --inspector-width:304px;
   --code-width:460px;
@@ -52,8 +52,8 @@ button.primary:hover:not(:disabled) { background:#e4e4e7; border-color:#e4e4e7; 
 button.sm { font-size:11.5px; padding:5px 10px; border-radius:8px; }
 button.ghost { border-color:transparent; color:var(--fg-dim); background:transparent; }
 button.ghost:hover:not(:disabled) { background:rgba(255,255,255,0.08); border-color:transparent; color:var(--fg); }
-button[aria-pressed=true] { background:rgba(255,255,255,0.16); color:var(--fg); border-color:rgba(255,255,255,0.28); }
-:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+button[aria-pressed=true] { background:rgba(255,255,255,0.14); color:var(--fg); border-color:rgba(255,255,255,0.24); }
+:focus-visible { outline:1.5px solid rgba(255,255,255,0.45); outline-offset:2px; }
 
 /* Slim 46px Antigravity Header */
 .app-header {
@@ -78,7 +78,7 @@ button[aria-pressed=true] { background:rgba(255,255,255,0.16); color:var(--fg); 
 .pill-group button { border-radius:7px; padding:4px 8px; font-size:11px; }
 .icon-btn { width:26px; height:24px; padding:0 !important; }
 .icon-btn svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.45; display:block; }
-.icon-btn[aria-pressed=true] { color:var(--accent); background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.30); }
+.icon-btn[aria-pressed=true] { color:var(--fg); background:rgba(255,255,255,0.13); border-color:rgba(255,255,255,0.24); }
 .command-trigger { font-size:11px; color:var(--fg-dim); background:var(--surface); border:1px solid var(--line); padding:4px 8px; border-radius:8px; }
 .import-pill { border-radius:99px; padding:5px 12px; font-size:11.5px; }
 
@@ -148,7 +148,7 @@ button[aria-pressed=true] { background:rgba(255,255,255,0.16); color:var(--fg); 
 .ov-row .ov-name { display:block; font-size:11.5px; font-weight:550; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ov-row .ov-sub { display:block; font-size:9.5px; color:var(--fg-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ov-row .ov-dim { font:10px var(--mono); color:var(--fg-dim); white-space:nowrap; flex-shrink:0; }
-.ov-row.selected .ov-dim { color:#fde68a; }
+.ov-row.selected .ov-dim { color:var(--fg); }
 
 .search { display:flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px 8px; margin-bottom:5px; }
 .search svg { width:12px; height:12px; stroke:var(--fg-faint); fill:none; stroke-width:1.6; flex-shrink:0; }
@@ -214,18 +214,18 @@ button[aria-pressed=true] { background:rgba(255,255,255,0.16); color:var(--fg); 
 
 .hover-tooltip {
   position:absolute; z-index:6; pointer-events:none;
-  background:rgba(15,17,22,0.92); backdrop-filter:blur(12px);
-  border:1px solid var(--accent-border); border-radius:10px; padding:6px 10px;
+  background:rgba(15,15,18,0.92); backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,0.16); border-radius:10px; padding:6px 10px;
   box-shadow:0 12px 30px rgba(0,0,0,0.45); max-width:220px;
 }
-.hover-tooltip strong { display:block; font-size:11px; color:#e0f2fe; }
-.hover-tooltip span { display:block; font:10px var(--mono); color:#7dd3fc; margin-top:1px; }
+.hover-tooltip strong { display:block; font-size:11px; color:var(--fg); }
+.hover-tooltip span { display:block; font:10px var(--mono); color:var(--fg-dim); margin-top:1px; }
 .hover-tooltip small { display:block; font-size:9px; color:var(--fg-faint); margin-top:1px; }
 
 /* Docked Bottom Changes & Chat Bar (Sits below STL, 100% width, never clips) */
 .chat-dock {
   flex-shrink:0; width:100%; min-width:0; max-width:100%;
-  border:1px solid var(--line-2); border-radius:13px; background:var(--surface);
+  border:1px solid var(--line); border-radius:13px; background:var(--surface);
   padding:7px 10px; display:flex; flex-direction:column; gap:6px; overflow:hidden;
 }
 .chat-dock.minimized { padding:6px 10px; }
@@ -233,44 +233,45 @@ button[aria-pressed=true] { background:rgba(255,255,255,0.16); color:var(--fg); 
 .chat-dock.minimized .chat-chips,
 .chat-dock.minimized .chat-form { display:none; }
 
-.chat-log { max-height:94px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; padding-bottom:5px; border-bottom:1px solid var(--line); }
-.chat-msg { display:flex; align-items:baseline; gap:7px; font-size:11.5px; line-height:1.4; padding:4px 8px; border-radius:8px; background:rgba(255,255,255,0.04); }
-.chat-msg.user { background:rgba(56,189,248,0.12); }
-.chat-msg.success { background:rgba(52,211,153,0.12); }
-.chat-msg.error { background:rgba(248,113,113,0.14); color:#fecaca; }
-.msg-badge { font:9px var(--mono); text-transform:uppercase; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,0.08); color:var(--fg-dim); flex-shrink:0; }
+.chat-log { max-height:78px; overflow-y:auto; display:flex; flex-direction:column; gap:3px; padding-bottom:5px; border-bottom:1px solid var(--line); }
+.chat-msg { display:flex; align-items:baseline; gap:7px; font-size:11px; line-height:1.4; padding:4px 8px; border-radius:7px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); color:var(--fg-dim); }
+.chat-msg.user { background:rgba(255,255,255,0.045); color:var(--fg); }
+.chat-msg.success { background:rgba(255,255,255,0.03); }
+.chat-msg.error { background:rgba(255,255,255,0.03); border-color:rgba(252,165,165,0.22); color:#fecaca; }
+.msg-badge { font:9px var(--mono); text-transform:uppercase; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,0.06); color:var(--fg-faint); flex-shrink:0; }
 .chat-msg.success .msg-badge { color:var(--ok); }
-.chat-msg.user .msg-badge { color:var(--accent); }
+.chat-msg.user .msg-badge { color:var(--fg); }
 .chat-msg p { overflow-wrap:anywhere; min-width:0; }
 
 .chat-bar-top { display:flex; align-items:center; gap:6px; min-width:0; min-height:24px; }
 .chat-target-wrap { display:inline-flex; align-items:center; gap:5px; flex-shrink:1; min-width:0; max-width:52%; }
-.chat-spark { color:var(--accent); font-size:12px; flex-shrink:0; }
+.chat-spark { width:6px; height:6px; border-radius:50%; background:var(--fg-faint); flex-shrink:0; transition:background .15s; }
+.chat-target-wrap.active .chat-spark { background:var(--accent); }
 .chat-target-pill {
-  font:10.5px var(--mono); padding:3px 8px; border-radius:99px;
-  background:rgba(255,255,255,0.08); border:1px solid var(--line); color:var(--fg-dim);
+  font:10.5px var(--mono); padding:3px 9px; border-radius:99px;
+  background:rgba(255,255,255,0.06); border:1px solid var(--line); color:var(--fg-dim);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:100%;
 }
-.chat-target-pill.has-target { background:var(--amber-soft); border-color:var(--amber-border); color:#fde68a; }
+.chat-target-pill.has-target { background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.26); color:var(--fg); }
 .chat-clear-target { border:0; padding:0 4px; font-size:13px; color:var(--fg-dim); flex-shrink:0; }
 .last-change-pill {
-  font:10px var(--mono); color:var(--ok); background:rgba(52,211,153,0.12);
-  border:1px solid rgba(52,211,153,0.28); border-radius:99px; padding:2px 8px;
+  font:10px var(--mono); color:var(--fg-dim); background:rgba(255,255,255,0.04);
+  border:1px solid var(--line); border-radius:99px; padding:2px 8px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex-shrink:1;
 }
 .chat-chips { display:flex; align-items:center; gap:5px; overflow-x:auto; flex:1; min-width:0; scrollbar-width:none; }
 .chat-chips::-webkit-scrollbar { display:none; }
-.chat-chip { font-size:10.5px; padding:3px 8px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,0.05); color:var(--fg-dim); white-space:nowrap; flex-shrink:0; }
-.chat-chip:hover:not(:disabled) { border-color:var(--accent-border); color:#e0f2fe; background:var(--accent-soft); }
+.chat-chip { font-size:10.5px; padding:3px 8px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,0.04); color:var(--fg-dim); white-space:nowrap; flex-shrink:0; }
+.chat-chip:hover:not(:disabled) { border-color:rgba(255,255,255,0.25); color:var(--fg); background:rgba(255,255,255,0.09); }
 .chat-meta-btns { display:inline-flex; gap:3px; flex-shrink:0; margin-left:auto; }
 .chat-hist-btn { font-size:10px; padding:3px 7px; }
 
 .chat-form { display:flex; align-items:center; gap:6px; min-width:0; }
 .chat-form input {
-  flex:1; min-width:0; background:var(--bg); border:1px solid var(--line-2); border-radius:9px;
-  padding:7px 10px; color:var(--fg); font-size:12px; outline:none; transition:border-color .15s;
+  flex:1; min-width:0; background:#0b0b0d; border:1px solid rgba(255,255,255,0.11); border-radius:10px;
+  padding:8px 11px; color:var(--fg); font-size:12px; outline:none; transition:border-color .15s;
 }
-.chat-form input:focus { border-color:var(--accent); }
+.chat-form input:focus { border-color:rgba(255,255,255,0.32); }
 .chat-form .primary { border-radius:9px; padding:7px 13px; font-size:12px; flex-shrink:0; }
 
 /* Right Inspector */
@@ -363,6 +364,7 @@ dialog#commandPalette::backdrop { background:rgba(0,0,0,0.65); backdrop-filter:b
 
 /* Responsive Overlay Drawers below 1120px — Zero Slicing, Full STL Width */
 @media (max-width: 1119px) {
+  .hide-compact, .hdr-dims { display:none !important; }
   .app-shell { grid-template-columns:minmax(0,1fr) !important; }
   .app-shell.code-expanded { grid-template-columns:minmax(0,1fr) !important; }
   .app-shell.code-expanded #mid { display:flex; }
@@ -379,7 +381,6 @@ dialog#commandPalette::backdrop { background:rgba(0,0,0,0.65); backdrop-filter:b
 }
 
 @media (max-width: 900px) {
-  .hide-compact, .hdr-dims { display:none !important; }
   .connection { font-size:0; gap:0; }
 }
 

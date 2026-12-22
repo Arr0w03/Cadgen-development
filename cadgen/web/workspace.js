@@ -111,19 +111,19 @@ function frame(geo, { keepView = false, resetOriginal = true } = {}){
   if (geo.computeBoundsTree) geo.computeBoundsTree();
 
   mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    color: 0xe6ebf2,
-    metalness: 0.85,
-    roughness: 0.24,
+    color: 0xdce0e8,
+    metalness: 0.58,
+    roughness: 0.34,
     wireframe: wire,
     side: THREE.DoubleSide,
   }));
   scene.add(mesh);
 
-  // Crisp CAD crease lines (inspired by three-cad-viewer)
+  // Subtle machined CAD crease edges
   const edgesGeo = new THREE.EdgesGeometry(geo, 24);
   edgeOverlay = new THREE.LineSegments(
     edgesGeo,
-    new THREE.LineBasicMaterial({ color: 0x111318, transparent: true, opacity: 0.36 })
+    new THREE.LineBasicMaterial({ color: 0x090a0d, transparent: true, opacity: 0.28 })
   );
   scene.add(edgeOverlay);
   applyMeshMaterialState();
@@ -236,7 +236,7 @@ let S = {
   pickMode: 'feature',
   originalGeo: null, undoStack: [], redoStack: [],
   meshEdited: false, editCount: 0, serverOnline: false,
-  chatHistoryCount: 0, chatLogOpen: false,
+  chatHistoryCount: 0, chatLogOpen: false, lastChangeSummary: '',
 };
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -504,18 +504,21 @@ function updateChatContext(){
   const grp = S.selectedGroupId ? getGroup(S.selectedGroupId) : null;
   const pill = $('#chatTargetPill');
   const clearBtn = $('#chatClearTarget');
+  const wrap = pill?.closest('.chat-target-wrap');
   if (seg || grp) {
     const label = grp && grp.count > 1 ? `${grp.name}` : `${seg.name} · ${shortDimForSeg(seg)}`;
     pill.textContent = label;
     pill.classList.add('has-target');
+    wrap?.classList.add('active');
     clearBtn.hidden = false;
     $('#chatInput').placeholder = `Edit ${grp ? grp.name : seg.name} (e.g. "set diameter to 14 mm", "extrude +4 mm")…`;
   } else {
     pill.textContent = mesh ? 'Whole Part' : 'No STL loaded';
     pill.classList.remove('has-target');
+    wrap?.classList.remove('active');
     clearBtn.hidden = true;
     $('#chatInput').placeholder = mesh
-      ? 'Hover & click any feature, or edit whole part (e.g. "cut 8 mm center hole", "scale 1.2x")…'
+      ? 'Ask or edit part (e.g. "cut 8 mm center hole", "scale 1.2x")…'
       : 'Import an STL or click Try Ring STL to edit…';
   }
 
@@ -530,12 +533,15 @@ function updateChatContext(){
   });
 }
 
-function updateLastChangePill(text){
+function updateLastChangePill(text = S.lastChangeSummary){
+  if (text !== undefined && text !== S.lastChangeSummary) S.lastChangeSummary = text;
   const el = $('#lastChangePill');
   if (!el) return;
-  if (text) {
-    el.textContent = text;
-    el.title = text;
+  const isDockCollapsed = $('#chatDock')?.classList.contains('minimized');
+  const show = !!S.lastChangeSummary && (!S.chatLogOpen || isDockCollapsed);
+  if (show) {
+    el.textContent = S.lastChangeSummary;
+    el.title = S.lastChangeSummary;
     el.hidden = false;
   } else {
     el.textContent = '';
@@ -556,18 +562,21 @@ function appendChatMessage(role, text, badge = null){
   $('#chatHistoryBtn').hidden = false;
   $('#chatHistoryBtn').textContent = 'Hide log';
   log.scrollTop = log.scrollHeight;
-  if (role === 'success') updateLastChangePill(text);
+  if (role === 'success') { S.lastChangeSummary = text; }
+  updateLastChangePill(S.lastChangeSummary);
 }
 
 $('#chatHistoryBtn').onclick = () => {
   S.chatLogOpen = !S.chatLogOpen;
   $('#chatLog').hidden = !S.chatLogOpen;
   $('#chatHistoryBtn').textContent = S.chatLogOpen ? 'Hide log' : `Changes (${S.chatHistoryCount})`;
+  updateLastChangePill(S.lastChangeSummary);
 };
 
 $('#chatMinBtn').onclick = () => {
   const min = $('#chatDock').classList.toggle('minimized');
   $('#chatMinBtn').textContent = min ? 'Expand' : 'Collapse';
+  updateLastChangePill(S.lastChangeSummary);
 };
 
 function pushUndoSnapshot(){

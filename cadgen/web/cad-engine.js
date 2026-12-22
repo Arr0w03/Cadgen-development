@@ -23,14 +23,14 @@ export function ensureBVHPatched() {
 }
 
 const LAYER_PALETTE = [
-  '#38bdf8', // sky (inner layer)
-  '#fbbf24', // amber (outer wall)
-  '#34d399', // emerald (top / step)
-  '#a78bfa', // violet (boss / hub)
-  '#fb7185', // rose (hole / cutout)
-  '#2dd4bf', // teal (bottom / flange)
-  '#f97316', // orange (chamfer / blend)
-  '#60a5fa', // blue
+  '#e4e4e7', // zinc 200
+  '#a1a1aa', // zinc 400
+  '#cbd5e1', // slate 300
+  '#94a3b8', // slate 400
+  '#71717a', // zinc 500
+  '#93c5fd', // soft titanium blue accent
+  '#d4d4d8', // zinc 300
+  '#64748b', // slate 500
 ];
 
 function kasaCircle2D(pts2) {
@@ -1104,8 +1104,8 @@ export class FeatureHighlighter {
     this.group.renderOrder = 10;
     this.scene.add(this.group);
 
-    this.hoverLayer = this._makeLayer(0x38bdf8, 0.34, 0x7dd3fc, 0.92, 0.16);
-    this.selectLayer = this._makeLayer(0xf59e0b, 0.44, 0xfcd34d, 1.0, 0.22);
+    this.hoverLayer = this._makeLayer(0x93c5fd, 0.14, 0xe0f2fe, 0.72, 0.04);
+    this.selectLayer = this._makeLayer(0x3b82f6, 0.22, 0x93c5fd, 0.95, 0.06);
     this.group.add(this.hoverLayer.holder);
     this.group.add(this.selectLayer.holder);
   }
