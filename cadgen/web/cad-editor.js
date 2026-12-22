@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { Brush, Evaluator, ADDITION, SUBTRACTION } from '/vendor/three-bvh-csg/index.module.js';
+import { buildMeshTopology } from '/cad-engine.js';
 
 let manifoldPromise = null;
 export async function getManifold() {
@@ -57,7 +58,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Set inner Ø ${bigger} mm`, prompt: `set inner diameter to ${bigger} mm` },
         { label: `Shrink Ø ${smaller} mm`, prompt: `set inner diameter to ${smaller} mm` },
         { label: 'Expand +2 mm', prompt: 'increase diameter by 2 mm' },
-        { label: 'Fill inner bore', prompt: 'fill this inner bore' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
     }
     case 'hole': {
@@ -67,7 +68,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Set hole Ø ${bigger} mm`, prompt: `set diameter to ${bigger} mm` },
         { label: 'Widen +1 mm', prompt: 'increase diameter by 1 mm' },
         { label: 'Shrink -1 mm', prompt: 'decrease diameter by 1 mm' },
-        { label: 'Fill / remove hole', prompt: 'remove this hole' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
     }
     case 'outer_layer': {
@@ -77,7 +78,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Set outer Ø ${bigger} mm`, prompt: `set outer diameter to ${bigger} mm` },
         { label: 'Height +4 mm', prompt: 'increase height by 4 mm' },
         { label: 'Wall +2 mm', prompt: 'increase wall thickness by 2 mm' },
-        { label: 'Scale 1.15×', prompt: 'scale 1.15x' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
     }
     case 'boss': {
@@ -86,7 +87,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Boss Ø ${round2(d + 4)} mm`, prompt: `set diameter to ${round2(d + 4)} mm` },
         { label: 'Taller +5 mm', prompt: 'extrude +5 mm' },
         { label: 'Shorter -3 mm', prompt: 'push -3 mm' },
-        { label: 'Remove boss', prompt: 'remove this boss' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
     }
     case 'top_face':
@@ -95,8 +96,8 @@ export function getQuickPromptsForSegment(seg, analysis) {
       return [
         { label: 'Extrude +4 mm', prompt: 'extrude +4 mm' },
         { label: 'Push -2 mm', prompt: 'push -2 mm' },
-        { label: 'Cut 8 mm hole', prompt: 'cut an 8 mm hole on this face' },
-        { label: 'Add 12 mm boss', prompt: 'add a 12 mm boss height 6 mm' },
+        { label: 'Cut 8 mm hole', prompt: 'cut an 8 mm hole here' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
     case 'side_face':
     case 'slot_wall':
@@ -104,21 +105,113 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: 'Pull out +3 mm', prompt: 'extrude +3 mm' },
         { label: 'Push in -2 mm', prompt: 'push -2 mm' },
         { label: 'Offset +1 mm', prompt: 'offset +1 mm' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
     default:
       return [
         { label: 'Offset +1 mm', prompt: 'offset +1 mm' },
         { label: 'Offset -1 mm', prompt: 'offset -1 mm' },
         { label: 'Scale 1.1×', prompt: 'scale 1.1x' },
+        { label: 'Delete feature', prompt: 'delete selected feature' },
       ];
   }
+}
+
+/**
+ * Resolve natural spatial descriptors ("right corner", "top left", "bottom edge",
+ * "at x, y", "center") onto the part's 2D working plane using live camera basis
+ * vectors when provided so screen directions match the 3D view reliably.
+ */
+function resolveSpatialPlacement2D(lower, analysis, planeAx, seg, marginR = 4.0, viewContext = null) {
+  const other = [0, 1, 2].filter((k) => k !== planeAx);
+  const uAx = other[0];
+  const vAx = other[1];
+
+  const xyMatch = lower.match(/(?:at|coord(?:inate)?s?)\s*\(?\s*([-+]?\d*\.?\d+)\s*[, ]\s*([-+]?\d*\.?\d+)/);
+  if (xyMatch) {
+    return { u: parseFloat(xyMatch[1]), v: parseFloat(xyMatch[2]), axisIndex: planeAx };
+  }
+
+  const pBox = analysis?.bounds;
+  const sBox = seg?.bounds;
+  const pSpanU = pBox ? (pBox[1][uAx] - pBox[0][uAx]) : 40;
+  const pSpanV = pBox ? (pBox[1][vAx] - pBox[0][vAx]) : 40;
+  const sSpanU = sBox ? (sBox[1][uAx] - sBox[0][uAx]) : 0;
+  const sSpanV = sBox ? (sBox[1][vAx] - sBox[0][vAx]) : 0;
+
+  // Use selected planar face bounds only when it covers a broad plate region; otherwise full part bounds
+  const refBox = (sBox && sSpanU > pSpanU * 0.45 && sSpanV > pSpanV * 0.45) ? sBox : (pBox || [[-20, -20, -5], [20, 20, 5]]);
+  const uMin = refBox[0][uAx], uMax = refBox[1][uAx];
+  const vMin = refBox[0][vAx], vMax = refBox[1][vAx];
+  const cu = 0.5 * (uMin + uMax);
+  const cv = 0.5 * (vMin + vMax);
+  const halfU = Math.max(1.0, 0.5 * (uMax - uMin));
+  const halfV = Math.max(1.0, 0.5 * (vMax - vMin));
+
+  const hasRight = /\bright\b/.test(lower);
+  const hasLeft = /\bleft\b/.test(lower);
+  const hasTop = /\b(top|upper|north)\b/.test(lower);
+  const hasBottom = /\b(bottom|lower|south)\b/.test(lower);
+  const hasCorner = /\bcorner\b/.test(lower);
+  const hasCenter = /\b(center|centre|middle|mid)\b/.test(lower);
+  const hasDir = hasRight || hasLeft || hasTop || hasBottom || hasCorner;
+
+  if (!hasDir && !hasCenter && seg?.center) {
+    return { u: seg.center[uAx], v: seg.center[vAx], axisIndex: planeAx };
+  }
+  if (!hasDir) {
+    return { u: cu, v: cv, axisIndex: planeAx };
+  }
+
+  // Screen right & screen up unit directions in (uAx, vAx) plane
+  let rU = 1, rV = 0;
+  let uU = 0, uV = 1;
+  if (viewContext?.camRight && viewContext?.camUp) {
+    const crU = viewContext.camRight[uAx], crV = viewContext.camRight[vAx];
+    const crLen = Math.hypot(crU, crV);
+    if (crLen > 0.2) { rU = crU / crLen; rV = crV / crLen; }
+    const cuU = viewContext.camUp[uAx], cuV = viewContext.camUp[vAx];
+    const cuLen = Math.hypot(cuU, cuV);
+    if (cuLen > 0.2) {
+      // Orthogonalize up against right when nearly perpendicular
+      const proj = (cuU * rU + cuV * rV);
+      const oU = cuU - proj * rU, oV = cuV - proj * rV;
+      const oLen = Math.hypot(oU, oV);
+      if (oLen > 0.2) { uU = oU / oLen; uV = oV / oLen; }
+      else { uU = cuU / cuLen; uV = cuV / cuLen; }
+    }
+  }
+
+  let sx = hasRight ? 1 : (hasLeft ? -1 : 0);
+  let sy = hasTop ? 1 : (hasBottom ? -1 : 0);
+  if (hasCorner && sx === 0) sx = 1;
+  if (hasCorner && sy === 0) sy = 1; // "right corner" -> upper-right corner
+
+  const dirU = sx * rU + sy * uU;
+  const dirV = sx * rV + sy * uV;
+  const norm = Math.hypot(dirU, dirV) || 1;
+  const nU = dirU / norm;
+  const nV = dirV / norm;
+
+  const insetU = Math.min(halfU * 0.48, Math.max(marginR * 1.7 + 2.0, halfU * 0.24));
+  const insetV = Math.min(halfV * 0.48, Math.max(marginR * 1.7 + 2.0, halfV * 0.24));
+  const reachU = Math.max(0, halfU - insetU);
+  const reachV = Math.max(0, halfV - insetV);
+
+  // Support radial component normalization on corner vectors so (sx=1, sy=1) reaches corner cleanly
+  const scaleFactor = (Math.abs(nU) > 0.3 && Math.abs(nV) > 0.3) ? 1.0 / Math.max(Math.abs(nU), Math.abs(nV)) : 1.0;
+  return {
+    u: cu + Math.max(-reachU, Math.min(reachU, nU * scaleFactor * reachU)),
+    v: cv + Math.max(-reachV, Math.min(reachV, nV * scaleFactor * reachV)),
+    axisIndex: planeAx,
+  };
 }
 
 /**
  * Deterministic natural-language parser for browser CAD editing.
  * Returns { ok, operations, reply, clientAction? }
  */
-export function parseLocalChatCommand(rawText, seg, analysis) {
+export function parseLocalChatCommand(rawText, seg, analysis, viewContext = null) {
   const text = (rawText || '').trim();
   const lower = text.toLowerCase();
   if (!text) return { ok: false, error: 'Enter an edit instruction.' };
@@ -142,13 +235,13 @@ export function parseLocalChatCommand(rawText, seg, analysis) {
   const axisIdx = analysis?.axisIndex ?? 2;
   const nums = numList(lower);
 
-  // 1. Remove / fill selected feature (hole, inner bore, boss)
+  // 1. Remove / delete / fill selected feature (only works when feature selected or explicitly named)
   if (/\b(remove|delete|fill|plug|close|erase)\b/.test(lower)) {
-    if (seg && (seg.kind === 'inner_layer' || seg.kind === 'hole' || seg.kind === 'boss')) {
+    if (seg) {
       return {
         ok: true,
         operations: [{ op: 'remove_feature', segId: seg.id }],
-        reply: `Removing ${seg.name} via solid boolean…`,
+        reply: `Deleting ${seg.name}…`,
       };
     }
     if (/\b(bore|inner|hole)\b/.test(lower)) {
@@ -157,43 +250,88 @@ export function parseLocalChatCommand(rawText, seg, analysis) {
         return {
           ok: true,
           operations: [{ op: 'remove_feature', segId: target.id }],
-          reply: `Filling ${target.name} via solid boolean…`,
+          reply: `Filling ${target.name}…`,
         };
       }
     }
+    return {
+      ok: false,
+      error: 'Select a feature in the overview or 3D model first before deleting.',
+    };
   }
 
-  // 2. Cut / drill / add hole
+  // 2. Cut / drill / add hole (with view-aware corner, edge, center, or coordinate placement)
   if (/\b(cut|drill|add|make|punch|create)\b/.test(lower) && /\b(hole|bore)\b/.test(lower)) {
+    let holeAx = axisIdx;
+    if (viewContext?.camForward) {
+      // Pick axis most aligned with the view direction when user is looking head-on at a flat view (e.g. Front)
+      const cf = viewContext.camForward.map(Math.abs);
+      const camDomAx = cf[0] > cf[1] && cf[0] > cf[2] ? 0 : cf[1] > cf[2] ? 1 : 2;
+      if (cf[camDomAx] > 0.85 && analysis?.bounds) {
+        const otherCam = [0, 1, 2].filter((k) => k !== camDomAx);
+        const spanCam = analysis.bounds[1][camDomAx] - analysis.bounds[0][camDomAx];
+        const spanMinOther = Math.min(
+          analysis.bounds[1][otherCam[0]] - analysis.bounds[0][otherCam[0]],
+          analysis.bounds[1][otherCam[1]] - analysis.bounds[0][otherCam[1]]
+        );
+        if (spanCam <= spanMinOther * 0.9) holeAx = camDomAx;
+      }
+    }
+    if (seg && seg.isPlane) {
+      const an = seg.avgNormal.map(Math.abs);
+      holeAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+    }
+
+    const otherAx = [0, 1, 2].filter((k) => k !== holeAx);
+    const minHalfSpan = analysis?.bounds
+      ? 0.5 * Math.min(
+          analysis.bounds[1][otherAx[0]] - analysis.bounds[0][otherAx[0]],
+          analysis.bounds[1][otherAx[1]] - analysis.bounds[0][otherAx[1]]
+        )
+      : 20;
+
     const isRadius = /\bradius\b|\br\s*=/.test(lower);
-    let dia = 8.0;
+    let dia = Math.min(8.0, Math.max(2.0, round2(minHalfSpan * 0.45)));
     const diaMatch = lower.match(/(\d*\.?\d+)\s*(?:mm)?\s*(?:dia|diameter|hole|bore)/) ||
                      lower.match(/(?:dia|diameter|ø)\s*(?:of|to|=|:)?\s*(\d*\.?\d+)/);
     if (diaMatch) {
       dia = parseFloat(diaMatch[1]);
-    } else if (nums.length) {
+    } else if (nums.length && !/(?:at|coord)\s*\(?\s*[-+]?\d/.test(lower)) {
       dia = isRadius ? nums[0] * 2 : nums[0];
     }
-    const xyMatch = lower.match(/at\s*\(?\s*([-+]?\d*\.?\d+)\s*[, ]\s*([-+]?\d*\.?\d+)/);
-    const x = xyMatch ? parseFloat(xyMatch[1]) : (seg?.center?.[analysis.otherAxes[0]] ?? 0);
-    const y = xyMatch ? parseFloat(xyMatch[2]) : (seg?.center?.[analysis.otherAxes[1]] ?? 0);
+    dia = Math.max(0.5, dia);
+
+    const pos2d = resolveSpatialPlacement2D(lower, analysis, holeAx, seg, dia * 0.5, viewContext);
     return {
       ok: true,
-      operations: [{ op: 'add_hole', diameter: Math.max(0.5, dia), u: x, v: y, segId: seg?.id || null }],
-      reply: `Cutting Ø ${dia.toFixed(2)} mm hole…`,
+      operations: [{
+        op: 'add_hole',
+        diameter: dia,
+        u: pos2d.u,
+        v: pos2d.v,
+        axisIndex: pos2d.axisIndex,
+        segId: seg?.id || null,
+      }],
+      reply: `Cutting Ø ${dia.toFixed(2)} mm through-hole…`,
     };
   }
 
-  // 3. Add boss / cylinder / pin
+  // 3. Add boss / cylinder / pin (with spatial corner/edge placement too)
   if (/\b(add|create|extrude)\b/.test(lower) && /\b(boss|cylinder|pin|hub|stud)\b/.test(lower)) {
     const diaMatch = lower.match(/(?:dia|diameter|ø)?\s*(\d*\.?\d+)\s*(?:mm)?\s*(?:boss|cylinder|pin|hub|stud)/) ||
                      lower.match(/(?:dia|diameter)\s*(?:to|of|=)?\s*(\d*\.?\d+)/);
     const hMatch = lower.match(/(?:height|tall|thick|h)\s*(?:of|to|=|:)?\s*(\d*\.?\d+)/);
-    const dia = diaMatch ? parseFloat(diaMatch[1]) : (nums[0] || 14);
-    const h = hMatch ? parseFloat(hMatch[1]) : (nums[1] || 8);
+    const dia = Math.max(1, diaMatch ? parseFloat(diaMatch[1]) : (nums[0] || 14));
+    const h = Math.max(0.5, hMatch ? parseFloat(hMatch[1]) : (nums[1] || 8));
+    let bossAx = axisIdx;
+    if (seg && seg.isPlane) {
+      const an = seg.avgNormal.map(Math.abs);
+      bossAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+    }
+    const pos2d = resolveSpatialPlacement2D(lower, analysis, bossAx, seg, dia * 0.5, viewContext);
     return {
       ok: true,
-      operations: [{ op: 'add_boss', diameter: Math.max(1, dia), height: Math.max(0.5, h), segId: seg?.id || null }],
+      operations: [{ op: 'add_boss', diameter: dia, height: h, u: pos2d.u, v: pos2d.v, axisIndex: pos2d.axisIndex, segId: seg?.id || null }],
       reply: `Adding Ø ${dia.toFixed(2)} mm × ${h.toFixed(2)} mm boss…`,
     };
   }
@@ -203,9 +341,15 @@ export function parseLocalChatCommand(rawText, seg, analysis) {
     const w = nums[0] || 16;
     const d = nums[1] || (/\bslot\b/.test(lower) ? 6 : w);
     const depth = nums[2] || 4;
+    let pAx = axisIdx;
+    if (seg && seg.isPlane) {
+      const an = seg.avgNormal.map(Math.abs);
+      pAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+    }
+    const pos2d = resolveSpatialPlacement2D(lower, analysis, pAx, seg, Math.max(w, d) * 0.5, viewContext);
     return {
       ok: true,
-      operations: [{ op: 'cut_pocket', width: w, depth2d: d, cutDepth: depth, segId: seg?.id || null }],
+      operations: [{ op: 'cut_pocket', width: w, depth2d: d, cutDepth: depth, u: pos2d.u, v: pos2d.v, axisIndex: pos2d.axisIndex, segId: seg?.id || null }],
       reply: `Cutting ${w.toFixed(1)} × ${d.toFixed(1)} mm pocket (depth ${depth.toFixed(1)} mm)…`,
     };
   }
@@ -691,8 +835,8 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
 
       if (op.op === 'add_hole') {
         const r = op.diameter / 2;
-        let holeAx = ax;
-        if (seg && seg.isPlane) {
+        let holeAx = op.axisIndex ?? ax;
+        if (op.axisIndex == null && seg && seg.isPlane) {
           const an = seg.avgNormal.map(Math.abs);
           holeAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
         }
@@ -709,21 +853,22 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
           activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, true);
           toolGeo.dispose();
         }
+        changedParams.push({ kind: 'add_hole', diameter: op.diameter, u: c3[holeOther[0]], v: c3[holeOther[1]], axisIndex: holeAx });
         summaryLines.push(`Cut Ø ${op.diameter.toFixed(2)} mm through-hole at (${c3[holeOther[0]].toFixed(1)}, ${c3[holeOther[1]].toFixed(1)})`);
       } else if (op.op === 'add_boss') {
         const r = op.diameter / 2;
         const h = op.height;
-        let bossAx = ax;
+        let bossAx = op.axisIndex ?? ax;
         let dirSign = 1;
         if (seg && seg.isPlane) {
           const an = seg.avgNormal.map(Math.abs);
-          bossAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+          if (op.axisIndex == null) bossAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
           dirSign = seg.avgNormal[bossAx] >= 0 ? 1 : -1;
         }
         const bossOther = [0, 1, 2].filter((k) => k !== bossAx);
         const c3 = [0, 0, 0];
-        c3[bossOther[0]] = seg ? seg.center[bossOther[0]] : 0;
-        c3[bossOther[1]] = seg ? seg.center[bossOther[1]] : 0;
+        c3[bossOther[0]] = op.u ?? (seg ? seg.center[bossOther[0]] : 0);
+        c3[bossOther[1]] = op.v ?? (seg ? seg.center[bossOther[1]] : 0);
         const facePos = seg ? (dirSign > 0 ? seg.bounds[1][bossAx] : seg.bounds[0][bossAx]) : bMax[bossAx];
         c3[bossAx] = facePos + dirSign * (h * 0.5 - 0.1);
         try {
@@ -733,13 +878,14 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
           activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, false);
           toolGeo.dispose();
         }
-        summaryLines.push(`Added Ø ${op.diameter.toFixed(2)} mm boss (height ${h.toFixed(2)} mm)`);
+        changedParams.push({ kind: 'add_boss', diameter: op.diameter, height: h, u: c3[bossOther[0]], v: c3[bossOther[1]], axisIndex: bossAx });
+        summaryLines.push(`Added Ø ${op.diameter.toFixed(2)} mm boss at (${c3[bossOther[0]].toFixed(1)}, ${c3[bossOther[1]].toFixed(1)})`);
       } else if (op.op === 'cut_pocket') {
-        let pAx = ax;
+        let pAx = op.axisIndex ?? ax;
         let dirSign = 1;
         if (seg && seg.isPlane) {
           const an = seg.avgNormal.map(Math.abs);
-          pAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+          if (op.axisIndex == null) pAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
           dirSign = seg.avgNormal[pAx] >= 0 ? 1 : -1;
         }
         const pOther = [0, 1, 2].filter((k) => k !== pAx);
@@ -748,8 +894,8 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
         dims[pOther[1]] = op.depth2d;
         dims[pAx] = op.cutDepth + 0.4;
         const c3 = [0, 0, 0];
-        c3[pOther[0]] = seg ? seg.center[pOther[0]] : 0;
-        c3[pOther[1]] = seg ? seg.center[pOther[1]] : 0;
+        c3[pOther[0]] = op.u ?? (seg ? seg.center[pOther[0]] : 0);
+        c3[pOther[1]] = op.v ?? (seg ? seg.center[pOther[1]] : 0);
         const facePos = seg ? (dirSign > 0 ? seg.bounds[1][pAx] : seg.bounds[0][pAx]) : bMax[pAx];
         c3[pAx] = facePos - dirSign * (op.cutDepth * 0.5 - 0.1);
         try {
@@ -760,33 +906,99 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
           activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, true);
           toolGeo.dispose();
         }
+        changedParams.push({ kind: 'cut_pocket', width: op.width, depth2d: op.depth2d, cutDepth: op.cutDepth, u: c3[pOther[0]], v: c3[pOther[1]], axisIndex: pAx });
         summaryLines.push(`Cut ${op.width.toFixed(1)} × ${op.depth2d.toFixed(1)} mm pocket (depth ${op.cutDepth.toFixed(1)} mm)`);
       } else if (op.op === 'remove_feature') {
-        const target = seg;
-        if (!target || !target.cylFit) {
-          return { ok: false, error: 'Select a bore, inner layer, hole, or boss to remove/fill via boolean.' };
+        const list = segsTarget;
+        if (!list.length) {
+          return { ok: false, error: 'Select a feature on the model or overview first to delete it.' };
         }
-        const c = target.cylFit;
-        const isHole = c.facing < 0;
-        // For splined/non-circular inner bores, find max radial extent so plug fills all teeth
-        let maxR = c.radius;
-        for (const vid of target.vertIds) {
-          const du = activeTopo.vertCoords[vid * 3 + c.other[0]] - c.cx;
-          const dv = activeTopo.vertCoords[vid * 3 + c.other[1]] - c.cy;
-          const rr = Math.hypot(du, dv);
-          if (rr > maxR) maxR = rr;
+        const cylTargets = list.filter((s) => s.cylFit);
+        if (cylTargets.length === list.length) {
+          for (const target of cylTargets) {
+            const c = target.cylFit;
+            const isHole = c.facing < 0;
+            let maxR = c.radius;
+            for (const vid of target.vertIds) {
+              const du = activeTopo.vertCoords[vid * 3 + c.other[0]] - c.cx;
+              const dv = activeTopo.vertCoords[vid * 3 + c.other[1]] - c.cy;
+              const rr = Math.hypot(du, dv);
+              if (rr > maxR) maxR = rr;
+            }
+            const r = (isHole ? maxR + 0.25 : c.radius + 0.25);
+            const h = isHole ? Math.max(0.4, c.length) : (c.length + 0.4);
+            const c3 = [...c.center3];
+            if (target.bounds) {
+              c3[c.axis] = 0.5 * (target.bounds[0][c.axis] + target.bounds[1][c.axis]);
+            }
+            try {
+              activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, h, r, c.axis, c3), !isHole);
+            } catch (_) {
+              const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, h, 48), c.axis, c3);
+              activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, !isHole);
+              toolGeo.dispose();
+            }
+            activeTopo = buildMeshTopology(activeGeo);
+            changedParams.push({ kind: 'remove_feature', segId: target.id, name: target.name, holeCenter: [c.cx, c.cy] });
+          }
+          const sample = cylTargets[0];
+          const isHole = sample.cylFit.facing < 0;
+          summaryLines.push(cylTargets.length > 1 ? `Deleted ${cylTargets.length} ${isHole ? 'holes' : 'features'}` : `Deleted ${sample.name}`);
+        } else {
+          // Non-cylindrical feature deletion: heal/flatten vertices onto the surrounding boundary support plane
+          for (const target of list) {
+            const tVerts = new Set(target.vertIds || []);
+            const tTris = new Set(target.triIndices || []);
+            const adjVerts = new Set();
+            const adjNormalSum = [0, 0, 0];
+            for (const vid of tVerts) {
+              const incTris = activeTopo.vertToTris?.[vid] || [];
+              for (const ti of incTris) {
+                if (tTris.has(ti)) continue;
+                const fn = activeTopo.faceNormals;
+                if (fn) {
+                  adjNormalSum[0] += fn[ti * 3];
+                  adjNormalSum[1] += fn[ti * 3 + 1];
+                  adjNormalSum[2] += fn[ti * 3 + 2];
+                }
+                for (let k = 0; k < 3; k++) {
+                  const nv = activeTopo.cornerToVert[ti * 3 + k];
+                  if (!tVerts.has(nv)) adjVerts.add(nv);
+                }
+              }
+            }
+            if (!adjVerts.size) {
+              return { ok: false, error: `Cannot delete root body "${target.name}". Select a cutout, boss, step, or groove instead.` };
+            }
+            const refN = new THREE.Vector3(...adjNormalSum);
+            if (refN.lengthSq() < 1e-6) {
+              refN.set(...(target.avgNormal || [0, 0, 1]));
+            }
+            if (refN.lengthSq() < 1e-6) refN.set(0, 0, 1);
+            refN.normalize();
+            const origin = new THREE.Vector3();
+            for (const avid of adjVerts) {
+              origin.x += activeTopo.vertCoords[avid * 3];
+              origin.y += activeTopo.vertCoords[avid * 3 + 1];
+              origin.z += activeTopo.vertCoords[avid * 3 + 2];
+            }
+            origin.divideScalar(adjVerts.size);
+            for (const vid of tVerts) {
+              const p = new THREE.Vector3(
+                activeTopo.vertCoords[vid * 3],
+                activeTopo.vertCoords[vid * 3 + 1],
+                activeTopo.vertCoords[vid * 3 + 2]
+              );
+              const d = p.clone().sub(origin).dot(refN);
+              p.addScaledVector(refN, -d);
+              activeTopo.vertCoords[vid * 3] = p.x;
+              activeTopo.vertCoords[vid * 3 + 1] = p.y;
+              activeTopo.vertCoords[vid * 3 + 2] = p.z;
+            }
+          }
+          commitVertCoords(activeTopo);
+          summaryLines.push(list.length > 1 ? `Deleted ${list.length} selected features` : `Deleted ${list[0].name}`);
         }
-        const r = (isHole ? maxR + 0.25 : c.radius + 0.25);
-        const h = c.length + (isHole ? -0.02 : 0.4);
-        const c3 = [...c.center3];
-        try {
-          activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, Math.max(0.5, h), r, c.axis, c3), !isHole);
-        } catch (_) {
-          const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, Math.max(0.5, h), 48), c.axis, c3);
-          activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, !isHole);
-          toolGeo.dispose();
-        }
-        summaryLines.push(`${isHole ? 'Filled' : 'Removed'} ${target.name} (Ø ${(r * 2).toFixed(2)} mm)`);
       }
     }
   }
@@ -853,67 +1065,112 @@ export function generateBrowserVBA(partId, analysis, topo) {
   const outer = segs.find((s) => s.kind === 'outer_layer' && s.cylFit);
   const inner = segs.find((s) => s.kind === 'inner_layer' && s.cylFit);
   const holes = segs.filter((s) => s.kind === 'hole' && s.cylFit);
+  const bosses = segs.filter((s) => s.kind === 'boss' && s.cylFit);
+
+  const axIdx = analysis?.axisIndex ?? 2;
+  const planeNum = [1, 2, 3][axIdx] || 3; // 1=YZ, 2=XZ, 3=XY
+  const depthMm = size.getComponent(axIdx) || 10;
+  const o = analysis?.otherAxes || [0, 1];
+  const spanU = size.getComponent(o[0]);
+  const spanV = size.getComponent(o[1]);
 
   const lines = [
     'Option Explicit',
     '',
     `' ====================================================================`,
-    `' Part ID: ${name} (Updated in CadGen Browser CAD Editor)`,
-    `' Extents: ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)} mm`,
-    `' Units: Inventor API uses cm (values below are mm / 10)`,
+    `' Part ID:    ${name} (Senior CAD Parametric Build)`,
+    `' Extents:    ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)} mm`,
+    `' Standard:   15-Year Senior CAD Designer ($fx Parameters + Origin Planes)`,
+    `' Units:      Inventor API uses cm (values below are mm / 10)`,
     `' ====================================================================`,
+    '',
+    'Private Sub EnsureUserParam(ByVal up As UserParameters, ByVal pName As String, ByVal valCm As Double)',
+    '    On Error Resume Next',
+    '    Dim p As UserParameter: Set p = up.Item(pName)',
+    '    If p Is Nothing Then',
+    '        up.AddByValue pName, valCm, kCentimeterLengthUnits',
+    '    Else',
+    '        p.Value = valCm',
+    '    End If',
+    '    On Error GoTo 0',
+    'End Sub',
     '',
     'Public Sub Main()',
     '    Dim app As Inventor.Application: Set app = ThisApplication',
     '    Dim doc As PartDocument',
-    '    Set doc = app.Documents.Add(kPartDocumentObject, "", True)',
+    '    Set doc = app.Documents.Add(kPartDocumentObject, app.FileManager.GetTemplateFile(kPartDocumentObject), True)',
     '    Dim cd As PartComponentDefinition: Set cd = doc.ComponentDefinition',
     '    Dim tg As TransientGeometry: Set tg = app.TransientGeometry',
+    '    Dim up As UserParameters: Set up = cd.Parameters.UserParameters',
+    '',
+    `    ' $fx Parametric Drivers`,
+    `    EnsureUserParam up, "Part_Width", ${cm(spanU)}`,
+    `    EnsureUserParam up, "Part_Depth", ${cm(spanV)}`,
+    `    EnsureUserParam up, "Part_Thickness", ${cm(depthMm)}`,
+    '',
+    `    On Error Resume Next`,
+    `    cd.Material = doc.Materials.Item("Aluminum 6061")`,
+    `    On Error GoTo 0`,
     '',
   ];
 
-  const axIdx = analysis?.axisIndex ?? 2;
-  const depthMm = size.getComponent(axIdx) || 10;
-
   if (outer?.cylFit) {
-    lines.push(`    ' Outer Layer (OD ${(outer.cylFit.diameter).toFixed(2)} mm, H ${depthMm.toFixed(2)} mm)`);
-    lines.push('    Dim skBase As PlanarSketch: Set skBase = cd.Sketches.Add(cd.WorkPlanes.Item(3))');
+    lines.push(`    ' 01 Base Outer Layer (OD ${outer.cylFit.diameter.toFixed(2)} mm, H ${depthMm.toFixed(2)} mm)`);
+    lines.push(`    EnsureUserParam up, "Outer_Dia", ${cm(outer.cylFit.diameter)}`);
+    lines.push(`    Dim skBase As PlanarSketch: Set skBase = cd.Sketches.Add(cd.WorkPlanes.Item(${planeNum}))`);
     lines.push(`    Call skBase.SketchCircles.AddByCenterRadius(tg.CreatePoint2d(${cm(outer.cylFit.cx)}, ${cm(outer.cylFit.cy)}), ${cm(outer.cylFit.radius)})`);
     lines.push('    Dim profBase As Profile: Set profBase = skBase.Profiles.AddForSolid');
     lines.push(`    Call cd.Features.ExtrudeFeatures.AddByDistanceExtent(profBase, ${cm(depthMm)}, kSymmetricExtentDirection, kJoinOperation)`);
+    lines.push('    skBase.Visible = False');
     lines.push('');
   } else {
-    const o = analysis?.otherAxes || [0, 1];
-    const hw = size.getComponent(o[0]) / 2;
-    const hd = size.getComponent(o[1]) / 2;
-    lines.push(`    ' Base Prism (${size.getComponent(o[0]).toFixed(2)} x ${size.getComponent(o[1]).toFixed(2)} x ${depthMm.toFixed(2)} mm)`);
-    lines.push('    Dim skBase As PlanarSketch: Set skBase = cd.Sketches.Add(cd.WorkPlanes.Item(3))');
+    const hw = spanU / 2;
+    const hd = spanV / 2;
+    lines.push(`    ' 01 Base Machined Block (${spanU.toFixed(2)} x ${spanV.toFixed(2)} x ${depthMm.toFixed(2)} mm)`);
+    lines.push(`    Dim skBase As PlanarSketch: Set skBase = cd.Sketches.Add(cd.WorkPlanes.Item(${planeNum}))`);
     lines.push(`    Call skBase.SketchLines.AddAsTwoPointRectangle(tg.CreatePoint2d(${cm(-hw)}, ${cm(-hd)}), tg.CreatePoint2d(${cm(hw)}, ${cm(hd)}))`);
     lines.push('    Dim profBase As Profile: Set profBase = skBase.Profiles.AddForSolid');
     lines.push(`    Call cd.Features.ExtrudeFeatures.AddByDistanceExtent(profBase, ${cm(depthMm)}, kSymmetricExtentDirection, kJoinOperation)`);
+    lines.push('    skBase.Visible = False');
     lines.push('');
   }
 
   if (inner?.cylFit) {
-    lines.push(`    ' Inner Layer Bore (ID ${(inner.cylFit.diameter).toFixed(2)} mm)`);
-    lines.push('    Dim skInner As PlanarSketch: Set skInner = cd.Sketches.Add(cd.WorkPlanes.Item(3))');
+    lines.push(`    ' 02 Inner Layer Bore (ID ${inner.cylFit.diameter.toFixed(2)} mm)`);
+    lines.push(`    EnsureUserParam up, "Inner_Bore_Dia", ${cm(inner.cylFit.diameter)}`);
+    lines.push(`    Dim skInner As PlanarSketch: Set skInner = cd.Sketches.Add(cd.WorkPlanes.Item(${planeNum}))`);
     lines.push(`    Call skInner.SketchCircles.AddByCenterRadius(tg.CreatePoint2d(${cm(inner.cylFit.cx)}, ${cm(inner.cylFit.cy)}), ${cm(inner.cylFit.radius)})`);
     lines.push('    Dim profInner As Profile: Set profInner = skInner.Profiles.AddForSolid');
     lines.push(`    Call cd.Features.ExtrudeFeatures.AddByDistanceExtent(profInner, ${cm(depthMm + 2)}, kSymmetricExtentDirection, kCutOperation)`);
+    lines.push('    skInner.Visible = False');
     lines.push('');
   }
 
   holes.forEach((h, i) => {
-    lines.push(`    ' Hole ${i + 1} (Dia ${h.cylFit.diameter.toFixed(2)} mm)`);
-    lines.push(`    Dim skH${i} As PlanarSketch: Set skH${i} = cd.Sketches.Add(cd.WorkPlanes.Item(3))`);
+    lines.push(`    ' Drilled Hole ${i + 1} (Dia ${h.cylFit.diameter.toFixed(2)} mm at ${h.cylFit.cx.toFixed(2)}, ${h.cylFit.cy.toFixed(2)})`);
+    lines.push(`    EnsureUserParam up, "Hole_${i + 1}_Dia", ${cm(h.cylFit.diameter)}`);
+    lines.push(`    Dim skH${i} As PlanarSketch: Set skH${i} = cd.Sketches.Add(cd.WorkPlanes.Item(${planeNum}))`);
     lines.push(`    Call skH${i}.SketchCircles.AddByCenterRadius(tg.CreatePoint2d(${cm(h.cylFit.cx)}, ${cm(h.cylFit.cy)}), ${cm(h.cylFit.radius)})`);
     lines.push(`    Dim profH${i} As Profile: Set profH${i} = skH${i}.Profiles.AddForSolid`);
     lines.push(`    Call cd.Features.ExtrudeFeatures.AddByDistanceExtent(profH${i}, ${cm(depthMm + 2)}, kSymmetricExtentDirection, kCutOperation)`);
+    lines.push(`    skH${i}.Visible = False`);
     lines.push('');
   });
 
-  lines.push('    doc.Update');
+  bosses.forEach((b, i) => {
+    const bLen = b.cylFit.length || 6;
+    lines.push(`    ' Extruded Boss ${i + 1} (Dia ${b.cylFit.diameter.toFixed(2)} mm)`);
+    lines.push(`    Dim skB${i} As PlanarSketch: Set skB${i} = cd.Sketches.Add(cd.WorkPlanes.AddByPlaneAndOffset(cd.WorkPlanes.Item(${planeNum}), ${cm(depthMm * 0.5)}))`);
+    lines.push(`    Call skB${i}.SketchCircles.AddByCenterRadius(tg.CreatePoint2d(${cm(b.cylFit.cx)}, ${cm(b.cylFit.cy)}), ${cm(b.cylFit.radius)})`);
+    lines.push(`    Dim profB${i} As Profile: Set profB${i} = skB${i}.Profiles.AddForSolid`);
+    lines.push(`    Call cd.Features.ExtrudeFeatures.AddByDistanceExtent(profB${i}, ${cm(bLen)}, kPositiveExtentDirection, kJoinOperation)`);
+    lines.push(`    skB${i}.Visible = False`);
+    lines.push('');
+  });
+
+  lines.push('    doc.Update2');
   lines.push('    app.ActiveView.Fit');
+  lines.push('    app.ActiveView.Update');
   lines.push('End Sub');
   return lines.join('\n') + '\n';
 }

@@ -925,7 +925,16 @@ export function segmentSTLFeatures(topo, serverTree = null) {
 
   const treeLinks = linkTreeToSegments(segments, serverTree, axisIndex, topo);
   const overviewGroups = buildOverviewGroups(segments);
-  return { axisIndex, otherAxes: other, segments, overviewGroups, faceToSegment, treeLinks, maxOuterRadius };
+  return {
+    axisIndex,
+    otherAxes: other,
+    bounds: [meshMin, meshMax],
+    segments,
+    overviewGroups,
+    faceToSegment,
+    treeLinks,
+    maxOuterRadius,
+  };
 }
 
 /**

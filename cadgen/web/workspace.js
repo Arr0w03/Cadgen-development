@@ -110,7 +110,12 @@ function frame(geo, { keepView = false, resetOriginal = true } = {}){
     S.undoStack = [];
     S.redoStack = [];
     S.editCount = 0;
+    S.editOps = [];
     S.meshEdited = false;
+    S.selectedSegId = null;
+    S.selectedGroupId = null;
+    S.selectedSegObj = null;
+    S.selectedSegs = [];
   }
 
   if (geo.computeBoundsTree) geo.computeBoundsTree();
@@ -235,7 +240,7 @@ let S = {
   selectedSegs: [],
   pickMode: 'feature',
   originalGeo: null, undoStack: [], redoStack: [],
-  meshEdited: false, editCount: 0, serverOnline: false,
+  meshEdited: false, editCount: 0, editOps: [], serverOnline: false, inventorBaseUrl: '',
   chatHistoryCount: 0, chatLogOpen: false, lastChangeSummary: '',
 };
 
@@ -473,7 +478,9 @@ function updateChatContext(){
   const clearBtn = $('#chatClearTarget');
   const wrap = pill?.closest('.chat-target-wrap');
   if (seg || grp) {
-    const label = grp && grp.count > 1 ? `${grp.name}` : `${seg.name} · ${shortDimForSeg(seg)}`;
+    const label = (grp && (grp.count > 1 || !seg))
+      ? `${grp.name}`
+      : `${seg.name} · ${shortDimForSeg(seg)}`;
     pill.textContent = label;
     pill.classList.add('has-target');
     wrap?.classList.add('active');
@@ -555,6 +562,7 @@ function pushUndoSnapshot(){
     selectedSegId: S.selectedSegId,
     selectedGroupId: S.selectedGroupId,
     editCount: S.editCount,
+    editOps: [...(S.editOps || [])],
   });
   if (S.undoStack.length > 30) S.undoStack.shift();
   S.redoStack = [];
@@ -569,10 +577,11 @@ function applyUndo(){
     selectedSegId: S.selectedSegId,
     selectedGroupId: S.selectedGroupId,
     editCount: S.editCount,
+    editOps: [...(S.editOps || [])],
   });
   const prev = S.undoStack.pop();
   S.tree = prev.tree; S.vba = prev.vba; S.selectedSegId = prev.selectedSegId; S.selectedGroupId = prev.selectedGroupId;
-  S.selectedSegObj = null; S.selectedSegs = []; S.editCount = prev.editCount; S.meshEdited = S.editCount > 0;
+  S.selectedSegObj = null; S.selectedSegs = []; S.editCount = prev.editCount; S.editOps = prev.editOps || []; S.meshEdited = S.editCount > 0;
   renderedCode = null;
   frame(prev.geo, { keepView: true, resetOriginal: false });
   render();
@@ -589,10 +598,11 @@ function applyRedo(){
     selectedSegId: S.selectedSegId,
     selectedGroupId: S.selectedGroupId,
     editCount: S.editCount,
+    editOps: [...(S.editOps || [])],
   });
   const nxt = S.redoStack.pop();
   S.tree = nxt.tree; S.vba = nxt.vba; S.selectedSegId = nxt.selectedSegId; S.selectedGroupId = nxt.selectedGroupId;
-  S.selectedSegObj = null; S.selectedSegs = []; S.editCount = nxt.editCount; S.meshEdited = S.editCount > 0;
+  S.selectedSegObj = null; S.selectedSegs = []; S.editCount = nxt.editCount; S.editOps = nxt.editOps || []; S.meshEdited = S.editCount > 0;
   renderedCode = null;
   frame(nxt.geo, { keepView: true, resetOriginal: false });
   render();
@@ -603,11 +613,19 @@ function applyRedo(){
 function resetToOriginal(){
   if (!S.originalGeo) return;
   pushUndoSnapshot();
-  S.editCount = 0; S.meshEdited = false; S.selectedSegObj = null; S.selectedSegs = [];
+  S.editCount = 0; S.editOps = []; S.meshEdited = false; S.selectedSegObj = null; S.selectedSegs = [];
   frame(S.originalGeo.clone(), { keepView: true, resetOriginal: false });
   render();
   updateLastChangePill('');
-  appendChatMessage('assistant', 'Restored original imported STL.', 'Reset');
+  appendChatMessage('assistant', 'Restored original imported model.', 'Reset');
+}
+
+function getCameraViewContext(){
+  return {
+    camRight: new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).toArray(),
+    camUp: new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion).toArray(),
+    camForward: new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).toArray(),
+  };
 }
 
 async function handleChatSubmit(rawText){
@@ -617,7 +635,8 @@ async function handleChatSubmit(rawText){
   appendChatMessage('user', text);
 
   const selectedSeg = S.selectedSegObj || getSeg(S.selectedSegId);
-  let parsed = parseLocalChatCommand(text, selectedSeg, S.analysis);
+  const viewContext = getCameraViewContext();
+  let parsed = parseLocalChatCommand(text, selectedSeg, S.analysis, viewContext);
 
   if (parsed.ok && parsed.clientAction) {
     if (parsed.clientAction === 'undo') applyUndo();
@@ -660,8 +679,11 @@ async function handleChatSubmit(rawText){
             subtitle: selectedSeg.subtitle, editableParams: selectedSeg.editableParams,
           } : null,
           features: (S.analysis?.segments || []).slice(0, 40).map(s => ({
-            id: s.id, name: s.name, kind: s.kind, subtitle: s.subtitle, editableParams: s.editableParams,
+            id: s.id, name: s.name, kind: s.kind, subtitle: s.subtitle, editableParams: s.editableParams, bounds: s.bounds, center: s.center,
           })),
+          bounds: S.analysis?.bounds || null,
+          axis_index: S.analysis?.axisIndex ?? 2,
+          view_context: viewContext,
           tree: S.tree,
         }),
       });
@@ -705,6 +727,7 @@ async function handleChatSubmit(rawText){
 
     S.editCount++;
     S.meshEdited = true;
+    S.editOps = [...(S.editOps || []), ...(result.changedParams?.length ? result.changedParams : parsed.operations)];
     S.selectedSegObj = null;
     S.selectedSegs = [];
     const treeTouched = syncTreeWithChanges(S.tree, result.changedParams || [], S.analysis);
@@ -983,13 +1006,13 @@ function renderInspector(){
         ${c ? `<button class="sm primary" id="iSegApply">Apply</button>` : ''}
         <button class="sm" id="iSegExtrude">+2 mm</button>
         <button class="sm" id="iSegPush">-2 mm</button>
-        ${(seg.kind === 'inner_layer' || seg.kind === 'hole' || seg.kind === 'boss') ? `<button class="sm" id="iSegRemove">${seg.kind === 'boss' ? 'Remove' : 'Fill'}</button>` : ''}
+        <button class="sm danger-btn" id="iSegRemove">Delete</button>
       </div>
     `;
     $('#iSegClear').onclick = () => selectSegment(null);
     $('#iSegExtrude').onclick = () => handleChatSubmit(c ? 'increase diameter by 2 mm' : 'extrude +2 mm');
     $('#iSegPush').onclick = () => handleChatSubmit(c ? 'decrease diameter by 2 mm' : 'push -2 mm');
-    if ($('#iSegRemove')) $('#iSegRemove').onclick = () => handleChatSubmit('remove this feature');
+    $('#iSegRemove').onclick = () => handleChatSubmit('delete selected feature');
     if ($('#iSegApply')) {
       $('#iSegApply').onclick = () => {
         const diaIn = el.querySelector('input[data-segk="diameter"]');
@@ -1063,15 +1086,42 @@ function busy(on, msg){
   else if (!on && $('#connection')) $('#connection').textContent = S.serverOnline ? 'Connected' : 'Browser CAD';
 }
 
-async function checkInventor(){
-  try{
-    const r = await (await fetch('/api/build/status')).json();
-    S.inventor = !!r.available;
-    $('#inventorStatus').textContent = r.available ? `Inventor ready (${r.version || 'COM'})` : 'Browser CAD · Export STL or VBA';
-  }catch(_){
-    S.inventor = false;
-    $('#inventorStatus').textContent = 'Browser CAD · Export STL or VBA';
+function arrayBufferToBase64(buf){
+  const bytes = new Uint8Array(buf);
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)));
   }
+  return btoa(chunks.join(''));
+}
+
+async function checkInventor(){
+  const bases = [''];
+  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
+    bases.push('http://127.0.0.1:8000', 'http://127.0.0.1:8001');
+  } else if (location.port && location.port !== '8000') {
+    bases.push('http://127.0.0.1:8000', 'http://127.0.0.1:8001');
+  }
+  for (const base of bases) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1600);
+      const res = await fetch(`${base}/api/build/status`, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) continue;
+      const r = await res.json();
+      if (r && r.available) {
+        S.inventor = true;
+        S.inventorBaseUrl = base;
+        $('#inventorStatus').textContent = `Inventor ready (${r.version || 'COM'})`;
+        return r;
+      }
+    } catch (_) {}
+  }
+  S.inventor = false;
+  S.inventorBaseUrl = '';
+  $('#inventorStatus').textContent = 'Browser CAD · Export STL or VBA';
+  return null;
 }
 
 async function copyToClipboard(text) {
@@ -1102,25 +1152,65 @@ function showInventorInstructions(reason = ''){
 }
 
 async function buildLive(){
-  if (!S.partId) { notify('Load or upload a model first.'); return; }
+  if (!S.partId || !mesh) { notify('Load or import a CAD file first.'); return; }
   if (!S.inventor) {
     await checkInventor();
-    if (!S.inventor) { showInventorInstructions('Autodesk Inventor COM is not available on this host.'); return; }
+    if (!S.inventor) {
+      showInventorInstructions('Local Autodesk Inventor COM bridge was not detected. Keep Inventor and cadgen server running on Windows, or export the updated VBA macro.');
+      return;
+    }
   }
-  busy(true, 'Building in Inventor…');
+  busy(true, 'Reconstructing & building in Inventor…');
   try {
-    const response = await fetch('/api/build/' + encodeURIComponent(S.partId), {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({time_budget_s:240,tree:S.tree})
+    const base = S.inventorBaseUrl || '';
+    const stlBuf = geometryToBinarySTL(mesh.geometry);
+    const payload = {
+      time_budget_s: 240,
+      mesh_edited: !!S.meshEdited,
+      stl_base64: arrayBufferToBase64(stlBuf),
+      edit_ops: S.editOps || [],
+      tree: S.meshEdited ? null : S.tree,
+      filename: `${S.partId || 'part'}${S.meshEdited ? '_edited' : ''}.stl`,
+    };
+    const response = await fetch(`${base}/api/build/` + encodeURIComponent(S.partId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
     });
     const r = await response.json();
     if (!response.ok || (!r.ok && (r.built || 0) === 0)) {
-      showInventorInstructions(r.reason || r.error || 'Live build could not complete.'); return;
+      showInventorInstructions(r.reason || r.error || 'Live build could not complete.');
+      return;
     }
-    if (r.ipt_url) { S.iptUrl = r.ipt_url; $('#dlIpt').style.display = 'inline-block'; $('#dlIpt').disabled = false; $('#modalDlIpt').style.display = 'inline-block'; }
-    showBuildModal({ title: 'Inventor Build Complete', html: `<p>Built <strong>${esc(r.built)}</strong> features.</p>` });
-  } catch (error) { showInventorInstructions(error.message); }
-  finally { busy(false); }
+    if (r.tree) {
+      S.tree = r.tree;
+      if (S.analysis && S.topo) S.analysis.treeLinks = linkTreeToSegments(S.analysis.segments, S.tree, S.analysis.axisIndex, S.topo);
+    }
+    if (r.vba) { S.vba = r.vba; renderedCode = null; }
+    if (r.metrics) S.metrics = r.metrics;
+    if (r.verdict) S.verdict = r.verdict;
+    if (r.ipt_url) {
+      const fullIpt = r.ipt_url.startsWith('http') ? r.ipt_url : `${base}${r.ipt_url}`;
+      S.iptUrl = fullIpt;
+      $('#dlIpt').style.display = 'inline-block';
+      $('#dlIpt').disabled = false;
+      $('#modalDlIpt').style.display = 'inline-block';
+    }
+    renderInspector();
+    render();
+    const accTxt = r.metrics?.iou != null ? ` · Shape IoU ${(Number(r.metrics.iou) * 100).toFixed(1)}%` : '';
+    const volTxt = r.volume_error_pct != null ? ` · Volume diff ${r.volume_error_pct}%` : '';
+    const paramTxt = r.parameters_count ? ` · ${r.parameters_count} parametric $fx params` : '';
+    showBuildModal({
+      title: 'Built Live in Autodesk Inventor',
+      html: `<p><strong>${esc(r.part_id || S.partId)}</strong>${S.meshEdited ? ' (with browser edits)' : ''} built in <strong>${esc(r.document || 'Active Part')}</strong>.</p>
+             <p style="margin-top:8px;color:var(--fg-dim)">${esc(r.built)} native features · Material: ${esc(r.material || 'Aluminum 6061')}${esc(paramTxt)}${esc(accTxt)}${esc(volTxt)}</p>`
+    });
+  } catch (error) {
+    showInventorInstructions(error.message);
+  } finally {
+    busy(false);
+  }
 }
 $('#btnBuild').onclick = buildLive;
 
@@ -1408,8 +1498,8 @@ if ($('#modalClose')) $('#modalClose').onclick = hideBuildModal;
 if ($('#modalOk')) $('#modalOk').onclick = hideBuildModal;
 if ($('#modalCopy')) $('#modalCopy').onclick = async () => { if (S.vba) { await copyToClipboard(S.vba); notify('Macro copied'); } };
 if ($('#modalDl')) $('#modalDl').onclick = () => $('#dl')?.click();
-if ($('#modalDlIpt')) $('#modalDlIpt').onclick = () => { if (S.partId) window.location.href = `/api/parts/${encodeURIComponent(S.partId)}/ipt`; };
-if ($('#dlIpt')) $('#dlIpt').onclick = () => { if (S.partId) window.location.href = `/api/parts/${encodeURIComponent(S.partId)}/ipt`; };
+if ($('#modalDlIpt')) $('#modalDlIpt').onclick = () => { if (S.iptUrl) window.location.href = S.iptUrl; else if (S.partId) window.location.href = `${S.inventorBaseUrl || ''}/api/parts/${encodeURIComponent(S.partId)}/ipt`; };
+if ($('#dlIpt')) $('#dlIpt').onclick = () => { if (S.iptUrl) window.location.href = S.iptUrl; else if (S.partId) window.location.href = `${S.inventorBaseUrl || ''}/api/parts/${encodeURIComponent(S.partId)}/ipt`; };
 if ($('#buildModal')) $('#buildModal').onclick = e => { if (e.target === $('#buildModal')) hideBuildModal(); };
 
 async function loadHealth(){

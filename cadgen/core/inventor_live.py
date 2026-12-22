@@ -108,6 +108,11 @@ def connect(launch_if_needed: bool = False, visible: bool = True):
         try:
             app = attempt()
             _ = app.SoftwareVersion.DisplayName    # prove it really answers
+            if visible:
+                try:
+                    app.Visible = True
+                except Exception:
+                    pass
             return app
         except Exception as e:
             errors.append(f"{type(e).__name__}: {str(e)[:80]}")
@@ -559,17 +564,19 @@ def _plate(cd, tg, f, name):
 
 
 def _hole(cd, tg, f, name, plate):
-    """A drilled hole from the plate's top face, through the thickness."""
-    if hasattr(f, "z_from") and hasattr(f, "z_to") and abs(float(f.z_to) - float(f.z_from)) > 1e-4:
+    """A drilled hole from the feature's top face down along its depth."""
+    axis_index = int(getattr(f, "axis_index", 2) or 2)
+    if hasattr(f, "z_from") and f.z_from is not None and hasattr(f, "z_to") and f.z_to is not None and abs(float(f.z_to) - float(f.z_from)) > 1e-4:
         top = max(float(f.z_from), float(f.z_to))
-        depth = abs(float(f.z_to) - float(f.z_from)) * 1.05
+        depth = abs(float(f.z_to) - float(f.z_from)) + 0.05
     else:
         t = float(plate.thickness) if plate else 10.0
         cz = float(getattr(plate, "cz", 0.0) or 0.0) if plate else 0.0
         top = cz + t / 2.0
         depth = t * 1.5 + 2.0
 
-    sk = cd.Sketches.Add(_plane_at(cd, top))
+    plane = _plane_at_axis(cd, top, axis_index) if axis_index != 2 else _plane_at(cd, top)
+    sk = cd.Sketches.Add(plane)
     sk.Name = f"Sketch_{name}"
     pt = sk.SketchPoints.Add(tg.CreatePoint2d(_c(f.cx), _c(f.cy)), False)
     sk.Solve()
@@ -1650,22 +1657,34 @@ def _add_user_parameters(cd, tree):
                 except Exception:
                     pass
 
-        # Overall bounding extents
-        extents = getattr(tree, "extents", None)
+        # Overall bounding extents and semantic measurements
+        meas = getattr(tree, "measurements", None) or {}
+        extents = getattr(tree, "extents", None) or meas.get("extents_mm")
         if extents and len(extents) >= 3:
             _add_p("Part_Length", float(extents[0]) / 10.0, "Overall Part Length (X dimension)")
             _add_p("Part_Width", float(extents[1]) / 10.0, "Overall Part Width (Y dimension)")
             _add_p("Part_Height", float(extents[2]) / 10.0, "Overall Part Height (Z dimension)")
 
-        # Feature dimensions
+        for pname, pval in (meas.get("user_parameters") or {}).items():
+            try:
+                fv = float(pval)
+                safe_name = "".join(c if (c.isalnum() or c == "_") else "_" for c in str(pname))
+                if safe_name and fv > 0 and "count" not in safe_name.lower():
+                    _add_p(safe_name, fv / 10.0, f"CAD Parameter {pname} (mm)")
+            except Exception:
+                pass
+
+        # Feature dimensions (numbered so multiple holes/bosses keep distinct $fx parameters)
+        hole_n, boss_n, fillet_n, plate_n = 0, 0, 0, 0
         for g in getattr(tree, "groups", []):
             for f in getattr(g, "features", []):
                 kind = getattr(f, "kind", "")
                 if kind == "plate":
+                    plate_n += 1
                     z_from = getattr(f, "z_from", 0.0)
                     z_to = getattr(f, "z_to", 0.0)
-                    thick = abs(float(z_to) - float(z_from))
-                    _add_p("Base_Plate_Thickness", thick / 10.0, "Nominal Base Plate Thickness")
+                    thick = abs(float(z_to) - float(z_from)) or float(getattr(f, "thickness", 0.0) or 0.0)
+                    _add_p("Base_Plate_Thickness" if plate_n == 1 else f"Plate_{plate_n}_Thickness", thick / 10.0, "Plate Thickness")
                 elif kind == "revolve":
                     r_max = getattr(f, "r_max", None)
                     if r_max:
@@ -1675,13 +1694,23 @@ def _add_user_parameters(cd, tree):
                     h = abs(float(z_to) - float(z_from))
                     _add_p("Revolve_Height", h / 10.0, "Revolved Body Height")
                 elif kind in ("hole", "cbore_hole"):
-                    dia = getattr(f, "diameter", None) or (float(getattr(f, "r", 0.0)) * 2.0)
+                    hole_n += 1
+                    dia = getattr(f, "diameter", None) or (float(getattr(f, "r", getattr(f, "radius", 0.0))) * 2.0)
                     if dia:
-                        _add_p("Hole_Diameter", float(dia) / 10.0, "Hole Nominal Diameter")
+                        _add_p(f"Hole_{hole_n}_Dia", float(dia) / 10.0, f"Drilled Hole {hole_n} Diameter")
+                elif kind == "boss":
+                    boss_n += 1
+                    dia = float(getattr(f, "diameter", 0.0) or 0.0)
+                    bh = float(getattr(f, "height", 0.0) or 0.0)
+                    if dia > 0:
+                        _add_p(f"Boss_{boss_n}_Dia", dia / 10.0, f"Boss {boss_n} Diameter")
+                    if bh > 0:
+                        _add_p(f"Boss_{boss_n}_Height", bh / 10.0, f"Boss {boss_n} Height")
                 elif kind == "fillet":
+                    fillet_n += 1
                     r = getattr(f, "radius", None)
                     if r:
-                        _add_p("Blend_Radius", float(r) / 10.0, "Main Edge Blend Radius")
+                        _add_p("Blend_Radius" if fillet_n == 1 else f"Blend_{fillet_n}_Radius", float(r) / 10.0, "Edge Blend Radius")
         return added
     except Exception:
         return 0
@@ -2003,11 +2032,23 @@ def build_tree(tree, app=None, doc=None, stop_on_failure=False,
         except Exception:
             pass
 
-    # Senior CAD Designer View Presentation: Fit view and update display in Inventor
+    # Senior CAD Designer View Presentation: Activate doc, set Isometric & fit view in Inventor
     try:
+        if app is not None:
+            app.Visible = True
+        if doc is not None:
+            doc.Activate()
         if app is not None and getattr(app, "ActiveView", None) is not None:
-            app.ActiveView.Fit()
-            app.ActiveView.Update()
+            av = app.ActiveView
+            try:
+                cam = av.Camera
+                cam.ViewOrientationType = 10760  # kIsoTopRightViewOrientation
+                cam.Fit()
+                cam.Apply()
+            except Exception:
+                pass
+            av.Fit()
+            av.Update()
     except Exception:
         pass
 

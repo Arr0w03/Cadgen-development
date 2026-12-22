@@ -294,6 +294,8 @@ button[aria-pressed=true] { background:rgba(255,255,255,0.14); color:var(--fg); 
 .kv input { width:86px; flex-shrink:0; border:1px solid var(--line-2); background:var(--bg); border-radius:7px; padding:4px 6px; color:var(--fg); font:11px var(--mono); }
 .actions { display:flex; flex-wrap:wrap; gap:5px; padding:8px 10px; border-top:1px solid var(--line); }
 .actions button.sm { font-size:11px; padding:4px 8px; }
+.actions button.danger-btn { color:#fca5a5; border-color:rgba(252,165,165,0.22); margin-left:auto; }
+.actions button.danger-btn:hover:not(:disabled) { background:rgba(252,165,165,0.12); border-color:rgba(252,165,165,0.45); color:#fecaca; }
 
 #treeWrap { flex:1; min-height:0; display:flex; flex-direction:column; padding:4px 10px 8px; }
 .panel-summary { display:flex; justify-content:space-between; align-items:center; padding:4px 4px 6px; font-size:11px; font-weight:600; color:var(--fg-dim); }

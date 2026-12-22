@@ -18,6 +18,8 @@ Endpoints
 
 from __future__ import annotations
 
+import argparse
+import base64
 import io
 import json
 import mimetypes
@@ -45,6 +47,22 @@ CORPUS = PROJECT / "cadgen_corpus"
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 128 * 1024 * 1024      # 128 MB
+
+
+@app.after_request
+def _add_api_cors(resp):
+    if request.path.startswith("/api/"):
+        resp.headers.setdefault("Access-Control-Allow-Origin", "*")
+        resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        resp.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+        if request.headers.get("Access-Control-Request-Private-Network") or request.headers.get("Origin"):
+            resp.headers.setdefault("Access-Control-Allow-Private-Network", "true")
+    return resp
+
+
+@app.route("/api/<path:_any>", methods=["OPTIONS"])
+def _api_preflight(_any):
+    return ("", 204)
 
 
 # --------------------------------------------------------------------
@@ -154,6 +172,9 @@ def chat_edit_endpoint():
             selected_feature=selected_feature,
             features=features,
             part_id=part_id,
+            bounds=body.get("bounds"),
+            axis_index=body.get("axis_index", 2),
+            view_context=body.get("view_context"),
         )
     except Exception as exc:
         return jsonify({"error": f"{type(exc).__name__}: {exc}"}), 500
@@ -433,15 +454,107 @@ def build_status():
                         "reason": f"bridge unavailable: {exc}"})
 
 
+def _reconstruct_live_tree(stl_path: Path, part_id: str, edit_ops: list | None = None):
+    """Reconstruct parametric Tree directly from current STL mesh using SeniorCADEngine + fallback."""
+    import math
+    import trimesh as _tm
+    from .core.senior_cad_engine import SeniorCADEngine
+    from .core.ir import Group, Hole, Boss
+
+    loaded = _tm.load(str(stl_path), process=True)
+    if isinstance(loaded, _tm.Scene):
+        raw_mesh = loaded.dump(concatenate=True)
+    else:
+        raw_mesh = loaded
+
+    tree = SeniorCADEngine(target_iou=0.95).analyze_and_reconstruct(
+        raw_mesh, raw_mesh, part_id=part_id, stl_path=stl_path, axis=2, frac=1.0
+    )
+    if tree is None:
+        from .core.agentic_reconstructor import AgenticReconstructor
+        recon = AgenticReconstructor(target_iou=0.95, max_passes=2, use_llm=False, use_rl=False)
+        res = recon.reconstruct(stl_path, part_id=part_id)
+        tree = res["tree_obj"]
+
+    # Belt-and-suspenders: guarantee explicit browser edit_ops holes/bosses exist if below STL slice threshold
+    if tree is not None and edit_ops:
+        existing_centers = []
+        for g in tree.groups:
+            for f in g.features:
+                if hasattr(f, "cx") and hasattr(f, "cy"):
+                    existing_centers.append((float(f.cx), float(f.cy)))
+                elif getattr(f, "outline", None):
+                    pts = f.outline
+                    if pts:
+                        cx = sum(p[0] for p in pts) / len(pts)
+                        cy = sum(p[1] for p in pts) / len(pts)
+                        existing_centers.append((cx, cy))
+        lo, hi = raw_mesh.bounds
+        ax_idx = int((tree.measurements or {}).get("axis_index", 2) or 2)
+        removed_centers = [
+            tuple(float(v) for v in op["holeCenter"])
+            for op in edit_ops
+            if (op.get("kind") or op.get("op")) == "remove_feature"
+            and isinstance(op.get("holeCenter"), (list, tuple)) and len(op["holeCenter"]) >= 2
+        ]
+        added_holes, added_bosses = [], []
+        for op in edit_ops:
+            kind = op.get("kind") or op.get("op")
+            op_ax = int(op.get("axisIndex", ax_idx) or 2)
+            ox = op.get("u", op.get("cx"))
+            oy = op.get("v", op.get("cy"))
+            if kind == "add_hole" and ox is not None and oy is not None:
+                cx, cy = float(ox), float(oy)
+                dia = float(op.get("diameter") or 8.0)
+                if any(math.hypot(cx - rx, cy - ry) < 1.0 for rx, ry in removed_centers):
+                    continue
+                if not any(math.hypot(cx - ecx, cy - ecy) < max(1.2, dia * 0.35) for ecx, ecy in existing_centers):
+                    added_holes.append(Hole(cx=round(cx, 4), cy=round(cy, 4), radius=round(dia / 2.0, 4),
+                                            z_from=round(float(lo[op_ax]) - 0.15, 4), z_to=round(float(hi[op_ax]) + 0.15, 4), axis_index=op_ax))
+                    existing_centers.append((cx, cy))
+            elif kind == "add_boss" and ox is not None and oy is not None:
+                cx, cy = float(ox), float(oy)
+                dia = float(op.get("diameter") or 12.0)
+                bh = float(op.get("height") or 6.0)
+                if not any(math.hypot(cx - ecx, cy - ecy) < max(1.2, dia * 0.35) for ecx, ecy in existing_centers):
+                    added_bosses.append(Boss(cx=round(cx, 4), cy=round(cy, 4), diameter=dia, height=bh, z_base=round(float(hi[op_ax]), 4), axis_index=op_ax))
+                    existing_centers.append((cx, cy))
+        if added_bosses:
+            tree.groups.append(Group(name=f"{len(tree.groups)+1:02d}_Added_Bosses", op="join", confidence=0.98, features=added_bosses))
+        if added_holes:
+            tree.groups.append(Group(name=f"{len(tree.groups)+1:02d}_Added_Holes", op="cut", confidence=0.98, features=added_holes))
+
+    return tree, raw_mesh
+
+
 @app.route("/api/build/<part_id>", methods=["GET", "POST"])
 def build_live(part_id):
-    """Build a recognised part in the running Inventor and report back."""
+    """Build a recognised or browser-edited part in the running Inventor and report back."""
     body = request.get_json(silent=True) or {}
     budget = float(body.get("time_budget_s", 240.0))
     tree_d = body.get("tree")
-    stl_path = _find_stl(part_id)
+    stl_b64 = body.get("stl_base64")
+    mesh_edited = bool(body.get("mesh_edited"))
+    edit_ops = body.get("edit_ops") or []
+    safe_id = os.path.basename(part_id) or "part"
+
+    live_stl = None
+    if stl_b64:
+        try:
+            raw_bytes = base64.b64decode(stl_b64)
+            UPLOADS.mkdir(parents=True, exist_ok=True)
+            live_stl = UPLOADS / f"{safe_id}_live.stl"
+            live_stl.write_bytes(raw_bytes)
+            if _find_stl(safe_id) is None:
+                (UPLOADS / f"{safe_id}.stl").write_bytes(raw_bytes)
+        except Exception as exc_b64:
+            app.logger.warning("Failed to decode stl_base64: %s", exc_b64)
+
+    stl_path = live_stl if (live_stl is not None and (mesh_edited or _find_stl(safe_id) is None)) else _find_stl(safe_id)
+    if stl_path is None and live_stl is not None:
+        stl_path = live_stl
     if stl_path is None and not tree_d:
-        return jsonify({"error": f"no STL or tree for {part_id}"}), 404
+        return jsonify({"error": f"no STL or tree for {safe_id}"}), 404
     try:
         from .core import inventor_live, inventor_desktop
     except Exception as exc:
@@ -449,23 +562,25 @@ def build_live(part_id):
 
     t0 = time.time()
     tree = None
+    raw_mesh = None
     try:
-        if tree_d:
+        if mesh_edited and stl_path is not None:
+            tree, raw_mesh = _reconstruct_live_tree(stl_path, safe_id, edit_ops=edit_ops)
+        elif tree_d:
             tree = Tree.from_dict(tree_d)
-        elif (CORPUS / f"{part_id}.tree.json").is_file():
-            tree = Tree.from_dict(json.loads((CORPUS / f"{part_id}.tree.json").read_text(encoding="utf-8")))
-        elif (UPLOADS / f"{part_id}.tree.json").is_file():
-            tree = Tree.from_dict(json.loads((UPLOADS / f"{part_id}.tree.json").read_text(encoding="utf-8")))
-        else:
-            from .core.agentic_reconstructor import AgenticReconstructor
-            recon = AgenticReconstructor(target_iou=0.95, max_passes=2)
-            res = recon.reconstruct(stl_path, part_id=part_id)
-            tree = res["tree_obj"]
+        elif (CORPUS / f"{safe_id}.tree.json").is_file():
+            tree = Tree.from_dict(json.loads((CORPUS / f"{safe_id}.tree.json").read_text(encoding="utf-8")))
+        elif (UPLOADS / f"{safe_id}.tree.json").is_file():
+            tree = Tree.from_dict(json.loads((UPLOADS / f"{safe_id}.tree.json").read_text(encoding="utf-8")))
+        elif stl_path is not None:
+            tree, raw_mesh = _reconstruct_live_tree(stl_path, safe_id, edit_ops=edit_ops)
     except Exception as exc:
         app.logger.warning("Tree analysis failed: %s", exc)
 
-    save_ipt = (CORPUS if (CORPUS / f"{part_id}.tree.json").is_file() else UPLOADS) / f"{part_id}.ipt"
-    vba_f = (CORPUS if (CORPUS / f"{part_id}.tree.json").is_file() else UPLOADS) / f"{part_id}.vba"
+    out_dir = CORPUS if ((CORPUS / f"{safe_id}.tree.json").is_file() and not mesh_edited) else UPLOADS
+    out_dir.mkdir(parents=True, exist_ok=True)
+    save_ipt = out_dir / f"{safe_id}{'_edited' if mesh_edited else ''}.ipt"
+    vba_f = out_dir / f"{safe_id}.vba"
 
     report = None
     if tree:
@@ -485,7 +600,6 @@ def build_live(part_id):
             try:
                 vba_code = emit_vba.emit(tree)
                 try:
-                    vba_f.parent.mkdir(parents=True, exist_ok=True)
                     vba_f.write_text(vba_code, encoding="utf-8")
                 except Exception:
                     pass
@@ -500,7 +614,7 @@ def build_live(part_id):
             if res.get("ok"):
                 built_count = len(tree.groups) if tree else 1
                 return jsonify({
-                    "part_id": part_id,
+                    "part_id": safe_id,
                     "elapsed_s": round(time.time() - t0, 2),
                     "ok": True,
                     "built": built_count,
@@ -512,53 +626,68 @@ def build_live(part_id):
                     "mesh_volume_mm3": None,
                     "volume_error_pct": None,
                     "document": "Inventor Active Document",
+                    "tree": tree.to_dict() if tree else None,
                     "vba": vba_code,
-                    "vba_url": f"/api/parts/{part_id}/vba",
-                    "stl_url": f"/api/parts/{part_id}/stl",
-                    "web_url": f"http://127.0.0.1:8000/app?model={part_id}",
-                    "message": f"Successfully built {part_id} directly in Autodesk Inventor!"
+                    "vba_url": f"/api/parts/{safe_id}/vba",
+                    "stl_url": f"/api/parts/{safe_id}/stl",
+                    "web_url": f"http://127.0.0.1:8000/app?model={safe_id}",
+                    "message": f"Successfully built {safe_id} directly in Autodesk Inventor!"
                 })
 
         return jsonify({
-            "part_id": part_id,
+            "part_id": safe_id,
             "ok": False,
             "method": "vba_fallback",
             "reason": "Inventor live COM bridge and desktop automation unavailable",
+            "tree": tree.to_dict() if tree else None,
             "vba": vba_code,
             "vba_path": str(vba_f) if vba_f.is_file() else None,
-            "vba_url": f"/api/parts/{part_id}/vba" if vba_f.is_file() else None,
-            "stl_url": f"/api/parts/{part_id}/stl",
-            "web_url": f"http://127.0.0.1:8000/app?model={part_id}",
+            "vba_url": f"/api/parts/{safe_id}/vba" if vba_f.is_file() else None,
+            "stl_url": f"/api/parts/{safe_id}/stl",
+            "web_url": f"http://127.0.0.1:8000/app?model={safe_id}",
             "message": "Macro is copied to clipboard and ready to run in Inventor via Alt+F11 -> F5."
         }), 200
 
     vol = float(report.get("volume_mm3") or 0.0)
     mesh_vol = None
     err = None
+    metrics = {}
+    verdict = None
     if stl_path:
         import trimesh as _tm
         try:
-            raw = _tm.load(str(stl_path), process=True)
+            raw = raw_mesh if raw_mesh is not None else _tm.load(str(stl_path), process=True)
+            if isinstance(raw, _tm.Scene):
+                raw = raw.dump(concatenate=True)
             if raw.volume:
                 mesh_vol = round(float(raw.volume), 2)
                 err = round((abs(vol - float(raw.volume)) / float(raw.volume) * 100.0), 2)
+            if tree:
+                ax_t = int((tree.measurements or {}).get("axis_index", 2) or 2)
+                metrics = evaluate.score_slabs(tree, raw, slabs=24, axis_idx=ax_t)
+                verdict = evaluate.verdict(metrics, tree)
         except Exception:
             pass
 
-    # Ensure VBA is saved too for download
-    if tree and not vba_f.is_file():
+    vba_code = ""
+    if tree:
         try:
-            vba_f.parent.mkdir(parents=True, exist_ok=True)
-            vba_f.write_text(emit_vba.emit(tree), encoding="utf-8")
+            vba_code = emit_vba.emit(tree, metrics or None)
+            vba_f.write_text(vba_code, encoding="utf-8")
         except Exception:
             pass
 
     has_ipt = save_ipt.is_file() and save_ipt.stat().st_size > 0
-    ipt_url = f"/api/parts/{part_id}/ipt" if has_ipt else None
-    vba_url = f"/api/parts/{part_id}/vba" if vba_f.is_file() else None
+    ipt_url = f"/api/parts/{safe_id}/ipt" if has_ipt else None
+    if has_ipt and save_ipt.name.endswith("_edited.ipt"):
+        try:
+            (out_dir / f"{safe_id}.ipt").write_bytes(save_ipt.read_bytes())
+        except Exception:
+            pass
+    vba_url = f"/api/parts/{safe_id}/vba" if vba_f.is_file() else None
 
     return jsonify({
-        "part_id": part_id,
+        "part_id": safe_id,
         "elapsed_s": round(time.time() - t0, 2),
         "ok": bool(report.get("built", 0) > 0 or report.get("ok")),
         "built": report.get("built"),
@@ -568,10 +697,14 @@ def build_live(part_id):
         "mesh_volume_mm3": mesh_vol,
         "volume_error_pct": err,
         "document": report.get("document"),
+        "tree": tree.to_dict() if tree else None,
+        "vba": vba_code,
+        "metrics": metrics or ((tree.measurements or {}) if tree else {}),
+        "verdict": verdict,
         "ipt_url": ipt_url,
         "vba_url": vba_url,
-        "stl_url": f"/api/parts/{part_id}/stl",
-        "web_url": f"http://127.0.0.1:8000/app?model={part_id}",
+        "stl_url": f"/api/parts/{safe_id}/stl",
+        "web_url": f"http://127.0.0.1:8000/app?model={safe_id}",
         "ipt_path": str(save_ipt) if has_ipt else None,
         "ipt_size_bytes": save_ipt.stat().st_size if has_ipt else 0,
         "parameters_count": report.get("parameters_count", 0),
@@ -579,7 +712,7 @@ def build_live(part_id):
         "mass_kg": report.get("mass_kg"),
         "area_mm2": report.get("area_mm2"),
         "cad_standard": "Senior CAD Engineer (15+ Years Experience)",
-        "message": f"Successfully constructed native Autodesk Inventor part for {part_id} with {report.get('built')} features and {report.get('parameters_count', 0)} parametric $fx parameters."
+        "message": f"Successfully constructed native Autodesk Inventor part for {safe_id} with {report.get('built')} features and {report.get('parameters_count', 0)} parametric $fx parameters."
     })
 
 
@@ -934,6 +1067,11 @@ def job_events(job_id):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="CADGEN local server + Inventor COM bridge")
+    parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
+    args, _unknown = parser.parse_known_args()
+
     ok, why = db.init()
     print(f"  database : {'ready' if ok else 'off'}  ({why})")
     if ok:
@@ -945,8 +1083,8 @@ def main():
         except Exception as exc:
             print(f"  schema   : FAILED {exc}")
     print(f"  workers  : {jobs.pool_status()['workers']}")
-    print(f"  ui       : http://127.0.0.1:8000")
-    app.run(host="127.0.0.1", port=8000, debug=False, threaded=True)
+    print(f"  ui       : http://{args.host}:{args.port}")
+    app.run(host=args.host, port=args.port, debug=False, threaded=True)
 
 
 if __name__ == "__main__":

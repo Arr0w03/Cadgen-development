@@ -57,6 +57,7 @@ class Prism:
     z_from: float
     z_to: float
     holes: list = field(default_factory=list)
+    axis_index: int = 2
     kind: str = "prism"
 
 
@@ -73,6 +74,7 @@ class Pocket:
     z_from: float
     z_to: float
     holes: list = field(default_factory=list)   # [[[x, y], ...], ...]
+    axis_index: int = 2
     kind: str = "pocket"
 
 
@@ -111,6 +113,9 @@ class Hole:
     cx: float
     cy: float
     radius: float
+    z_from: float | None = None
+    z_to: float | None = None
+    axis_index: int = 2
     kind: str = "hole"
 
 
@@ -251,6 +256,7 @@ class Boss:
     z_base: float
     inner_diameter: float = 0.0
     taper_deg: float = 0.0
+    axis_index: int = 2
     kind: str = "boss"
 
 

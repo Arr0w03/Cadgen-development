@@ -75,7 +75,7 @@ def _find_windows_impl() -> Tuple[Optional[int], Optional[int], Optional[int]]:
     def _find_top(h, _):
         nonlocal inv_hwnd, vba_hwnd
         t = win32gui.GetWindowText(h).lower()
-        if "autodesk inventor" in t and "professional" in t and win32gui.IsWindowVisible(h):
+        if "autodesk inventor" in t and "visual basic" not in t and win32gui.IsWindowVisible(h):
             inv_hwnd = h
         elif "visual basic for applications" in t:
             vba_hwnd = h
@@ -161,7 +161,18 @@ def _build_tree_on_desktop_impl(tree, time_budget_s: float, save_path: Optional[
     except Exception:
         pass
     _dismiss_any_popups()
-    return inventor_live.build_tree(tree, time_budget_s=time_budget_s, per_edge_fillet_fallback=True, save_path=save_path)
+    report = inventor_live.build_tree(tree, time_budget_s=time_budget_s, per_edge_fillet_fallback=True, save_path=save_path)
+    try:
+        inv_hwnd, _, _ = _find_windows_impl()
+        if inv_hwnd:
+            if win32gui.IsIconic(inv_hwnd):
+                win32gui.ShowWindow(inv_hwnd, win32con.SW_RESTORE)
+            else:
+                win32gui.ShowWindow(inv_hwnd, win32con.SW_SHOW)
+            ctypes.windll.user32.SetForegroundWindow(inv_hwnd)
+    except Exception:
+        pass
+    return report
 
 
 def build_tree_on_desktop(tree, time_budget_s: float = 240.0, save_path: Optional[str] = None) -> dict:
