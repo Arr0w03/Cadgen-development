@@ -52,11 +52,15 @@ app.config["MAX_CONTENT_LENGTH"] = 128 * 1024 * 1024      # 128 MB
 @app.after_request
 def _add_api_cors(resp):
     if request.path.startswith("/api/"):
-        resp.headers.setdefault("Access-Control-Allow-Origin", "*")
+        origin = request.headers.get("Origin")
+        resp.headers["Access-Control-Allow-Origin"] = origin if origin else "*"
+        if origin:
+            resp.headers.setdefault("Vary", "Origin")
         resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         resp.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
-        if request.headers.get("Access-Control-Request-Private-Network") or request.headers.get("Origin"):
-            resp.headers.setdefault("Access-Control-Allow-Private-Network", "true")
+        resp.headers.setdefault("Access-Control-Max-Age", "600")
+        if request.headers.get("Access-Control-Request-Private-Network") or origin:
+            resp.headers["Access-Control-Allow-Private-Network"] = "true"
     return resp
 
 

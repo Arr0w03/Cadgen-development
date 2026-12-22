@@ -1006,7 +1006,7 @@ function renderInspector(){
         ${c ? `<button class="sm primary" id="iSegApply">Apply</button>` : ''}
         <button class="sm" id="iSegExtrude">+2 mm</button>
         <button class="sm" id="iSegPush">-2 mm</button>
-        <button class="sm danger-btn" id="iSegRemove">Delete</button>
+        <button class="sm danger-btn" id="iSegRemove">${grp && grp.count > 1 ? `Delete (${grp.count})` : 'Delete'}</button>
       </div>
     `;
     $('#iSegClear').onclick = () => selectSegment(null);
@@ -1081,7 +1081,7 @@ function featureBox(f){
 function busy(on, msg){
   if ($('#btnCheck')) $('#btnCheck').disabled = on || !S.tree || !S.serverOnline;
   if ($('#btnRefine')) $('#btnRefine').disabled = on || !S.tree || !S.serverOnline;
-  if ($('#btnBuild')) $('#btnBuild').disabled = on || !S.partId || (!S.tree && !S.vba);
+  if ($('#btnBuild')) $('#btnBuild').disabled = on || !S.partId || (!S.tree && !S.vba && !mesh);
   if (msg && $('#connection')) $('#connection').textContent = msg;
   else if (!on && $('#connection')) $('#connection').textContent = S.serverOnline ? 'Connected' : 'Browser CAD';
 }
@@ -1095,32 +1095,38 @@ function arrayBufferToBase64(buf){
   return btoa(chunks.join(''));
 }
 
+async function probeInventorBase(base, timeoutMs = 4500){
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const res = await fetch(`${base}/api/build/status`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!res.ok) return null;
+    const r = await res.json();
+    if (r && r.available) return { base, status: r };
+  } catch (_) {}
+  return null;
+}
+
 async function checkInventor(){
-  const bases = [''];
-  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
-    bases.push('http://127.0.0.1:8000', 'http://127.0.0.1:8001');
-  } else if (location.port && location.port !== '8000') {
-    bases.push('http://127.0.0.1:8000', 'http://127.0.0.1:8001');
-  }
-  for (const base of bases) {
+  const same = await probeInventorBase('', 2500);
+  let hit = same;
+  if (!hit) {
+    const candidates = ['http://127.0.0.1:8001', 'http://localhost:8001', 'http://127.0.0.1:8000', 'http://localhost:8000'];
     try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 1600);
-      const res = await fetch(`${base}/api/build/status`, { signal: ctrl.signal });
-      clearTimeout(t);
-      if (!res.ok) continue;
-      const r = await res.json();
-      if (r && r.available) {
-        S.inventor = true;
-        S.inventorBaseUrl = base;
-        $('#inventorStatus').textContent = `Inventor ready (${r.version || 'COM'})`;
-        return r;
-      }
+      const results = await Promise.all(candidates.map((b) => probeInventorBase(b, 4500)));
+      hit = results.find(Boolean) || null;
     } catch (_) {}
+  }
+  if (hit) {
+    S.inventor = true;
+    S.inventorBaseUrl = hit.base;
+    $('#inventorStatus').textContent = `Inventor ready (${hit.status.version || 'COM'})`;
+    return hit.status;
   }
   S.inventor = false;
   S.inventorBaseUrl = '';
-  $('#inventorStatus').textContent = 'Browser CAD · Export STL or VBA';
+  $('#inventorStatus').textContent = 'Browser CAD · Start Bridge or Export VBA';
   return null;
 }
 
@@ -1146,9 +1152,37 @@ function showBuildModal({ title, html }) {
 }
 function hideBuildModal() { $('#buildModal').classList.remove('open'); modalTrigger?.focus(); }
 function showInventorInstructions(reason = ''){
-  showBuildModal({title:'Continue in Inventor', html:`
-    <p>Download your VBA macro, press <kbd>Alt + F11</kbd> in Autodesk Inventor, insert a module, paste, and run <code>Main</code>.</p>
-    ${reason ? `<p style="margin-top:10px;color:var(--fg-faint)">${esc(reason)}</p>` : ''}`});
+  const bridgeCmd = 'python -m cadgen.server --port 8001';
+  showBuildModal({title:'Connect Local Autodesk Inventor Bridge', html:`
+    <p>Start the local Windows CAD bridge while Autodesk Inventor is open, then click <strong>Retry Connection</strong>:</p>
+    <pre style="margin:10px 0;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);font-size:12px;overflow:auto">${esc(bridgeCmd)}</pre>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button type="button" class="sm primary" id="modalRetryBridge">Retry Connection</button>
+      <button type="button" class="sm" id="modalCopyCmd">Copy Bridge Command</button>
+      <a class="sm" href="http://127.0.0.1:8001/app" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open Local Bridge</a>
+    </div>
+    <p style="font-size:12px;color:var(--fg-dim)">Or use the VBA macro directly: press <kbd>Alt + F11</kbd> in Autodesk Inventor, insert a module, paste, and run <code>Main</code>.</p>
+    ${reason ? `<p style="margin-top:8px;color:var(--fg-faint);font-size:11px">${esc(reason)}</p>` : ''}`});
+  setTimeout(() => {
+    const retryBtn = document.getElementById('modalRetryBridge');
+    if (retryBtn) retryBtn.onclick = async () => {
+      retryBtn.textContent = 'Checking…';
+      retryBtn.disabled = true;
+      const st = await checkInventor();
+      if (st && st.available) {
+        hideBuildModal();
+        buildLive();
+      } else {
+        retryBtn.disabled = false;
+        retryBtn.textContent = 'Not found — Retry';
+      }
+    };
+    const copyCmdBtn = document.getElementById('modalCopyCmd');
+    if (copyCmdBtn) copyCmdBtn.onclick = async () => {
+      await copyToClipboard(bridgeCmd);
+      copyCmdBtn.textContent = 'Copied Command';
+    };
+  }, 0);
 }
 
 async function buildLive(){
@@ -1698,6 +1732,16 @@ document.addEventListener('keydown',event => {
     event.preventDefault(); applyRedo();
   } else if (event.key === 'Escape' && S.selectedSegId && !palette.open) {
     selectSegment(null);
+  } else if ((event.key === 'Delete' || event.key === 'Backspace') &&
+             (S.selectedSegObj || getSeg(S.selectedSegId)) &&
+             !palette.open && !$('#buildModal').classList.contains('open')) {
+    const ae = document.activeElement;
+    const isEmptyChat = ae && ae.id === 'chatInput' && !ae.value && event.key === 'Delete';
+    const isTyping = ae && (ae.isContentEditable || ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !isEmptyChat));
+    if (!isTyping) {
+      event.preventDefault();
+      handleChatSubmit('delete selected feature');
+    }
   }
 });
 

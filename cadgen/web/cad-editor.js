@@ -58,7 +58,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Set inner Ø ${bigger} mm`, prompt: `set inner diameter to ${bigger} mm` },
         { label: `Shrink Ø ${smaller} mm`, prompt: `set inner diameter to ${smaller} mm` },
         { label: 'Expand +2 mm', prompt: 'increase diameter by 2 mm' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
     }
     case 'hole': {
@@ -68,7 +68,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Set hole Ø ${bigger} mm`, prompt: `set diameter to ${bigger} mm` },
         { label: 'Widen +1 mm', prompt: 'increase diameter by 1 mm' },
         { label: 'Shrink -1 mm', prompt: 'decrease diameter by 1 mm' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
     }
     case 'outer_layer': {
@@ -78,7 +78,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Set outer Ø ${bigger} mm`, prompt: `set outer diameter to ${bigger} mm` },
         { label: 'Height +4 mm', prompt: 'increase height by 4 mm' },
         { label: 'Wall +2 mm', prompt: 'increase wall thickness by 2 mm' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
     }
     case 'boss': {
@@ -87,7 +87,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: `Boss Ø ${round2(d + 4)} mm`, prompt: `set diameter to ${round2(d + 4)} mm` },
         { label: 'Taller +5 mm', prompt: 'extrude +5 mm' },
         { label: 'Shorter -3 mm', prompt: 'push -3 mm' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
     }
     case 'top_face':
@@ -97,7 +97,7 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: 'Extrude +4 mm', prompt: 'extrude +4 mm' },
         { label: 'Push -2 mm', prompt: 'push -2 mm' },
         { label: 'Cut 8 mm hole', prompt: 'cut an 8 mm hole here' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
     case 'side_face':
     case 'slot_wall':
@@ -105,14 +105,14 @@ export function getQuickPromptsForSegment(seg, analysis) {
         { label: 'Pull out +3 mm', prompt: 'extrude +3 mm' },
         { label: 'Push in -2 mm', prompt: 'push -2 mm' },
         { label: 'Offset +1 mm', prompt: 'offset +1 mm' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
     default:
       return [
         { label: 'Offset +1 mm', prompt: 'offset +1 mm' },
         { label: 'Offset -1 mm', prompt: 'offset -1 mm' },
         { label: 'Scale 1.1×', prompt: 'scale 1.1x' },
-        { label: 'Delete feature', prompt: 'delete selected feature' },
+        { label: `Delete ${seg.name}`, prompt: 'delete selected feature' },
       ];
   }
 }
@@ -913,7 +913,18 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
         if (!list.length) {
           return { ok: false, error: 'Select a feature on the model or overview first to delete it.' };
         }
-        const cylTargets = list.filter((s) => s.cylFit);
+        const isTrueSmoothCylinder = (s) => {
+          const cf = s?.cylFit;
+          if (!cf || (s.vertIds?.length || 0) < 20) return false;
+          if (cf.residual > Math.max(0.08, cf.radius * 0.025)) return false;
+          if (s.bounds && cf.other) {
+            const su = Math.abs(s.bounds[1][cf.other[0]] - s.bounds[0][cf.other[0]]);
+            const sv = Math.abs(s.bounds[1][cf.other[1]] - s.bounds[0][cf.other[1]]);
+            if (Math.max(su, sv) > 1e-3 && Math.abs(su - sv) / Math.max(su, sv) > 0.08) return false;
+          }
+          return true;
+        };
+        const cylTargets = list.filter(isTrueSmoothCylinder);
         if (cylTargets.length === list.length) {
           for (const target of cylTargets) {
             const c = target.cylFit;
@@ -925,42 +936,132 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
               const rr = Math.hypot(du, dv);
               if (rr > maxR) maxR = rr;
             }
-            const r = (isHole ? maxR + 0.25 : c.radius + 0.25);
-            const h = isHole ? Math.max(0.4, c.length) : (c.length + 0.4);
-            const c3 = [...c.center3];
-            if (target.bounds) {
-              c3[c.axis] = 0.5 * (target.bounds[0][c.axis] + target.bounds[1][c.axis]);
-            }
-            try {
-              activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, h, r, c.axis, c3), !isHole);
-            } catch (_) {
-              const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, h, 48), c.axis, c3);
-              activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, !isHole);
-              toolGeo.dispose();
+            const tLo = target.bounds ? target.bounds[0][c.axis] : (c.center3[c.axis] - c.length * 0.5);
+            const tHi = target.bounds ? target.bounds[1][c.axis] : (c.center3[c.axis] + c.length * 0.5);
+            const axisSpan = Math.max(0.4, tHi - tLo);
+            const curMin = activeTopo.bounds.min.getComponent(c.axis);
+            const curMax = activeTopo.bounds.max.getComponent(c.axis);
+            const curPartH = Math.max(0.5, curMax - curMin);
+
+            if (isHole) {
+              const r = maxR + 0.28;
+              const c3 = [...c.center3];
+              c3[c.axis] = 0.5 * (tLo + tHi);
+              try {
+                activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, axisSpan, r, c.axis, c3), false);
+              } catch (_) {
+                const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, axisSpan, 48), c.axis, c3);
+                activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, false);
+                toolGeo.dispose();
+              }
+            } else {
+              // Stepped flange / collar / boss removal without obliterating narrower core shaft
+              const neighborCyl = (analysis?.segments || []).find((s) =>
+                s.id !== target.id && s.cylFit && s.cylFit.facing >= 0 && s.cylFit.axis === c.axis &&
+                s.cylFit.radius < c.radius - 0.5 && s.bounds &&
+                s.bounds[0][c.axis] <= tHi + 1.5 && s.bounds[1][c.axis] >= tLo - 1.5
+              );
+              if (neighborCyl) {
+                const rKeep = Math.max(0.4, neighborCyl.cylFit.radius);
+                const rOut = maxR + 0.45;
+                const cutLo = tLo - (tLo <= curMin + 0.35 ? 0.25 : 0.03);
+                const cutHi = tHi + (tHi >= curMax - 0.35 ? 0.25 : 0.03);
+                const c3 = [...c.center3];
+                c3[c.axis] = 0.5 * (cutLo + cutHi);
+                const cutH = Math.max(0.4, cutHi - cutLo);
+                activeGeo = await runManifoldBoolean(activeTopo, (w) => {
+                  const outerSolid = orientManifoldCylinder(w, cutH, rOut, c.axis, c3);
+                  const coreKeep = orientManifoldCylinder(w, cutH + 0.6, rKeep, c.axis, c3);
+                  const ring = outerSolid.subtract(coreKeep);
+                  outerSolid.delete(); coreKeep.delete();
+                  return ring;
+                }, true);
+              } else if (axisSpan < curPartH - 0.5) {
+                const freeAtTop = tHi >= curMax - 0.35;
+                const cutLo = freeAtTop ? (tLo + 0.01) : (tLo - 0.4);
+                const cutHi = freeAtTop ? (tHi + 0.4) : (tHi - 0.01);
+                const c3 = [...c.center3];
+                c3[c.axis] = 0.5 * (cutLo + cutHi);
+                const cutH = Math.max(0.4, cutHi - cutLo);
+                const rOut = maxR + 0.35;
+                try {
+                  activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, cutH, rOut, c.axis, c3), true);
+                } catch (_) {
+                  const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(rOut, rOut, cutH, 48), c.axis, c3);
+                  activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, true);
+                  toolGeo.dispose();
+                }
+              } else {
+                return { ok: false, error: `Cannot delete the primary base wall "${target.name}". Select a hole, boss, flange, or step instead.` };
+              }
             }
             activeTopo = buildMeshTopology(activeGeo);
-            changedParams.push({ kind: 'remove_feature', segId: target.id, name: target.name, holeCenter: [c.cx, c.cy] });
+            changedParams.push({
+              kind: 'remove_feature', segId: target.id, name: target.name, segKind: target.kind,
+              holeCenter: [c.cx, c.cy], treeRef: target.treeRef,
+            });
           }
           const sample = cylTargets[0];
           const isHole = sample.cylFit.facing < 0;
           summaryLines.push(cylTargets.length > 1 ? `Deleted ${cylTargets.length} ${isHole ? 'holes' : 'features'}` : `Deleted ${sample.name}`);
         } else {
-          // Non-cylindrical feature deletion: heal/flatten vertices onto the surrounding boundary support plane
+          // Non-cylindrical cavity (spline bore, slot, pocket) OR recessed/raised planar step
           for (const target of list) {
             const tVerts = new Set(target.vertIds || []);
             const tTris = new Set(target.triIndices || []);
+            const ctr = target.center || [0, 0, 0];
+            // Measure radial orientation around feature center to distinguish inward cavities (splines/slots)
+            let radSum = 0;
+            let radW = 0;
+            for (const ti of tTris) {
+              const fn = activeTopo.faceNormals;
+              const fa = activeTopo.triAreas ? activeTopo.triAreas[ti] : 1;
+              if (!fn) continue;
+              const a = activeTopo.cornerToVert[ti * 3];
+              const b = activeTopo.cornerToVert[ti * 3 + 1];
+              const cIdx = activeTopo.cornerToVert[ti * 3 + 2];
+              const tc = [
+                (activeTopo.vertCoords[a * 3] + activeTopo.vertCoords[b * 3] + activeTopo.vertCoords[cIdx * 3]) / 3 - ctr[0],
+                (activeTopo.vertCoords[a * 3 + 1] + activeTopo.vertCoords[b * 3 + 1] + activeTopo.vertCoords[cIdx * 3 + 1]) / 3 - ctr[1],
+                (activeTopo.vertCoords[a * 3 + 2] + activeTopo.vertCoords[b * 3 + 2] + activeTopo.vertCoords[cIdx * 3 + 2]) / 3 - ctr[2],
+              ];
+              tc[ax] = 0;
+              radSum += (tc[0] * fn[ti * 3] + tc[1] * fn[ti * 3 + 1] + tc[2] * fn[ti * 3 + 2]) * fa;
+              radW += Math.hypot(tc[0], tc[1], tc[2]) * fa;
+            }
+            const inwardScore = radW > 1e-4 ? radSum / radW : 0;
+            const isCavityWall = target.kind === 'inner_layer' || target.kind === 'hole' || target.kind === 'slot_wall' || (!target.isPlane && inwardScore < -0.15);
+
+            if (isCavityWall && tVerts.size >= 4) {
+              // Fill arbitrary spline bore / slot / keyway cavity solidly using Manifold.hull
+              const zMin = target.bounds ? target.bounds[0][ax] : bMin[ax];
+              const zMax = target.bounds ? target.bounds[1][ax] : bMax[ax];
+              const pts = [];
+              for (const vid of tVerts) {
+                const px = activeTopo.vertCoords[vid * 3];
+                const py = activeTopo.vertCoords[vid * 3 + 1];
+                const pz = activeTopo.vertCoords[vid * 3 + 2];
+                const d = [px - ctr[0], py - ctr[1], pz - ctr[2]];
+                d[ax] = 0;
+                const dLen = Math.hypot(d[0], d[1], d[2]) || 1;
+                const p = [px + (d[0] / dLen) * 0.25, py + (d[1] / dLen) * 0.25, pz + (d[2] / dLen) * 0.25];
+                p[ax] = Math.max(zMin, Math.min(zMax, p[ax]));
+                pts.push(p);
+              }
+              activeGeo = await runManifoldBoolean(activeTopo, (w) => w.Manifold.hull(pts), false);
+              activeTopo = buildMeshTopology(activeGeo);
+              changedParams.push({
+                kind: 'remove_feature', segId: target.id, name: target.name, segKind: target.kind,
+                holeCenter: [ctr[other[0]], ctr[other[1]]], treeRef: target.treeRef,
+              });
+              continue;
+            }
+
             const adjVerts = new Set();
-            const adjNormalSum = [0, 0, 0];
             for (const vid of tVerts) {
               const incTris = activeTopo.vertToTris?.[vid] || [];
               for (const ti of incTris) {
                 if (tTris.has(ti)) continue;
-                const fn = activeTopo.faceNormals;
-                if (fn) {
-                  adjNormalSum[0] += fn[ti * 3];
-                  adjNormalSum[1] += fn[ti * 3 + 1];
-                  adjNormalSum[2] += fn[ti * 3 + 2];
-                }
                 for (let k = 0; k < 3; k++) {
                   const nv = activeTopo.cornerToVert[ti * 3 + k];
                   if (!tVerts.has(nv)) adjVerts.add(nv);
@@ -970,34 +1071,53 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
             if (!adjVerts.size) {
               return { ok: false, error: `Cannot delete root body "${target.name}". Select a cutout, boss, step, or groove instead.` };
             }
-            const refN = new THREE.Vector3(...adjNormalSum);
-            if (refN.lengthSq() < 1e-6) {
-              refN.set(...(target.avgNormal || [0, 0, 1]));
-            }
-            if (refN.lengthSq() < 1e-6) refN.set(0, 0, 1);
-            refN.normalize();
-            const origin = new THREE.Vector3();
+
+            const nVec = new THREE.Vector3(...(target.avgNormal || [0, 0, 1]));
+            if (nVec.lengthSq() < 1e-6) nVec.set(0, 0, 1);
+            nVec.normalize();
+
+            const projDot = (vid) =>
+              activeTopo.vertCoords[vid * 3] * nVec.x +
+              activeTopo.vertCoords[vid * 3 + 1] * nVec.y +
+              activeTopo.vertCoords[vid * 3 + 2] * nVec.z;
+
+            let selfSum = 0;
+            for (const vid of tVerts) selfSum += projDot(vid);
+            const dSelf = selfSum / Math.max(1, tVerts.size);
+            let dMin = Infinity, dMax = -Infinity, dSum = 0;
             for (const avid of adjVerts) {
-              origin.x += activeTopo.vertCoords[avid * 3];
-              origin.y += activeTopo.vertCoords[avid * 3 + 1];
-              origin.z += activeTopo.vertCoords[avid * 3 + 2];
+              const dv = projDot(avid);
+              if (dv < dMin) dMin = dv;
+              if (dv > dMax) dMax = dv;
+              dSum += dv;
             }
-            origin.divideScalar(adjVerts.size);
+
+            // Guard full-footprint outer top/bottom cap so part thickness does not collapse to zero
+            if (target.isPlane && (target.kind === 'top_face' || target.kind === 'bottom_face') &&
+                dMax <= dSelf + 0.15 && target.bounds) {
+              const domN = Math.abs(nVec.x) > Math.abs(nVec.y) && Math.abs(nVec.x) > Math.abs(nVec.z) ? 0
+                         : Math.abs(nVec.y) > Math.abs(nVec.z) ? 1 : 2;
+              const oN = [0, 1, 2].filter((k) => k !== domN);
+              const cov0 = (target.bounds[1][oN[0]] - target.bounds[0][oN[0]]) / Math.max(1e-3, bMax[oN[0]] - bMin[oN[0]]);
+              const cov1 = (target.bounds[1][oN[1]] - target.bounds[0][oN[1]]) / Math.max(1e-3, bMax[oN[1]] - bMin[oN[1]]);
+              if (cov0 > 0.78 && cov1 > 0.78) {
+                return { ok: false, error: `Cannot delete primary outer cap "${target.name}". Extrude/push it or select a hole, step, or boss.` };
+              }
+            }
+
+            const targetDot = dMax > dSelf + 0.2 ? dMax : (dMin < dSelf - 0.2 ? dMin : (dSum / adjVerts.size));
             for (const vid of tVerts) {
-              const p = new THREE.Vector3(
-                activeTopo.vertCoords[vid * 3],
-                activeTopo.vertCoords[vid * 3 + 1],
-                activeTopo.vertCoords[vid * 3 + 2]
-              );
-              const d = p.clone().sub(origin).dot(refN);
-              p.addScaledVector(refN, -d);
-              activeTopo.vertCoords[vid * 3] = p.x;
-              activeTopo.vertCoords[vid * 3 + 1] = p.y;
-              activeTopo.vertCoords[vid * 3 + 2] = p.z;
+              const delta = targetDot - projDot(vid);
+              activeTopo.vertCoords[vid * 3] += nVec.x * delta;
+              activeTopo.vertCoords[vid * 3 + 1] += nVec.y * delta;
+              activeTopo.vertCoords[vid * 3 + 2] += nVec.z * delta;
             }
+            commitVertCoords(activeTopo);
+            changedParams.push({ kind: 'remove_feature', segId: target.id, name: target.name, segKind: target.kind, treeRef: target.treeRef });
           }
-          commitVertCoords(activeTopo);
-          summaryLines.push(list.length > 1 ? `Deleted ${list.length} selected features` : `Deleted ${list[0].name}`);
+          if (cylTargets.length !== list.length) {
+            summaryLines.push(list.length > 1 ? `Deleted ${list.length} selected features` : `Deleted ${list[0].name}`);
+          }
         }
       }
     }
@@ -1045,6 +1165,22 @@ export function syncTreeWithChanges(tree, changedParams, analysis) {
           if (f.height != null) { f.height = round2(Math.max(0.2, f.height + ch.delta)); touched = true; }
         }
       }
+    }
+    if (ch.kind === 'remove_feature') {
+      if (ch.treeRef && tree.groups[ch.treeRef.g]?.features?.[ch.treeRef.f]) {
+        tree.groups[ch.treeRef.g].features.splice(ch.treeRef.f, 1);
+        touched = true;
+      } else if (Array.isArray(ch.holeCenter)) {
+        const [hx, hy] = ch.holeCenter;
+        for (const g of tree.groups) {
+          const before = g.features.length;
+          g.features = g.features.filter((f) =>
+            !(f.cx != null && f.cy != null && Math.hypot(f.cx - hx, f.cy - hy) < 1.2)
+          );
+          if (g.features.length !== before) touched = true;
+        }
+      }
+      tree.groups = tree.groups.filter((g) => g.features && g.features.length > 0);
     }
   }
   return touched;
