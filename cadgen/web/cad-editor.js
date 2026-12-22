@@ -490,90 +490,103 @@ function orientManifoldCylinder(wasm, height, radius, axisIndex, center3) {
 /**
  * Execute an ordered list of CAD edit operations in the browser.
  */
-export async function executeOperations(ops, { geometry, topo, analysis, selectedSeg, tree }) {
+export async function executeOperations(ops, { geometry, topo, analysis, selectedSeg, selectedSegs, tree }) {
   let activeGeo = geometry;
   let activeTopo = topo;
   const summaryLines = [];
   const changedParams = [];
 
   for (const op of ops) {
-    const seg = (op.segId && analysis?.segments?.find((s) => s.id === op.segId)) || selectedSeg || null;
+    const segsTarget = (op.segId && analysis?.segments?.find((s) => s.id === op.segId))
+      ? [analysis.segments.find((s) => s.id === op.segId)]
+      : (Array.isArray(selectedSegs) && selectedSegs.length ? selectedSegs : (selectedSeg ? [selectedSeg] : []));
+    const seg = segsTarget[0] || null;
 
     if (op.op === 'resize_cylinder' || op.op === 'wall_thickness') {
-      const target = seg || analysis.segments.find((s) => s.kind === 'inner_layer' || s.kind === 'outer_layer' || s.cylFit);
-      if (!target || !target.cylFit) {
+      const targets = segsTarget.filter((s) => s.cylFit);
+      const list = targets.length ? targets : (() => {
+        const fb = analysis.segments.find((s) => s.kind === 'inner_layer' || s.kind === 'outer_layer' || s.cylFit);
+        return fb ? [fb] : [];
+      })();
+      if (!list.length) {
         return { ok: false, error: 'Select a cylindrical layer, bore, hole, or boss first.' };
       }
-      const c = target.cylFit;
-      const oldR = c.radius;
-      let newR = oldR;
 
-      if (op.op === 'wall_thickness') {
-        const outerSeg = analysis.segments.find((s) => s.kind === 'outer_layer' && s.cylFit);
-        const innerSeg = analysis.segments.find((s) => s.kind === 'inner_layer' && s.cylFit);
-        const rOut = outerSeg?.cylFit?.radius ?? analysis.maxOuterRadius ?? oldR * 1.5;
-        const rIn = innerSeg?.cylFit?.radius ?? oldR * 0.5;
-        const curWall = Math.max(0.2, rOut - rIn);
-        const nextWall = op.mode === 'delta' ? curWall + op.value : op.value;
-        if (nextWall <= 0.25) return { ok: false, error: `Wall thickness (${nextWall.toFixed(2)} mm) must be > 0.25 mm.` };
-        if (target.kind === 'inner_layer') newR = rOut - nextWall;
-        else newR = rIn + nextWall;
-        if (newR <= 0.25) return { ok: false, error: `Wall thickness ${nextWall.toFixed(2)} mm exceeds outer radius (${rOut.toFixed(2)} mm).` };
-      } else {
-        const factor = op.measure === 'diameter' ? 0.5 : 1.0;
-        newR = op.mode === 'delta' ? oldR + op.value * factor : op.value * factor;
-      }
+      for (const target of list) {
+        const c = target.cylFit;
+        const oldR = c.radius;
+        let newR = oldR;
 
-      if (newR <= 0.2) return { ok: false, error: `Resulting radius (${newR.toFixed(2)} mm) is too small.` };
-      if (target.kind === 'inner_layer' && analysis.maxOuterRadius && newR >= analysis.maxOuterRadius - 0.25) {
-        return { ok: false, error: `Inner diameter (${(newR * 2).toFixed(2)} mm) cannot exceed outer diameter (${(analysis.maxOuterRadius * 2).toFixed(2)} mm).` };
-      }
+        if (op.op === 'wall_thickness') {
+          const outerSeg = analysis.segments.find((s) => s.kind === 'outer_layer' && s.cylFit);
+          const innerSeg = analysis.segments.find((s) => s.kind === 'inner_layer' && s.cylFit);
+          const rOut = outerSeg?.cylFit?.radius ?? analysis.maxOuterRadius ?? oldR * 1.5;
+          const rIn = innerSeg?.cylFit?.radius ?? oldR * 0.5;
+          const curWall = Math.max(0.2, rOut - rIn);
+          const nextWall = op.mode === 'delta' ? curWall + op.value : op.value;
+          if (nextWall <= 0.25) return { ok: false, error: `Wall thickness (${nextWall.toFixed(2)} mm) must be > 0.25 mm.` };
+          if (target.kind === 'inner_layer') newR = rOut - nextWall;
+          else newR = rIn + nextWall;
+          if (newR <= 0.25) return { ok: false, error: `Wall thickness ${nextWall.toFixed(2)} mm exceeds outer radius (${rOut.toFixed(2)} mm).` };
+        } else {
+          const factor = op.measure === 'diameter' ? 0.5 : 1.0;
+          newR = op.mode === 'delta' ? oldR + op.value * factor : op.value * factor;
+        }
 
-      const ratio = newR / oldR;
-      const [uAx, vAx] = c.other;
-      for (const vid of target.vertIds) {
-        const du = activeTopo.vertCoords[vid * 3 + uAx] - c.cx;
-        const dv = activeTopo.vertCoords[vid * 3 + vAx] - c.cy;
-        activeTopo.vertCoords[vid * 3 + uAx] = c.cx + du * ratio;
-        activeTopo.vertCoords[vid * 3 + vAx] = c.cy + dv * ratio;
+        if (newR <= 0.2) return { ok: false, error: `Resulting radius (${newR.toFixed(2)} mm) is too small.` };
+        if (target.kind === 'inner_layer' && analysis.maxOuterRadius && newR >= analysis.maxOuterRadius - 0.25) {
+          return { ok: false, error: `Inner diameter (${(newR * 2).toFixed(2)} mm) cannot exceed outer diameter (${(analysis.maxOuterRadius * 2).toFixed(2)} mm).` };
+        }
+
+        const ratio = newR / oldR;
+        const [uAx, vAx] = c.other;
+        for (const vid of target.vertIds) {
+          const du = activeTopo.vertCoords[vid * 3 + uAx] - c.cx;
+          const dv = activeTopo.vertCoords[vid * 3 + vAx] - c.cy;
+          activeTopo.vertCoords[vid * 3 + uAx] = c.cx + du * ratio;
+          activeTopo.vertCoords[vid * 3 + vAx] = c.cy + dv * ratio;
+        }
+        changedParams.push({ kind: target.kind, oldRadius: oldR, newRadius: newR, cx: c.cx, cy: c.cy, treeRef: target.treeRef });
       }
       commitVertCoords(activeTopo);
+      const sample = list[0];
+      const oldD = (sample.cylFit.radius * 2).toFixed(2);
+      const newD = (changedParams[changedParams.length - 1].newRadius * 2).toFixed(2);
       summaryLines.push(
-        `${target.name}: Ø ${(oldR * 2).toFixed(2)} mm → Ø ${(newR * 2).toFixed(2)} mm (R ${oldR.toFixed(2)} → ${newR.toFixed(2)} mm)`
+        list.length > 1
+          ? `Updated ${list.length} matching features: Ø ${oldD} mm to Ø ${newD} mm`
+          : `${sample.name}: Ø ${oldD} mm to Ø ${newD} mm`
       );
-      changedParams.push({ kind: target.kind, oldRadius: oldR, newRadius: newR, cx: c.cx, cy: c.cy, treeRef: target.treeRef });
     } else if (op.op === 'extrude_face') {
-      const target = seg;
-      if (!target) return { ok: false, error: 'Hover or select a face/feature on the model first to extrude or push/pull it.' };
+      if (!segsTarget.length) return { ok: false, error: 'Hover or select a face/feature on the model first to extrude or push/pull it.' };
       const delta = Number(op.delta) || 0;
-      // Use face normal for planes, or dominant axis top end for cylinders
-      let dir = [0, 0, 0];
-      if (target.isPlane) {
-        dir = [...target.avgNormal];
-      } else {
-        const ax = target.cylFit ? target.cylFit.axis : (op.axisIndex ?? analysis.axisIndex ?? 2);
-        dir[ax] = 1;
-      }
-
-      if (target.isPlane) {
-        for (const vid of target.vertIds) {
-          activeTopo.vertCoords[vid * 3] += dir[0] * delta;
-          activeTopo.vertCoords[vid * 3 + 1] += dir[1] * delta;
-          activeTopo.vertCoords[vid * 3 + 2] += dir[2] * delta;
-        }
-      } else {
-        // For a cylinder/boss/step: move top half vertices along +dir
-        const ax = target.cylFit ? target.cylFit.axis : (op.axisIndex ?? analysis.axisIndex ?? 2);
-        const midAx = 0.5 * (target.bounds[0][ax] + target.bounds[1][ax]);
-        for (const vid of target.vertIds) {
-          if (activeTopo.vertCoords[vid * 3 + ax] >= midAx) {
-            activeTopo.vertCoords[vid * 3 + ax] += delta;
+      const movedVerts = new Set();
+      for (const target of segsTarget) {
+        let dir = [0, 0, 0];
+        if (target.isPlane) {
+          dir = [...target.avgNormal];
+          for (const vid of target.vertIds) {
+            if (movedVerts.has(vid)) continue;
+            movedVerts.add(vid);
+            activeTopo.vertCoords[vid * 3] += dir[0] * delta;
+            activeTopo.vertCoords[vid * 3 + 1] += dir[1] * delta;
+            activeTopo.vertCoords[vid * 3 + 2] += dir[2] * delta;
+          }
+        } else {
+          const ax = target.cylFit ? target.cylFit.axis : (op.axisIndex ?? analysis.axisIndex ?? 2);
+          const midAx = 0.5 * (target.bounds[0][ax] + target.bounds[1][ax]);
+          for (const vid of target.vertIds) {
+            if (movedVerts.has(vid)) continue;
+            if (activeTopo.vertCoords[vid * 3 + ax] >= midAx) {
+              movedVerts.add(vid);
+              activeTopo.vertCoords[vid * 3 + ax] += delta;
+            }
           }
         }
+        changedParams.push({ kind: 'extrude', delta, segName: target.name, treeRef: target.treeRef });
       }
       commitVertCoords(activeTopo);
-      summaryLines.push(`${target.name}: extruded ${delta >= 0 ? '+' : ''}${delta.toFixed(2)} mm`);
-      changedParams.push({ kind: 'extrude', delta, segName: target.name, treeRef: target.treeRef });
+      summaryLines.push(`${segsTarget.length > 1 ? segsTarget.length + ' features' : seg.name}: extruded ${delta >= 0 ? '+' : ''}${delta.toFixed(2)} mm`);
     } else if (op.op === 'set_height') {
       const ax = op.axisIndex ?? seg?.cylFit?.axis ?? analysis.axisIndex ?? 2;
       const box = seg ? seg.bounds : [activeTopo.bounds.min.toArray(), activeTopo.bounds.max.toArray()];
@@ -587,7 +600,7 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
         activeTopo.vertCoords[vid * 3 + ax] += z >= midAx ? delta * 0.5 : -delta * 0.5;
       }
       commitVertCoords(activeTopo);
-      summaryLines.push(`${seg ? seg.name : 'Part'} height: ${curH.toFixed(2)} mm → ${op.height.toFixed(2)} mm`);
+      summaryLines.push(`${seg ? seg.name : 'Part'} height: ${curH.toFixed(2)} mm to ${op.height.toFixed(2)} mm`);
       changedParams.push({ kind: 'height', oldHeight: curH, newHeight: op.height, treeRef: seg?.treeRef });
     } else if (op.op === 'resize_axis') {
       const ax = op.axis;
@@ -604,7 +617,7 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
       }
       commitVertCoords(activeTopo);
       const axLabel = 'XYZ'[ax];
-      summaryLines.push(`${seg ? seg.name : 'Part'} ${axLabel} span: ${curSpan.toFixed(2)} mm → ${nextSpan.toFixed(2)} mm`);
+      summaryLines.push(`${seg ? seg.name : 'Part'} ${axLabel} span: ${curSpan.toFixed(2)} mm to ${nextSpan.toFixed(2)} mm`);
       changedParams.push({ kind: 'axis_span', axis: ax, oldVal: curSpan, newVal: nextSpan, treeRef: seg?.treeRef });
     } else if (op.op === 'set_bbox') {
       const box = seg ? seg.bounds : [activeTopo.bounds.min.toArray(), activeTopo.bounds.max.toArray()];

@@ -40,10 +40,10 @@ controls.enablePan = true;
 controls.enableZoom = true;
 controls.autoRotateSpeed = 2.0;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x303038, 1.6));
-const key = new THREE.DirectionalLight(0xffffff, 1.6);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x303038, 1.65));
+const key = new THREE.DirectionalLight(0xffffff, 1.55);
 key.position.set(1.2, 1.6, 1.4); scene.add(key);
-const fill = new THREE.DirectionalLight(0xcfd8e3, 0.8);
+const fill = new THREE.DirectionalLight(0xcfd8e3, 0.85);
 fill.position.set(-1.2, -0.6, -0.8); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xeef6ff, 1.0);
 rim.position.set(-1.4, 1.8, -1.4); scene.add(rim);
@@ -52,7 +52,8 @@ const highlighter = new FeatureHighlighter(scene);
 const raycaster = new THREE.Raycaster();
 const mouseNDC = new THREE.Vector2();
 
-let mesh = null, grid = null, marker = null, wire = false, xray = false, meshCentre = null;
+let mesh = null, edgeOverlay = null, grid = null, marker = null;
+let wire = false, xray = false, showEdges = true, meshCentre = null;
 let lastSpan = 0;
 
 function resize(){
@@ -72,16 +73,20 @@ function applyMeshMaterialState(){
   mesh.material.opacity = xray ? 0.34 : 1.0;
   mesh.material.depthWrite = !xray;
   mesh.material.needsUpdate = true;
+  if (edgeOverlay) edgeOverlay.visible = showEdges && !wire;
 }
 
 function frame(geo, { keepView = false, resetOriginal = true } = {}){
   viewEl.classList.add('has-model');
-  ['fit','wire','rotate','cameraView','gridToggle','xrayToggle'].forEach(id => {
+  ['fit','wire','rotate','cameraView','gridToggle','xrayToggle','edgesToggle'].forEach(id => {
     if ($('#' + id)) $('#' + id).disabled = false;
   });
   if (mesh){
     if (mesh.geometry.disposeBoundsTree) mesh.geometry.disposeBoundsTree();
     scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose();
+  }
+  if (edgeOverlay){
+    scene.remove(edgeOverlay); edgeOverlay.geometry.dispose(); edgeOverlay.material.dispose(); edgeOverlay = null;
   }
   if (grid && !keepView) { scene.remove(grid); grid = null; }
   if (marker){ scene.remove(marker); marker = null; }
@@ -106,13 +111,21 @@ function frame(geo, { keepView = false, resetOriginal = true } = {}){
 
   mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     color: 0xe6ebf2,
-    metalness: 0.88,
-    roughness: 0.22,
+    metalness: 0.85,
+    roughness: 0.24,
     wireframe: wire,
     side: THREE.DoubleSide,
   }));
-  applyMeshMaterialState();
   scene.add(mesh);
+
+  // Crisp CAD crease lines (inspired by three-cad-viewer)
+  const edgesGeo = new THREE.EdgesGeometry(geo, 24);
+  edgeOverlay = new THREE.LineSegments(
+    edgesGeo,
+    new THREE.LineBasicMaterial({ color: 0x111318, transparent: true, opacity: 0.36 })
+  );
+  scene.add(edgeOverlay);
+  applyMeshMaterialState();
 
   const curSize = new THREE.Vector3();
   geo.boundingBox.getSize(curSize);
@@ -159,6 +172,10 @@ function showMarker(box){
   renderer.render(scene, camera);
 })();
 
+$('#edgesToggle').onclick = () => {
+  showEdges = !showEdges; applyMeshMaterialState();
+  $('#edgesToggle').setAttribute('aria-pressed', String(showEdges));
+};
 $('#wire').onclick = () => {
   wire = !wire; applyMeshMaterialState();
   $('#wire').setAttribute('aria-pressed', String(wire));
@@ -178,7 +195,8 @@ function fitView(span){
   const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
   if (mesh) mesh.geometry.computeBoundingSphere();
   const radius = mesh?.geometry.boundingSphere?.radius || span * .75;
-  const distance = radius / Math.sin(Math.min(vertical, horizontal)) * 1.18;
+  // Tight 0.94 framing so the model fills the viewport cleanly even in smaller windows
+  const distance = radius / Math.sin(Math.min(vertical, horizontal)) * 0.94;
   const named = {iso:[1.1,.95,1.4],front:[0,0,1],top:[0,1,0],right:[1,0,0]};
   const view = $('#cameraView').value;
   camera.up.set(0, view === 'top' ? 0 : 1, view === 'top' ? -1 : 0);
@@ -197,8 +215,10 @@ let S = {
   inventor: false, sel: null, dirty: false,
   topo: null, analysis: null,
   hoveredSegId: null, selectedSegId: null,
+  hoveredGroupId: null, selectedGroupId: null,
   hoveredSegObj: null, selectedSegObj: null,
-  pickMode: 'feature', // 'feature' | 'surface'
+  selectedSegs: [],
+  pickMode: 'feature',
   originalGeo: null, undoStack: [], redoStack: [],
   meshEdited: false, editCount: 0, serverOnline: false,
   chatHistoryCount: 0, chatLogOpen: false,
@@ -213,9 +233,11 @@ function getSeg(id){
   return S.analysis.segments.find(s => s.id === id) || null;
 }
 
-/**
- * In 'surface' mode, extract individual sub-patch if a grouped spline/loop was hit.
- */
+function getGroup(gid){
+  if (!gid || !S.analysis?.overviewGroups) return null;
+  return S.analysis.overviewGroups.find(g => g.id === gid) || null;
+}
+
 function resolvePickForFace(faceIndex){
   if (!S.analysis || faceIndex == null) return null;
   const segIdx = S.analysis.faceToSegment[faceIndex];
@@ -258,44 +280,50 @@ function setPickMode(mode){
 }
 
 /* ---------------- Hover & Selection Synchronization ---------------- */
-function setHoveredSeg(segOrId, cursor = null){
-  const seg = typeof segOrId === 'string' ? getSeg(segOrId) : segOrId;
-  const segId = seg ? seg.id : null;
-  const changed = S.hoveredSegId !== segId;
+function setHoveredSegs(segs, cursor = null, groupId = null){
+  const list = (segs || []).filter(Boolean);
+  const first = list[0] || null;
+  const segId = first ? first.id : null;
+  const changed = S.hoveredSegId !== segId || S.hoveredGroupId !== groupId;
   S.hoveredSegId = segId;
-  S.hoveredSegObj = seg || null;
+  S.hoveredGroupId = groupId;
+  S.hoveredSegObj = first;
 
   if (changed) {
-    highlighter.setHover(S.topo, seg ? [seg] : []);
-    viewEl.classList.toggle('hovering-part', !!seg);
-    syncHoverClasses(seg?.parentSegId || segId, seg);
+    highlighter.setHover(S.topo, list);
+    viewEl.classList.toggle('hovering-part', list.length > 0);
+    syncHoverClasses(groupId || first?.parentSegId || segId, first);
   }
 
   const tip = $('#hoverTooltip');
-  if (seg && cursor && cursor.fromCanvas) {
+  const grp = groupId ? getGroup(groupId) : null;
+  const title = grp ? grp.name : first?.name;
+  const sub = grp ? grp.subtitle : (first?.subtitle || first?.kind);
+  if ((first || grp) && cursor && cursor.fromCanvas) {
     const rect = viewEl.getBoundingClientRect();
     const x = Math.min(rect.width - 210, Math.max(12, cursor.clientX - rect.left + 14));
-    const y = Math.min(rect.height - 70, Math.max(56, cursor.clientY - rect.top + 14));
+    const y = Math.min(rect.height - 80, Math.max(52, cursor.clientY - rect.top + 14));
     tip.style.left = `${x}px`;
     tip.style.top = `${y}px`;
     tip.style.right = '';
-    tip.innerHTML = `<strong>${esc(seg.name)}</strong><span>${esc(seg.subtitle || seg.kind)}</span><small>Click to select &amp; edit in chat</small>`;
+    tip.innerHTML = `<strong>${esc(title)}</strong><span>${esc(sub || '')}</span><small>Click to select &amp; edit in chat</small>`;
     tip.hidden = false;
-  } else if (seg && !cursor) {
+  } else if ((first || grp) && !cursor) {
     tip.style.left = 'auto';
-    tip.style.right = '14px';
-    tip.style.top = '58px';
-    tip.innerHTML = `<strong>${esc(seg.name)}</strong><span>${esc(seg.subtitle || seg.kind)}</span><small>Click overview row to edit</small>`;
+    tip.style.right = '10px';
+    tip.style.top = '52px';
+    tip.innerHTML = `<strong>${esc(title)}</strong><span>${esc(sub || '')}</span><small>Click overview row to edit</small>`;
     tip.hidden = false;
-  } else if (!seg) {
+  } else {
     tip.hidden = true;
     tip.style.right = '';
   }
 }
 
-function syncHoverClasses(segId, segObj){
+function syncHoverClasses(activeId, segObj){
   document.querySelectorAll('#overviewLayers .ov-row').forEach(el => {
-    el.classList.toggle('hovered', el.dataset.seg === segId);
+    const match = el.dataset.group === activeId || (el.dataset.seg && el.dataset.seg.split(',').includes(activeId));
+    el.classList.toggle('hovered', !!match);
   });
   document.querySelectorAll('#tree .feat').forEach(el => {
     const key = `${el.dataset.g}:${el.dataset.f}`;
@@ -306,23 +334,28 @@ function syncHoverClasses(segId, segObj){
 }
 
 function refreshSelectionVisuals(){
-  const seg = S.selectedSegObj || getSeg(S.selectedSegId);
-  highlighter.setSelected(S.topo, seg ? [seg] : []);
-  if (!seg && S.sel && S.tree) {
+  const list = S.selectedSegs?.length ? S.selectedSegs : (S.selectedSegObj ? [S.selectedSegObj] : (getSeg(S.selectedSegId) ? [getSeg(S.selectedSegId)] : []));
+  highlighter.setSelected(S.topo, list);
+  if (!list.length && S.sel && S.tree) {
     const f = S.tree.groups?.[S.sel.g]?.features?.[S.sel.f];
     showMarker(f ? featureBox(f) : null);
   } else {
     showMarker(null);
   }
 
-  const activeOverviewId = seg?.parentSegId || S.selectedSegId;
+  const activeGroupId = S.selectedGroupId || S.selectedSegObj?.parentSegId || S.selectedSegId;
   document.querySelectorAll('#overviewLayers .ov-row').forEach(el => {
-    el.classList.toggle('selected', el.dataset.seg === activeOverviewId);
+    const match = el.dataset.group === activeGroupId || (el.dataset.seg && el.dataset.seg.split(',').includes(S.selectedSegId));
+    el.classList.toggle('selected', !!match);
   });
 
   const hud = $('#selectedHud');
-  if (seg) {
-    hud.innerHTML = `<strong>${esc(seg.name)}</strong> <span>${esc(shortDimForSeg(seg))}</span> <button type="button" id="hudClearSel" title="Clear selection">×</button>`;
+  const grp = S.selectedGroupId ? getGroup(S.selectedGroupId) : null;
+  const first = list[0];
+  if (first || grp) {
+    const title = grp ? grp.name : first.name;
+    const dim = grp ? grp.dimText : shortDimForSeg(first);
+    hud.innerHTML = `<strong>${esc(title)}</strong> <span>${esc(dim)}</span> <button type="button" id="hudClearSel" title="Clear selection">×</button>`;
     hud.hidden = false;
     $('#hudClearSel').onclick = (e) => { e.stopPropagation(); selectSegment(null); };
   } else {
@@ -332,19 +365,32 @@ function refreshSelectionVisuals(){
   updateChatContext();
 }
 
-function selectSegment(segOrId, { focusChat = false } = {}){
-  const seg = typeof segOrId === 'string' ? getSeg(segOrId) : segOrId;
-  S.selectedSegId = seg ? seg.id : null;
-  S.selectedSegObj = seg || null;
-  if (seg?.treeRef) {
-    S.sel = { g: seg.treeRef.g, f: seg.treeRef.f };
-  } else if (!seg) {
+function selectSegment(segOrId, { focusChat = false, groupId = null, segsList = null } = {}){
+  if (Array.isArray(segsList) && segsList.length) {
+    S.selectedSegs = segsList;
+    S.selectedSegObj = segsList[0];
+    S.selectedSegId = segsList[0].id;
+    S.selectedGroupId = groupId;
+  } else {
+    const seg = typeof segOrId === 'string' ? getSeg(segOrId) : segOrId;
+    S.selectedSegId = seg ? seg.id : null;
+    S.selectedSegObj = seg || null;
+    S.selectedSegs = seg ? [seg] : [];
+    S.selectedGroupId = groupId || (seg ? seg.id : null);
+  }
+
+  const first = S.selectedSegObj;
+  if (first?.treeRef) {
+    S.sel = { g: first.treeRef.g, f: first.treeRef.f };
+  } else if (!first) {
     S.sel = null;
   }
   refreshSelectionVisuals();
   renderInspector();
   renderTreeSelectionOnly();
   if (focusChat && $('#chatInput') && !$('#chatInput').disabled) {
+    $('#chatDock').classList.remove('minimized');
+    $('#chatMinBtn').textContent = 'Hide';
     $('#chatInput').focus();
   }
 }
@@ -365,7 +411,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (!mesh || !S.analysis || e.buttons !== 0) {
-    if (e.buttons !== 0) setHoveredSeg(null);
+    if (e.buttons !== 0) setHoveredSegs([]);
     return;
   }
   const rect = renderer.domElement.getBoundingClientRect();
@@ -377,13 +423,13 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const hits = raycaster.intersectObject(mesh, false);
   if (hits.length > 0 && hits[0].faceIndex != null) {
     const seg = resolvePickForFace(hits[0].faceIndex);
-    setHoveredSeg(seg, { clientX: e.clientX, clientY: e.clientY, fromCanvas: true });
+    setHoveredSegs(seg ? [seg] : [], { clientX: e.clientX, clientY: e.clientY, fromCanvas: true });
   } else {
-    setHoveredSeg(null);
+    setHoveredSegs([]);
   }
 });
 
-renderer.domElement.addEventListener('pointerleave', () => setHoveredSeg(null));
+renderer.domElement.addEventListener('pointerleave', () => setHoveredSegs([]));
 
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!pointerDownPos || e.button !== 0 || !mesh || !S.analysis) return;
@@ -407,7 +453,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
 /* ---------------- Left Sidebar STL Overview ---------------- */
 function shortDimForSeg(seg){
-  if (seg.cylFit) return `Ø ${seg.cylFit.diameter.toFixed(1)} mm`;
+  if (seg.cylFit) return `Dia ${seg.cylFit.diameter.toFixed(1)} mm`;
   if (seg.isPlane && seg.editableParams?.elevation != null) return `Z ${seg.editableParams.elevation.toFixed(1)} mm`;
   return `${Math.round(seg.area)} mm²`;
 }
@@ -415,29 +461,32 @@ function shortDimForSeg(seg){
 function renderOverviewLayers(){
   const container = $('#overviewLayers');
   const segs = S.analysis?.segments || [];
-  $('#overviewStats').textContent = segs.length ? `${segs.length} feature${segs.length===1?'':'s'}` : '—';
-  if (!segs.length) {
+  const groups = S.analysis?.overviewGroups || [];
+  $('#overviewStats').textContent = segs.length ? `${groups.length} group${groups.length===1?'':'s'} · ${segs.length}` : '—';
+  if (!groups.length) {
     container.innerHTML = '<div class="side-empty">Import an STL to inspect its layers.</div>';
     return;
   }
-  const activeOverviewId = S.selectedSegObj?.parentSegId || S.selectedSegId;
-  container.innerHTML = segs.map(seg => `
-    <button type="button" class="ov-row${activeOverviewId === seg.id ? ' selected' : ''}${S.hoveredSegId === seg.id ? ' hovered' : ''}"
-            data-seg="${esc(seg.id)}" title="${esc(seg.name)} — ${esc(seg.subtitle || '')}">
-      <span class="swatch" style="background:${seg.color}"></span>
+  const activeGroupId = S.selectedGroupId || S.selectedSegObj?.parentSegId || S.selectedSegId;
+  container.innerHTML = groups.map(grp => `
+    <button type="button" class="ov-row${activeGroupId === grp.id ? ' selected' : ''}${S.hoveredGroupId === grp.id ? ' hovered' : ''}"
+            data-group="${esc(grp.id)}" data-seg="${esc(grp.segIds.join(','))}" title="${esc(grp.name)} — ${esc(grp.subtitle || '')}">
+      <span class="swatch" style="background:${grp.color}"></span>
       <span class="ov-info">
-        <span class="ov-name">${esc(seg.name)}</span>
-        <span class="ov-sub">${esc(seg.subtitle || seg.kind)}</span>
+        <span class="ov-name">${esc(grp.name)}</span>
+        <span class="ov-sub">${esc(grp.subtitle || '')}</span>
       </span>
-      <span class="ov-dim">${esc(shortDimForSeg(seg))}</span>
+      <span class="ov-dim">${esc(grp.dimText)}</span>
     </button>
   `).join('');
 
   container.querySelectorAll('.ov-row').forEach(el => {
-    const id = el.dataset.seg;
-    el.onpointerenter = () => setHoveredSeg(id, null);
-    el.onpointerleave = () => setHoveredSeg(null);
-    el.onclick = () => selectSegment(id, { focusChat: true });
+    const gid = el.dataset.group;
+    const segIds = el.dataset.seg.split(',').filter(Boolean);
+    const list = segIds.map(id => S.analysis.segments.find(s => s.id === id)).filter(Boolean);
+    el.onpointerenter = () => setHoveredSegs(list, null, gid);
+    el.onpointerleave = () => setHoveredSegs([]);
+    el.onclick = () => selectSegment(list[0], { focusChat: true, groupId: gid, segsList: list });
   });
 }
 
@@ -454,20 +503,22 @@ function updateEditorControls(){
 
 function updateChatContext(){
   const seg = S.selectedSegObj || getSeg(S.selectedSegId);
+  const grp = S.selectedGroupId ? getGroup(S.selectedGroupId) : null;
   const pill = $('#chatTargetPill');
   const clearBtn = $('#chatClearTarget');
-  if (seg) {
-    pill.textContent = `${seg.name} · ${shortDimForSeg(seg)}`;
+  if (seg || grp) {
+    const label = grp && grp.count > 1 ? `${grp.name}` : `${seg.name} · ${shortDimForSeg(seg)}`;
+    pill.textContent = label;
     pill.classList.add('has-target');
     clearBtn.hidden = false;
-    $('#chatInput').placeholder = `Edit ${seg.name} (e.g. "set diameter to 14 mm", "extrude +4 mm", "remove")…`;
+    $('#chatInput').placeholder = `Edit ${grp ? grp.name : seg.name} (e.g. "set diameter to 14 mm", "extrude +4 mm")…`;
   } else {
     pill.textContent = mesh ? 'Whole Part' : 'No STL loaded';
     pill.classList.remove('has-target');
     clearBtn.hidden = true;
     $('#chatInput').placeholder = mesh
       ? 'Hover & click any feature, or edit whole part (e.g. "cut 8 mm center hole", "scale 1.2x")…'
-      : 'Import an STL or click Try Ring STL to start editing…';
+      : 'Import an STL or click Try Ring STL to edit…';
   }
 
   const chipsEl = $('#chatChips');
@@ -502,6 +553,11 @@ $('#chatHistoryBtn').onclick = () => {
   $('#chatHistoryBtn').textContent = S.chatLogOpen ? 'Hide log' : `Log (${S.chatHistoryCount})`;
 };
 
+$('#chatMinBtn').onclick = () => {
+  const min = $('#chatDock').classList.toggle('minimized');
+  $('#chatMinBtn').textContent = min ? 'Chat' : 'Hide';
+};
+
 function pushUndoSnapshot(){
   if (!mesh) return;
   S.undoStack.push({
@@ -509,6 +565,7 @@ function pushUndoSnapshot(){
     tree: S.tree ? JSON.parse(JSON.stringify(S.tree)) : null,
     vba: S.vba,
     selectedSegId: S.selectedSegId,
+    selectedGroupId: S.selectedGroupId,
     editCount: S.editCount,
   });
   if (S.undoStack.length > 30) S.undoStack.shift();
@@ -522,15 +579,12 @@ function applyUndo(){
     tree: S.tree ? JSON.parse(JSON.stringify(S.tree)) : null,
     vba: S.vba,
     selectedSegId: S.selectedSegId,
+    selectedGroupId: S.selectedGroupId,
     editCount: S.editCount,
   });
   const prev = S.undoStack.pop();
-  S.tree = prev.tree;
-  S.vba = prev.vba;
-  S.selectedSegId = prev.selectedSegId;
-  S.selectedSegObj = null;
-  S.editCount = prev.editCount;
-  S.meshEdited = S.editCount > 0;
+  S.tree = prev.tree; S.vba = prev.vba; S.selectedSegId = prev.selectedSegId; S.selectedGroupId = prev.selectedGroupId;
+  S.selectedSegObj = null; S.selectedSegs = []; S.editCount = prev.editCount; S.meshEdited = S.editCount > 0;
   renderedCode = null;
   frame(prev.geo, { keepView: true, resetOriginal: false });
   render();
@@ -544,15 +598,12 @@ function applyRedo(){
     tree: S.tree ? JSON.parse(JSON.stringify(S.tree)) : null,
     vba: S.vba,
     selectedSegId: S.selectedSegId,
+    selectedGroupId: S.selectedGroupId,
     editCount: S.editCount,
   });
   const nxt = S.redoStack.pop();
-  S.tree = nxt.tree;
-  S.vba = nxt.vba;
-  S.selectedSegId = nxt.selectedSegId;
-  S.selectedSegObj = null;
-  S.editCount = nxt.editCount;
-  S.meshEdited = S.editCount > 0;
+  S.tree = nxt.tree; S.vba = nxt.vba; S.selectedSegId = nxt.selectedSegId; S.selectedGroupId = nxt.selectedGroupId;
+  S.selectedSegObj = null; S.selectedSegs = []; S.editCount = nxt.editCount; S.meshEdited = S.editCount > 0;
   renderedCode = null;
   frame(nxt.geo, { keepView: true, resetOriginal: false });
   render();
@@ -562,9 +613,7 @@ function applyRedo(){
 function resetToOriginal(){
   if (!S.originalGeo) return;
   pushUndoSnapshot();
-  S.editCount = 0;
-  S.meshEdited = false;
-  S.selectedSegObj = null;
+  S.editCount = 0; S.meshEdited = false; S.selectedSegObj = null; S.selectedSegs = [];
   frame(S.originalGeo.clone(), { keepView: true, resetOriginal: false });
   render();
   appendChatMessage('assistant', 'Restored original imported STL.', 'Reset');
@@ -619,7 +668,7 @@ async function handleChatSubmit(rawText){
             id: selectedSeg.id, name: selectedSeg.name, kind: selectedSeg.kind,
             subtitle: selectedSeg.subtitle, editableParams: selectedSeg.editableParams,
           } : null,
-          features: (S.analysis?.segments || []).map(s => ({
+          features: (S.analysis?.segments || []).slice(0, 40).map(s => ({
             id: s.id, name: s.name, kind: s.kind, subtitle: s.subtitle, editableParams: s.editableParams,
           })),
           tree: S.tree,
@@ -643,6 +692,7 @@ async function handleChatSubmit(rawText){
 
   const prevKind = selectedSeg?.kind;
   const prevName = selectedSeg?.name;
+  const prevGrpId = S.selectedGroupId;
   pushUndoSnapshot();
 
   try {
@@ -651,6 +701,7 @@ async function handleChatSubmit(rawText){
       topo: S.topo,
       analysis: S.analysis,
       selectedSeg,
+      selectedSegs: S.selectedSegs,
       tree: S.tree,
     });
 
@@ -664,16 +715,24 @@ async function handleChatSubmit(rawText){
     S.editCount++;
     S.meshEdited = true;
     S.selectedSegObj = null;
+    S.selectedSegs = [];
     const treeTouched = syncTreeWithChanges(S.tree, result.changedParams || [], S.analysis);
     if (treeTouched) { S.dirty = true; S.checks = []; }
 
     frame(result.geometry, { keepView: true, resetOriginal: false });
 
-    if (prevName || prevKind) {
+    if (prevGrpId && prevGrpId.startsWith('grp_')) {
+      const remGrp = getGroup(prevGrpId);
+      if (remGrp) {
+        const list = remGrp.segIds.map(id => getSeg(id)).filter(Boolean);
+        S.selectedSegs = list; S.selectedSegObj = list[0]; S.selectedSegId = list[0]?.id; S.selectedGroupId = remGrp.id;
+        refreshSelectionVisuals();
+      }
+    } else if (prevName || prevKind) {
       const rematch = S.analysis.segments.find(s => s.name === prevName) ||
                       S.analysis.segments.find(s => s.kind === prevKind);
       if (rematch) {
-        S.selectedSegId = rematch.id;
+        S.selectedSegId = rematch.id; S.selectedSegObj = rematch; S.selectedSegs = [rematch]; S.selectedGroupId = rematch.id;
         refreshSelectionVisuals();
       }
     }
@@ -687,12 +746,8 @@ async function handleChatSubmit(rawText){
           body: JSON.stringify({ part_id: S.partId, tree: S.tree }),
         })).json();
         if (vr && !vr.error && vr.vba) {
-          S.tree = vr.tree || S.tree;
-          S.vba = vr.vba;
-          S.checks = vr.checks || [];
-          S.metrics = vr.metrics || S.metrics;
-          S.verdict = vr.verdict || S.verdict;
-          S.dirty = false;
+          S.tree = vr.tree || S.tree; S.vba = vr.vba; S.checks = vr.checks || [];
+          S.metrics = vr.metrics || S.metrics; S.verdict = vr.verdict || S.verdict; S.dirty = false;
         } else {
           S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
         }
@@ -707,9 +762,7 @@ async function handleChatSubmit(rawText){
     renderInspector();
     render();
 
-    const msg = result.summaryLines.length
-      ? result.summaryLines.join(' · ')
-      : (serverReply || 'Applied geometry edit.');
+    const msg = result.summaryLines.length ? result.summaryLines.join(' · ') : (serverReply || 'Applied geometry edit.');
     appendChatMessage('success', msg, 'Applied');
     notify(msg);
   } catch (err) {
@@ -749,10 +802,7 @@ function highlight(vba){
     let code = q >= 0 ? line.slice(0, q) : line;
     const cmt = q >= 0 ? line.slice(q) : '';
     const strings = [];
-    code = code.replace(/"([^"]*)"/g, (m, s) => {
-      strings.push(s);
-      return `\x00STR${strings.length - 1}\x00`;
-    });
+    code = code.replace(/"([^"]*)"/g, (m, s) => { strings.push(s); return `\x00STR${strings.length - 1}\x00`; });
     code = esc(code)
       .replace(/\b(\d+\.?\d*)\b/g, '<span class="n">$1</span>')
       .replace(/\b(Sub|End|Dim|Set|Call|Const|As|Public|Private|If|Then|For|Next|To|Step|Exit|On|Error|GoTo|New|ByVal|Double|Long|String|Boolean)\b/g,
@@ -769,10 +819,7 @@ function checkFor(gname, idx){
 function renderMetricsHud(m, vText) {
   const hud = $('#metricsHud');
   if (!hud) return;
-  if (!S.tree && !m.iou && !m.iou_global) {
-    hud.style.display = 'none';
-    return;
-  }
+  if (!S.tree && !m.iou && !m.iou_global) { hud.style.display = 'none'; return; }
   const measured = value => value == null || !Number.isFinite(Number(value)) ? null : Number(value);
   const iouG = measured(m.iou_global ?? m.iou);
   const iouD = measured(m.iou_detail);
@@ -787,28 +834,20 @@ function renderMetricsHud(m, vText) {
     status: value == null ? 'N/A' : (lower ? Math.abs(value) < threshold : value >= threshold) ? 'PASS' : 'FAIL'
   });
   const rows = [
-    metric('Global shape IoU', '≥ 0.90', iouG, .90),
-    metric('Fine / edge IoU', '≥ 0.70', fine, .70),
-    metric('Silhouette overlap', '≥ 0.85', sil, .85),
-    metric('Cavity / detail IoU', '≥ 0.65', iouD, .65),
-    metric('Pattern consistency', '≥ 0.85', pat, .85),
+    metric('Global shape IoU', '>= 0.90', iouG, .90),
+    metric('Fine / edge IoU', '>= 0.70', fine, .70),
+    metric('Silhouette overlap', '>= 0.85', sil, .85),
+    metric('Cavity / detail IoU', '>= 0.65', iouD, .65),
+    metric('Pattern consistency', '>= 0.85', pat, .85),
     metric('Volume deviation', '< 5%', volume, 5, true),
   ];
 
   const vt = vText || 'AUDIT';
   const badgeCls = vt.includes('PASS') ? 'pass' : (vt.includes('REJECT') || vt.includes('FAIL') || vt.includes('ERROR')) ? 'fail' : 'warn';
-
   hud.innerHTML = `
-    <div class="hud-header">
-      <span class="hud-title">Reconstruction Audit</span>
-      <span class="hud-badge ${badgeCls}">${esc(vt)}</span>
-    </div>
-    <table class="hud-table">
-      <thead><tr><th>Metric</th><th style="text-align:right">Target</th><th style="text-align:right">Measured</th><th style="text-align:right">Status</th></tr></thead>
-      <tbody>
-        ${rows.map(r => `<tr><td>${esc(r.name)}</td><td style="text-align:right;color:var(--fg-faint)">${esc(r.target)}</td><td class="val">${esc(r.val)}</td><td class="st ${r.status}">${r.status}</td></tr>`).join('')}
-      </tbody>
-    </table>
+    <div class="hud-header"><span class="hud-title">Reconstruction Audit</span><span class="hud-badge ${badgeCls}">${esc(vt)}</span></div>
+    <table class="hud-table"><thead><tr><th>Metric</th><th style="text-align:right">Target</th><th style="text-align:right">Measured</th><th style="text-align:right">Status</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td style="text-align:right;color:var(--fg-faint)">${esc(r.target)}</td><td class="val">${esc(r.val)}</td><td class="st ${r.status}">${r.status}</td></tr>`).join('')}</tbody></table>
   `;
   hud.style.display = 'block';
 }
@@ -834,9 +873,9 @@ function render(){
     $('#geoMeta').innerHTML = `<b style="color:${vColor}">${esc(vText)}</b>${stats}${S.editCount ? ` · ${S.editCount} edit(s)` : ''}`;
   } else if (mesh) {
     const nSegs = S.analysis?.segments?.length || 0;
-    $('#geoMeta').textContent = `${S.partId || 'STL loaded'} · ${nSegs} editable feature${nSegs===1?'':'s'}`;
+    $('#geoMeta').textContent = `${nSegs} feature${nSegs===1?'':'s'} · mm`;
   } else {
-    $('#geoMeta').textContent = 'Ready';
+    $('#geoMeta').textContent = 'Ready · mm';
   }
   renderMetricsHud(m, vText);
 
@@ -882,14 +921,14 @@ function render(){
     el.onpointerenter = () => {
       const segIds = S.analysis?.treeLinks?.get(key) || [];
       if (segIds.length) {
-        setHoveredSeg(S.analysis.segments[segIds[0]] || null, null);
+        setHoveredSegs(segIds.map(idx => S.analysis.segments[idx]).filter(Boolean), null);
       } else {
         const f = S.tree?.groups?.[gi]?.features?.[fi];
         showMarker(f ? featureBox(f) : null);
       }
     };
     el.onpointerleave = () => {
-      setHoveredSeg(null);
+      setHoveredSegs([]);
       if (!S.selectedSegId) showMarker(null);
     };
     el.onclick = () => {
@@ -898,7 +937,7 @@ function render(){
       if (segIds.length) {
         selectSegment(S.analysis.segments[segIds[0]]?.id || null, { focusChat: true });
       } else {
-        S.selectedSegId = null; S.selectedSegObj = null;
+        S.selectedSegId = null; S.selectedSegObj = null; S.selectedSegs = [];
         refreshSelectionVisuals(); renderInspector(); renderTreeSelectionOnly();
       }
     };
@@ -930,6 +969,7 @@ const NUMERIC = ['thickness','width','depth','radius','diameter','height',
 function renderInspector(){
   const el = $('#insp');
   const seg = S.selectedSegObj || getSeg(S.selectedSegId);
+  const grp = S.selectedGroupId ? getGroup(S.selectedGroupId) : null;
   const f = (S.sel && S.tree) ? S.tree.groups?.[S.sel.g]?.features?.[S.sel.f] : null;
   const g = (S.sel && S.tree) ? S.tree.groups?.[S.sel.g] : null;
 
@@ -943,9 +983,12 @@ function renderInspector(){
       <input id="seg-param-${esc(k)}" data-segk="${esc(k)}" value="${Number(v).toFixed(2)}" ${k === 'area_mm2' || k === 'elevation' ? 'readonly style="opacity:.65"' : ''}></div>
     `).join('');
 
+    const title = grp && grp.count > 1 ? grp.name : seg.name;
+    const sub = grp && grp.count > 1 ? `${grp.count} matching features` : (seg.subtitle || '');
+
     el.innerHTML = `
       <div class="verdictline">
-        <div><strong>${esc(seg.name)}</strong><br><span style="color:var(--fg-faint);font-size:10px">${esc(seg.subtitle || '')}</span></div>
+        <div><strong>${esc(title)}</strong><br><span style="color:var(--fg-faint);font-size:10px">${esc(sub)}</span></div>
         <button class="sm ghost" id="iSegClear" title="Clear selection">×</button>
       </div>
       <div class="body">${paramRows || '<span style="color:var(--fg-faint);font-size:11px">Use the chat bar below to extrude, offset, or cut features.</span>'}</div>
@@ -1276,7 +1319,8 @@ function notify(message){ $('#toast').textContent = message; $('#toast').classLi
 
 function clearActive(){
   S.partId = null; S.tree = null; S.vba = ''; S.checks = []; S.metrics = {}; S.verdict = '';
-  S.sel = null; S.dirty = false; S.hoveredSegId = null; S.selectedSegId = null; S.hoveredSegObj = null; S.selectedSegObj = null;
+  S.sel = null; S.dirty = false; S.hoveredSegId = null; S.selectedSegId = null;
+  S.hoveredGroupId = null; S.selectedGroupId = null; S.hoveredSegObj = null; S.selectedSegObj = null; S.selectedSegs = [];
   highlighter.clear(); renderInspector(); render();
 }
 
@@ -1323,7 +1367,7 @@ addEventListener('drop', e=>{
 $('#copy').onclick = async () => {
   if (!S.vba) return;
   await copyToClipboard(S.vba);
-  const btn = $('#copy'); const old = btn.textContent; btn.textContent = '✓ Copied';
+  const btn = $('#copy'); const old = btn.textContent; btn.textContent = 'Copied';
   setTimeout(()=>{ btn.textContent = old; }, 1200);
 };
 $('#dl').onclick = () => {
@@ -1393,23 +1437,46 @@ let layout = {};
 try { layout = JSON.parse(localStorage.getItem('cadgen.workspace.layout') || '{}') || {}; } catch (_) {}
 if (typeof layout !== 'object') layout = {};
 function saveLayout(){ try { localStorage.setItem('cadgen.workspace.layout',JSON.stringify(layout)); } catch (_) {} }
+
+function syncPanelButtons(){
+  const hideL = shell.classList.contains('hide-left') || shell.classList.contains('focus-mode');
+  const hideR = shell.classList.contains('hide-right') || shell.classList.contains('focus-mode');
+  $('#toggleLeft').setAttribute('aria-pressed', String(!hideL));
+  $('#toggleRight').setAttribute('aria-pressed', String(!hideR));
+  $('#focusMode').setAttribute('aria-pressed', String(shell.classList.contains('focus-mode')));
+  $('#focusMode').textContent = shell.classList.contains('focus-mode') ? 'Exit Focus' : 'Focus';
+}
+
+$('#toggleLeft').onclick = () => {
+  shell.classList.remove('focus-mode');
+  shell.classList.toggle('hide-left');
+  syncPanelButtons();
+};
+$('#toggleRight').onclick = () => {
+  shell.classList.remove('focus-mode');
+  shell.classList.toggle('hide-right');
+  syncPanelButtons();
+};
 function setFocus(value){
-  shell.classList.toggle('focus-mode',value);
-  $('#focusMode').setAttribute('aria-pressed',String(value));
-  $('#focusMode').textContent = value ? 'Exit Focus' : 'Focus';
-  layout.focus = value; saveLayout();
+  shell.classList.toggle('focus-mode', value);
+  if (value) { shell.classList.remove('hide-left', 'hide-right'); }
+  layout.focus = value; saveLayout(); syncPanelButtons();
 }
 $('#focusMode').onclick = () => setFocus(!shell.classList.contains('focus-mode'));
 
+// Automatically collapse Inspector on smaller windows (< 1050px) so 3D view stays spacious
+if (window.innerWidth < 1050) shell.classList.add('hide-right');
+if (window.innerWidth < 820) shell.classList.add('hide-left');
+
 function setInspectorWidth(value){
-  const maxWidth = Math.max(300, Math.min(820, innerWidth - 520));
-  const width = Math.min(maxWidth, Math.max(300, Number(value) || 340));
+  const maxWidth = Math.max(280, Math.min(760, innerWidth - 480));
+  const width = Math.min(maxWidth, Math.max(280, Number(value) || 308));
   const codeView = shell.classList.contains('code-view');
   shell.style.setProperty(codeView ? '--code-width' : '--inspector-width', width + 'px');
   $('#inspectorResize').setAttribute('aria-valuenow', String(width));
   if (codeView) layout.codeWidth = width; else layout.width = width;
 }
-setInspectorWidth(layout.width); setFocus(layout.focus === true);
+setInspectorWidth(layout.width); setFocus(layout.focus === true); syncPanelButtons();
 
 const separator = $('#inspectorResize');
 separator.addEventListener('pointerdown',event => {
@@ -1445,6 +1512,7 @@ const commands = [
   {label:'Download Edited STL',detail:'Export binary STL',enabled:() => !!mesh,run:downloadCurrentSTL},
   {label:'Undo edit',detail:'Ctrl+Z',enabled:() => S.undoStack.length > 0,run:applyUndo},
   {label:'Redo edit',detail:'Ctrl+Y',enabled:() => S.redoStack.length > 0,run:applyRedo},
+  {label:'Toggle CAD Edges',detail:'Crease edge lines',enabled:() => !!mesh,run:() => $('#edgesToggle').click()},
   {label:'Toggle X-Ray view',detail:'See inner layers through walls',enabled:() => !!mesh,run:() => $('#xrayToggle').click()},
   {label:'Feature pick mode',detail:'Select grouped CAD features',run:() => setPickMode('feature')},
   {label:'Surface pick mode',detail:'Select individual faces',run:() => setPickMode('surface')},
@@ -1452,14 +1520,16 @@ const commands = [
   ...[['iso','Isometric'],['front','Front'],['top','Top'],['right','Right']].map(([v,l]) => ({label:l+' view',detail:'Camera',enabled:() => !!mesh,run:() => { $('#cameraView').value=v; $('#cameraView').onchange(); }})),
   {label:'Toggle wireframe',detail:'Viewer',enabled:() => !!mesh,run:() => $('#wire').click()},
   {label:'Toggle grid',detail:'Viewer',enabled:() => !!mesh,run:() => $('#gridToggle').click()},
-  {label:'Toggle focus mode',detail:'Hide sidebars',run:() => $('#focusMode').click()},
+  {label:'Toggle Overview panel',detail:'Left sidebar',run:() => $('#toggleLeft').click()},
+  {label:'Toggle Inspector panel',detail:'Right sidebar',run:() => $('#toggleRight').click()},
+  {label:'Toggle focus mode',detail:'Hide both sidebars',run:() => $('#focusMode').click()},
   {label:'Download VBA',detail:'Inventor macro',enabled:() => !$('#dl').disabled,run:() => $('#dl').click()},
 ];
 
 function renderCommands(){
   const term = $('#commandSearch').value.toLowerCase().trim();
   const found = commands.filter(c => (c.label+' '+c.detail).toLowerCase().includes(term));
-  $('#commandResults').innerHTML = found.map(c => `<button class="command-result" ${c.enabled && !c.enabled() ? 'disabled' : ''} data-command="${commands.indexOf(c)}"><span>${esc(c.label)}<small>${esc(c.detail)}</small></span><span>↗</span></button>`).join('') || '<p class="empty">No matching commands.</p>';
+  $('#commandResults').innerHTML = found.map(c => `<button class="command-result" ${c.enabled && !c.enabled() ? 'disabled' : ''} data-command="${commands.indexOf(c)}"><span>${esc(c.label)}<small>${esc(c.detail)}</small></span><span>Run</span></button>`).join('') || '<p class="empty">No matching commands.</p>';
   $('#commandResults').querySelectorAll('button').forEach(b => b.onclick = () => {palette.close(); commands[+b.dataset.command].run();});
 }
 function openCommands(){

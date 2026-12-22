@@ -924,7 +924,107 @@ export function segmentSTLFeatures(topo, serverTree = null) {
   });
 
   const treeLinks = linkTreeToSegments(segments, serverTree, axisIndex, topo);
-  return { axisIndex, otherAxes: other, segments, faceToSegment, treeLinks, maxOuterRadius };
+  const overviewGroups = buildOverviewGroups(segments);
+  return { axisIndex, otherAxes: other, segments, overviewGroups, faceToSegment, treeLinks, maxOuterRadius };
+}
+
+/**
+ * Group repetitive small holes/surfaces into clean CAD pattern entries for the
+ * Overview list while keeping every individual segment clickable in 3D.
+ */
+export function buildOverviewGroups(segments) {
+  if (!segments || segments.length <= 10) {
+    return segments.map((s) => ({
+      id: s.id,
+      name: s.name,
+      subtitle: s.subtitle || s.kind,
+      color: s.color,
+      dimText: s.cylFit ? `Dia ${s.cylFit.diameter.toFixed(1)} mm` : s.isPlane && s.editableParams?.elevation != null ? `Z ${s.editableParams.elevation.toFixed(1)} mm` : `${Math.round(s.area)} mm²`,
+      segIds: [s.id],
+      segIndices: [s.index],
+      primarySeg: s,
+      count: 1,
+    }));
+  }
+
+  const buckets = new Map();
+  const singletons = [];
+  for (const s of segments) {
+    if (s.kind === 'hole' && s.cylFit) {
+      const key = `hole_${Math.round(s.cylFit.diameter * 2) / 2}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(s);
+    } else if (s.kind === 'boss' && s.cylFit) {
+      const key = `boss_${Math.round(s.cylFit.diameter * 2) / 2}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(s);
+    } else if (s.kind === 'surface' || s.kind === 'chamfer_fillet' || s.kind === 'side_face' || s.kind === 'slot_wall') {
+      const key = `surf_${s.kind}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(s);
+    } else {
+      singletons.push(s);
+    }
+  }
+
+  const groups = [];
+  for (const s of singletons) {
+    groups.push({
+      id: s.id,
+      name: s.name,
+      subtitle: s.subtitle || s.kind,
+      color: s.color,
+      dimText: s.cylFit ? `Dia ${s.cylFit.diameter.toFixed(1)} mm` : s.isPlane && s.editableParams?.elevation != null ? `Z ${s.editableParams.elevation.toFixed(1)} mm` : `${Math.round(s.area)} mm²`,
+      segIds: [s.id],
+      segIndices: [s.index],
+      primarySeg: s,
+      count: 1,
+    });
+  }
+
+  for (const [key, list] of buckets.entries()) {
+    if (list.length <= 2) {
+      for (const s of list) {
+        groups.push({
+          id: s.id,
+          name: s.name,
+          subtitle: s.subtitle || s.kind,
+          color: s.color,
+          dimText: s.cylFit ? `Dia ${s.cylFit.diameter.toFixed(1)} mm` : `${Math.round(s.area)} mm²`,
+          segIds: [s.id],
+          segIndices: [s.index],
+          primarySeg: s,
+          count: 1,
+        });
+      }
+    } else {
+      const first = list[0];
+      const isHole = first.kind === 'hole';
+      const isBoss = first.kind === 'boss';
+      const label = isHole
+        ? `Hole Pattern (${list.length}x)`
+        : isBoss
+        ? `Boss Pattern (${list.length}x)`
+        : first.kind === 'chamfer_fillet'
+        ? `Fillets / Blends (${list.length}x)`
+        : first.kind === 'slot_wall'
+        ? `Cavity Walls (${list.length}x)`
+        : `Detail Surfaces (${list.length}x)`;
+      const dimText = first.cylFit ? `Dia ${first.cylFit.diameter.toFixed(1)} mm` : `${list.length} items`;
+      groups.push({
+        id: `grp_${key}`,
+        name: label,
+        subtitle: `Hover to preview all ${list.length} · Click 3D for single`,
+        color: first.color,
+        dimText,
+        segIds: list.map((x) => x.id),
+        segIndices: list.map((x) => x.index),
+        primarySeg: first,
+        count: list.length,
+      });
+    }
+  }
+  return groups;
 }
 
 function round2(v) {
