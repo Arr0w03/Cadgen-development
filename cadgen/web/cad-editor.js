@@ -123,11 +123,21 @@ export function parseLocalChatCommand(rawText, seg, analysis) {
   const lower = text.toLowerCase();
   if (!text) return { ok: false, error: 'Enter an edit instruction.' };
 
-  // Workspace/history actions
+  // Workspace/history & query actions
   if (/^(undo|revert)\b/.test(lower)) return { ok: true, clientAction: 'undo', operations: [], reply: 'Undid last edit.' };
   if (/^redo\b/.test(lower)) return { ok: true, clientAction: 'redo', operations: [], reply: 'Redid edit.' };
   if (/^(reset|restore original)\b/.test(lower)) return { ok: true, clientAction: 'reset', operations: [], reply: 'Reset mesh to original STL.' };
   if (/\b(export|download)\s+(stl|mesh)\b/.test(lower)) return { ok: true, clientAction: 'export_stl', operations: [], reply: 'Exporting current edited STL…' };
+  if (/\b(x-?ray|wireframe|fit\s*view)\b/.test(lower)) {
+    const act = /\bx-?ray\b/.test(lower) ? 'toggle_xray' : /\bwireframe\b/.test(lower) ? 'toggle_wire' : 'fit_view';
+    return { ok: true, clientAction: act, operations: [], reply: 'Updated viewer display.' };
+  }
+  if (/^(select|pick|focus)\b/.test(lower)) {
+    return { ok: true, clientAction: 'select_by_name', query: lower.replace(/^(select|pick|focus)\s+/, ''), operations: [] };
+  }
+  if (/\b(measure|dimensions?|what\s+is\s+the\s+size|how\s+big)\b/.test(lower) && !nums.length) {
+    return { ok: true, clientAction: 'measure', operations: [] };
+  }
 
   const axisIdx = analysis?.axisIndex ?? 2;
   const nums = numList(lower);
@@ -666,45 +676,67 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
 
       if (op.op === 'add_hole') {
         const r = op.diameter / 2;
+        let holeAx = ax;
+        if (seg && seg.isPlane) {
+          const an = seg.avgNormal.map(Math.abs);
+          holeAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+        }
+        const holeOther = [0, 1, 2].filter((k) => k !== holeAx);
         const c3 = [0, 0, 0];
-        c3[other[0]] = op.u ?? 0;
-        c3[other[1]] = op.v ?? 0;
-        c3[ax] = 0.5 * (bMin[ax] + bMax[ax]);
-        const h = partHeight + Math.max(4, span * 0.2);
+        c3[holeOther[0]] = op.u ?? (seg ? seg.center[holeOther[0]] : 0);
+        c3[holeOther[1]] = op.v ?? (seg ? seg.center[holeOther[1]] : 0);
+        c3[holeAx] = 0.5 * (bMin[holeAx] + bMax[holeAx]);
+        const h = (bMax[holeAx] - bMin[holeAx]) + Math.max(4, span * 0.2);
         try {
-          activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, h, r, ax, c3), true);
+          activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, h, r, holeAx, c3), true);
         } catch (_) {
-          const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, h, 48), ax, c3);
+          const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, h, 48), holeAx, c3);
           activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, true);
           toolGeo.dispose();
         }
-        summaryLines.push(`Cut Ø ${op.diameter.toFixed(2)} mm through-hole at (${c3[other[0]].toFixed(1)}, ${c3[other[1]].toFixed(1)})`);
+        summaryLines.push(`Cut Ø ${op.diameter.toFixed(2)} mm through-hole at (${c3[holeOther[0]].toFixed(1)}, ${c3[holeOther[1]].toFixed(1)})`);
       } else if (op.op === 'add_boss') {
         const r = op.diameter / 2;
         const h = op.height;
+        let bossAx = ax;
+        let dirSign = 1;
+        if (seg && seg.isPlane) {
+          const an = seg.avgNormal.map(Math.abs);
+          bossAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+          dirSign = seg.avgNormal[bossAx] >= 0 ? 1 : -1;
+        }
+        const bossOther = [0, 1, 2].filter((k) => k !== bossAx);
         const c3 = [0, 0, 0];
-        c3[other[0]] = seg ? seg.center[other[0]] : 0;
-        c3[other[1]] = seg ? seg.center[other[1]] : 0;
-        const zTop = seg ? seg.bounds[1][ax] : bMax[ax];
-        c3[ax] = zTop + h * 0.5 - 0.1;
+        c3[bossOther[0]] = seg ? seg.center[bossOther[0]] : 0;
+        c3[bossOther[1]] = seg ? seg.center[bossOther[1]] : 0;
+        const facePos = seg ? (dirSign > 0 ? seg.bounds[1][bossAx] : seg.bounds[0][bossAx]) : bMax[bossAx];
+        c3[bossAx] = facePos + dirSign * (h * 0.5 - 0.1);
         try {
-          activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, h + 0.2, r, ax, c3), false);
+          activeGeo = await runManifoldBoolean(activeTopo, (w) => orientManifoldCylinder(w, h + 0.2, r, bossAx, c3), false);
         } catch (_) {
-          const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, h + 0.2, 48), ax, c3);
+          const toolGeo = orientGeometryToAxis(new THREE.CylinderGeometry(r, r, h + 0.2, 48), bossAx, c3);
           activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, false);
           toolGeo.dispose();
         }
         summaryLines.push(`Added Ø ${op.diameter.toFixed(2)} mm boss (height ${h.toFixed(2)} mm)`);
       } else if (op.op === 'cut_pocket') {
+        let pAx = ax;
+        let dirSign = 1;
+        if (seg && seg.isPlane) {
+          const an = seg.avgNormal.map(Math.abs);
+          pAx = an[0] > an[1] && an[0] > an[2] ? 0 : an[1] > an[2] ? 1 : 2;
+          dirSign = seg.avgNormal[pAx] >= 0 ? 1 : -1;
+        }
+        const pOther = [0, 1, 2].filter((k) => k !== pAx);
         const dims = [1, 1, 1];
-        dims[other[0]] = op.width;
-        dims[other[1]] = op.depth2d;
-        dims[ax] = op.cutDepth + 0.4;
+        dims[pOther[0]] = op.width;
+        dims[pOther[1]] = op.depth2d;
+        dims[pAx] = op.cutDepth + 0.4;
         const c3 = [0, 0, 0];
-        c3[other[0]] = seg ? seg.center[other[0]] : 0;
-        c3[other[1]] = seg ? seg.center[other[1]] : 0;
-        const zTop = seg ? seg.bounds[1][ax] : bMax[ax];
-        c3[ax] = zTop - op.cutDepth * 0.5 + 0.1;
+        c3[pOther[0]] = seg ? seg.center[pOther[0]] : 0;
+        c3[pOther[1]] = seg ? seg.center[pOther[1]] : 0;
+        const facePos = seg ? (dirSign > 0 ? seg.bounds[1][pAx] : seg.bounds[0][pAx]) : bMax[pAx];
+        c3[pAx] = facePos - dirSign * (op.cutDepth * 0.5 - 0.1);
         try {
           activeGeo = await runManifoldBoolean(activeTopo, (w) => w.Manifold.cube(dims, true).translate(c3), true);
         } catch (_) {
@@ -717,11 +749,19 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
       } else if (op.op === 'remove_feature') {
         const target = seg;
         if (!target || !target.cylFit) {
-          return { ok: false, error: 'Select a bore, hole, or boss to remove/fill via boolean.' };
+          return { ok: false, error: 'Select a bore, inner layer, hole, or boss to remove/fill via boolean.' };
         }
         const c = target.cylFit;
         const isHole = c.facing < 0;
-        const r = c.radius + (isHole ? 0.15 : 0.25);
+        // For splined/non-circular inner bores, find max radial extent so plug fills all teeth
+        let maxR = c.radius;
+        for (const vid of target.vertIds) {
+          const du = activeTopo.vertCoords[vid * 3 + c.other[0]] - c.cx;
+          const dv = activeTopo.vertCoords[vid * 3 + c.other[1]] - c.cy;
+          const rr = Math.hypot(du, dv);
+          if (rr > maxR) maxR = rr;
+        }
+        const r = (isHole ? maxR + 0.25 : c.radius + 0.25);
         const h = c.length + (isHole ? -0.02 : 0.4);
         const c3 = [...c.center3];
         try {
@@ -731,7 +771,7 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
           activeGeo = runBvhCSGBoolean(activeGeo, toolGeo, !isHole);
           toolGeo.dispose();
         }
-        summaryLines.push(`${isHole ? 'Filled' : 'Removed'} ${target.name} (Ø ${c.diameter.toFixed(2)} mm)`);
+        summaryLines.push(`${isHole ? 'Filled' : 'Removed'} ${target.name} (Ø ${(r * 2).toFixed(2)} mm)`);
       }
     }
   }

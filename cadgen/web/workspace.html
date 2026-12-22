@@ -6,10 +6,10 @@
 <link rel="icon" type="image/png" href="/assets/cg-icon.png">
 <link rel="apple-touch-icon" href="/assets/cg-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CadGen — Interactive CAD Workspace</title>
+<title>CadGen — CAD Workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;550;600;650;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;550;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/workspace.css">
 </head>
 <body>
@@ -30,203 +30,197 @@
 </div>
 
 <header class="app-header">
-  <a class="brand-home" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" class="brand-icon" width="38" height="40" alt=""></a>
-  <span class="header-divider"></span>
-  <span class="workspace-title">Workspace</span>
-  <span class="session-label">Browser CAD Editor</span>
+  <div class="header-left">
+    <a class="brand-home" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" class="brand-icon" width="28" height="30" alt=""></a>
+    <span class="header-divider"></span>
+    <div class="header-doc">
+      <h1 id="hdrPart">Untitled workspace</h1>
+      <span id="connection" class="connection">Connecting</span>
+    </div>
+  </div>
+
   <div class="header-actions">
-    <button id="commands" class="command-trigger" aria-haspopup="dialog">Search commands <kbd>Ctrl K</kbd></button>
-    <span id="connection" class="connection">Connecting</span>
-    <button id="hdrDlStl" class="sm" disabled title="Export edited 3D mesh as binary STL">Export STL ↓</button>
-    <button class="primary" data-upload><span aria-hidden="true">＋</span> Import STL</button>
+    <div class="pill-group" role="group" aria-label="Edit history">
+      <button id="undoBtn" class="sm ghost" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button id="redoBtn" class="sm ghost" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+      <button id="resetMeshBtn" class="sm ghost" disabled title="Reset to original STL">Reset</button>
+    </div>
+    <button id="commands" class="command-trigger" aria-haspopup="dialog">Commands <kbd>⌘K</kbd></button>
+    <button id="focusMode" class="sm ghost" aria-pressed="false" title="Toggle focus mode">Focus</button>
+    <button class="primary import-pill" data-upload><span aria-hidden="true">＋</span> Import STL</button>
   </div>
   <input type="file" id="file" accept=".stl" multiple hidden>
 </header>
 
 <main class="app-shell">
-  <aside id="left" aria-label="Imported files">
-    <div class="sidebar-heading"><h2>Your parts</h2><span id="queueCount" class="count">0</span></div>
-    <label class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-      <input id="partSearch" type="search" placeholder="Find a part" aria-label="Find a part">
-    </label>
-    <div id="list"></div>
-    <div class="sidebar-samples">
-      <button id="sampleRingSide" class="sm sample-btn">◎ Load Ring STL</button>
-      <button id="sampleFlangeSide" class="sm sample-btn">◯ Load Collar STL</button>
-    </div>
-    <button class="import-tile" data-upload><span aria-hidden="true">＋</span> Add STL files</button>
-    <div class="sidebar-bottom">
-      <span class="small-cube" aria-hidden="true">◇</span>
-      <div><strong>Hover. Select. Edit.</strong><p>Pick any layer in 3D or overview, then edit via chat.</p></div>
-    </div>
+  <!-- Left: STL Overview + Parts -->
+  <aside id="left" aria-label="STL Overview and Parts">
+    <section class="side-section overview-section">
+      <div class="section-hdr">
+        <h2>STL Overview</h2>
+        <span id="overviewStats" class="meta-pill">—</span>
+      </div>
+      <div class="overview-kpis">
+        <div><span>Dimensions</span><strong id="overviewSize">—</strong></div>
+        <div><span>Fit</span><strong id="overviewFit">—</strong></div>
+      </div>
+      <div id="overviewLayers" class="overview-list" role="list" aria-label="Hoverable STL layers and features">
+        <div class="side-empty">Import an STL to inspect its layers.</div>
+      </div>
+    </section>
+
+    <section class="side-section parts-section">
+      <div class="section-hdr">
+        <h2>Parts</h2>
+        <span id="queueCount" class="count">0</span>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input id="partSearch" type="search" placeholder="Filter parts" aria-label="Find a part">
+      </label>
+      <div id="list"></div>
+      <div class="sample-row">
+        <button id="sampleRingSide" class="sm ghost">Ring STL</button>
+        <button id="sampleFlangeSide" class="sm ghost">Collar STL</button>
+        <button class="sm ghost" data-upload>＋ Add</button>
+      </div>
+    </section>
   </aside>
 
-  <section id="mid" aria-label="Model workspace">
-    <div class="document-bar">
-      <div>
-        <span class="document-label">Current part</span>
-        <h1 id="hdrPart">Untitled workspace</h1>
-      </div>
-      <div class="document-actions">
-        <button id="undoBtn" class="sm" disabled title="Undo last geometry edit (Ctrl+Z)">↶ Undo</button>
-        <button id="redoBtn" class="sm" disabled title="Redo edit (Ctrl+Y)">↷ Redo</button>
-        <button id="resetMeshBtn" class="sm" disabled title="Restore original imported STL">Reset</button>
-        <button id="focusMode" class="sm" aria-pressed="false">Focus view</button>
-        <span class="file-type">STL</span>
-      </div>
-    </div>
-
-    <div class="part-overview" aria-label="Part overview">
-      <div><span>Source dimensions</span><strong id="overviewSize">—</strong></div>
-      <div><span>Detected layers &amp; features</span><strong id="overviewFeatures">—</strong></div>
-      <div><span>Selected part</span><strong id="overviewSelected">None (hover to inspect)</strong></div>
-      <div><span>Estimated shape fit</span><strong id="overviewFit">—</strong></div>
-    </div>
-
-    <div id="overviewLayersWrap" class="overview-layers-wrap" hidden>
-      <span class="overview-layers-label" title="Hover any feature to highlight it in the 3D drawing; click to select &amp; edit in chat">STL Overview</span>
-      <div id="overviewLayers" class="overview-layers" role="list" aria-label="Interactive STL overview layers"></div>
-    </div>
-
+  <!-- Center: Full-height 3D Viewport + Sleek Floating-style Chat Bar -->
+  <section id="mid" aria-label="3D Drawing and Chat Editor">
     <div class="canvas-shell">
-      <div class="viewer-toolbar">
-        <span class="source-label"><span aria-hidden="true">◇</span> Interactive 3D Drawing <small id="editBadge" class="edit-badge" hidden>Edited</small></span>
-        <div class="viewer-controls">
-          <label class="camera-select">
-            <span class="sr-only">Camera view</span>
-            <select id="cameraView" disabled>
-              <option value="iso">Isometric</option>
+      <div id="view">
+        <!-- Floating Apple-style HUD controls inside viewport -->
+        <div class="hud-top">
+          <div id="viewNote" class="hud-pill dim-pill" hidden></div>
+          <div class="hud-pill viewer-pill" role="toolbar" aria-label="Viewport controls">
+            <select id="cameraView" disabled aria-label="Camera view">
+              <option value="iso">Iso</option>
               <option value="front">Front</option>
               <option value="top">Top</option>
               <option value="right">Right</option>
             </select>
-          </label>
-          <button id="xrayToggle" class="sm" aria-pressed="false" disabled title="Translucent X-ray view to inspect inner layers">X-Ray</button>
-          <button id="gridToggle" class="sm" aria-pressed="true" disabled>Grid</button>
-          <button id="fit" class="sm" title="Fit model to view" disabled>Fit view</button>
-          <button id="wire" class="sm" aria-pressed="false" disabled>Wireframe</button>
-          <button id="rotate" class="sm" aria-pressed="false" disabled>Auto rotate</button>
-        </div>
-      </div>
-
-      <div id="view">
-        <div id="viewEmpty">
-          <div class="welcome-art"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="A wireframe mesh becoming a silver mechanical part"></div>
-          <h2>A new dimension<br><span>for your next part.</span></h2>
-          <p>Hover any layer in the STL overview or 3D drawing to select it,<br>then edit dimensions, holes, and geometry right in the chat box.</p>
-          <div class="empty-actions">
-            <button class="primary" data-upload>Import your first STL <span aria-hidden="true">↗</span></button>
-            <button id="sample" class="sample-link">Try sample ring STL <span aria-hidden="true">→</span></button>
-            <button id="sampleFlange" class="sample-link">Try collar STL <span aria-hidden="true">→</span></button>
+            <span class="sep"></span>
+            <button id="xrayToggle" class="hud-btn" aria-pressed="false" disabled title="See inner layers through walls">X-Ray</button>
+            <button id="wire" class="hud-btn" aria-pressed="false" disabled>Wire</button>
+            <button id="gridToggle" class="hud-btn" aria-pressed="true" disabled>Grid</button>
+            <button id="fit" class="hud-btn" disabled>Fit</button>
+            <button id="rotate" class="hud-btn" aria-pressed="false" disabled>Spin</button>
           </div>
-          <span class="drop-hint">or drop .stl files anywhere · multiple files supported</span>
+          <div class="hud-pill pick-pill" role="group" aria-label="Selection granularity">
+            <button id="pickFeature" class="hud-btn active" aria-pressed="true" title="Select grouped CAD features (e.g. entire inner ring)">Feature</button>
+            <button id="pickSurface" class="hud-btn" aria-pressed="false" title="Select individual mesh surfaces/facets">Surface</button>
+          </div>
         </div>
-        <div id="drop">Release to import your STL files</div>
-        <div id="viewNote"></div>
+
+        <div id="viewEmpty">
+          <div class="welcome-art"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="Wireframe mesh becoming a solid metal part"></div>
+          <h2>A new dimension<br><span>for your next part.</span></h2>
+          <p>Hover any feature in the overview or 3D model to highlight it.<br>Click to select, then edit geometry directly with chat.</p>
+          <div class="empty-actions">
+            <button class="primary" data-upload>Import STL <span aria-hidden="true">↗</span></button>
+            <button id="sample" class="sample-link">Try Ring STL →</button>
+            <button id="sampleFlange" class="sample-link">Try Collar STL →</button>
+          </div>
+          <span class="drop-hint">or drop .stl files anywhere</span>
+        </div>
+
+        <div id="drop">Release to import STL</div>
         <div id="hoverTooltip" class="hover-tooltip" hidden></div>
         <div id="selectedHud" class="selected-hud" hidden></div>
         <div id="stages" aria-live="polite"></div>
-        <div class="orbit-hint">Hover features to inspect <span>·</span> Click to select &amp; edit <span>·</span> Drag to orbit <span>·</span> Scroll to zoom</div>
+        <div class="orbit-hint">Hover to highlight <span>·</span> Click to select <span>·</span> Drag to orbit <span>·</span> Scroll to zoom</div>
       </div>
     </div>
 
+    <!-- Sleek, uncluttered Chat-to-Edit Composer -->
     <section id="chatDock" class="chat-dock" aria-label="CAD Chat Editor">
-      <div class="chat-header">
-        <div class="chat-title-row">
+      <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
+      <div class="chat-bar-top">
+        <div class="chat-target-wrap">
           <span class="chat-spark" aria-hidden="true">✦</span>
-          <strong>CAD Chat Editor</strong>
-          <span id="chatTargetPill" class="chat-target-pill">Whole Part</span>
-          <button id="chatClearTarget" class="chat-clear-target" hidden title="Clear selected part target">×</button>
+          <span id="chatTargetPill" class="chat-target-pill">No STL loaded</span>
+          <button id="chatClearTarget" class="chat-clear-target" hidden title="Clear selected part">×</button>
         </div>
-        <div class="chat-header-actions">
-          <span id="chatHintText" class="chat-hint-text">Hover or click any layer in the overview or 3D model to target it</span>
-          <button id="chatToggleBtn" class="sm" aria-expanded="true" title="Collapse or expand chat editor">Hide</button>
-        </div>
-      </div>
-      <div id="chatBody" class="chat-body">
         <div id="chatChips" class="chat-chips" aria-label="Quick edit suggestions"></div>
-        <div id="chatLog" class="chat-log" aria-live="polite">
-          <div class="chat-msg assistant">
-            <span class="msg-badge">CAD Engine</span>
-            <p>Load an STL (or click <strong>Try sample ring STL</strong>), hover over the <strong>STL Overview</strong> or directly on the 3D drawing to highlight any layer (like the <em>Inner Layer</em>), click to lock it, and type an edit below.</p>
-          </div>
-        </div>
-        <form id="chatForm" class="chat-form">
-          <input id="chatInput" type="text" placeholder="Select a feature or ask: e.g. 'set inner diameter to 14 mm', 'extrude +4 mm', 'cut 8 mm hole'…" autocomplete="off" disabled>
-          <button id="chatSend" type="submit" class="primary sm" disabled>Apply Edit ↵</button>
-        </form>
+        <button id="chatHistoryBtn" class="sm ghost chat-hist-btn" hidden>History</button>
       </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Import an STL or click Try Ring STL to edit…" autocomplete="off" disabled>
+        <button id="chatSend" type="submit" class="primary sm" disabled>Apply ↵</button>
+      </form>
     </section>
 
     <div class="workspace-status">
-      <span id="geoMeta" role="status">Ready when you are</span>
+      <span id="geoMeta" role="status">Ready</span>
       <span class="units">Millimeters</span>
     </div>
   </section>
 
-  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="1000" aria-valuenow="400" tabindex="0"></div>
+  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="820" aria-valuenow="340" tabindex="0"></div>
 
-  <aside id="right" aria-label="Reconstruction inspector">
-    <div class="inspector-heading"><h2>Inspector &amp; Layers</h2><span class="subtle-dot" aria-hidden="true"></span></div>
-    <div class="inspector-tabs" role="tablist" aria-label="Reconstruction results">
-      <button role="tab" id="features-tab" aria-controls="features-panel" aria-selected="true" tabindex="0">Features</button>
-      <button role="tab" id="quality-tab" aria-controls="quality-panel" aria-selected="false" tabindex="-1">Quality</button>
-      <button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">Code</button>
+  <!-- Right: Clean Inspector -->
+  <aside id="right" aria-label="Inspector">
+    <div class="inspector-top">
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector views">
+        <button role="tab" id="features-tab" aria-controls="features-panel" aria-selected="true" tabindex="0">Inspector</button>
+        <button role="tab" id="quality-tab" aria-controls="quality-panel" aria-selected="false" tabindex="-1">Quality</button>
+        <button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">VBA Code</button>
+      </div>
     </div>
 
     <section id="features-panel" class="inspector-panel" role="tabpanel" aria-labelledby="features-tab">
-      <div id="segWrap">
-        <div class="panel-summary"><span>STL Geometry Layers</span><span id="segMeta"></span></div>
-        <div id="segTree"></div>
-      </div>
+      <div id="insp" class="selected-inspector"></div>
       <div id="treeWrap">
-        <div class="panel-summary"><span>Parametric feature tree</span><span id="treeMeta"></span></div>
+        <div class="panel-summary"><span>CAD Feature Tree</span><span id="treeMeta"></span></div>
         <div id="tree"></div>
       </div>
-      <div id="insp"></div>
     </section>
 
     <section id="quality-panel" class="inspector-panel" role="tabpanel" aria-labelledby="quality-tab" hidden>
-      <div id="qualityEmpty" class="inspector-empty"><span aria-hidden="true">◎</span><h3>Confidence, with context.</h3><p>Geometry checks will appear here after server reconstruction.</p></div>
+      <div id="qualityEmpty" class="inspector-empty"><span aria-hidden="true">◎</span><h3>Reconstruction Audit</h3><p>Quality checks appear here when connected to the reconstruction server.</p></div>
       <div id="metricsHud" class="metrics-hud"></div>
-      <div class="validation-scope"><strong>Estimated reconstruction</strong><p>These checks evaluate the internal feature model. Native Inventor geometry has not been independently verified here.</p></div>
-      <div class="quality-actions"><button id="btnCheck" disabled>Validate features</button><button id="btnRefine" disabled>Refine result</button></div>
-      <p class="quality-note">Scores compare the reconstructed geometry with your mesh. Review them before using a part.</p>
+      <div class="validation-scope" hidden><strong>Estimated reconstruction</strong><p>Evaluates the internal feature tree against the source STL.</p></div>
+      <div class="quality-actions"><button id="btnCheck" class="sm" disabled>Validate</button><button id="btnRefine" class="sm" disabled>Refine</button></div>
     </section>
 
     <section id="code-panel" class="inspector-panel" role="tabpanel" aria-labelledby="code-tab" hidden>
       <div class="editor-toolbar">
-        <div class="editor-file"><span class="file-symbol" aria-hidden="true">{ }</span><div><strong id="codeFilename">Inventor macro</strong><span id="codeMeta">VBA · Read only</span></div></div>
-        <button id="expandCode" class="sm" aria-pressed="false">Expand</button>
-      </div>
-      <div class="editor-options">
-        <div class="font-controls" aria-label="Code font size"><button id="codeSmaller" aria-label="Decrease code font size">A−</button><span id="codeFontSize">13</span><button id="codeLarger" aria-label="Increase code font size">A+</button></div>
-        <button id="wrapCode" class="sm" aria-pressed="true">Wrap lines</button>
-        <button id="copy" class="sm" disabled>Copy code</button>
+        <div class="editor-file"><strong id="codeFilename">Inventor macro</strong><span id="codeMeta">VBA</span></div>
+        <div class="editor-btns">
+          <button id="codeSmaller" class="sm ghost" aria-label="Decrease font">A−</button>
+          <span id="codeFontSize" class="font-sz">12</span>
+          <button id="codeLarger" class="sm ghost" aria-label="Increase font">A+</button>
+          <button id="wrapCode" class="sm ghost" aria-pressed="true">Wrap</button>
+          <button id="copy" class="sm ghost" disabled>Copy</button>
+          <button id="expandCode" class="sm ghost" aria-pressed="false">Expand</button>
+        </div>
       </div>
       <div id="code" class="code-editor wrap-lines" tabindex="0" role="region" aria-label="Generated VBA source code"></div>
-      <div class="editor-status"><span>Visual Basic · Read only</span><span id="codeState">Waiting for a part</span></div>
+      <div class="editor-status"><span>Visual Basic</span><span id="codeState">Waiting</span></div>
     </section>
 
     <div class="export-panel">
-      <div><strong>Export &amp; Inventor</strong><p id="inventorStatus">Checking connection…</p></div>
-      <button id="dlStl" class="primary" disabled>Download Edited STL <span aria-hidden="true">↓</span></button>
-      <button id="dl" disabled>Download VBA <span aria-hidden="true">↓</span></button>
-      <button id="dlIpt" class="primary" style="display:none;" disabled>Download IPT <span aria-hidden="true">↓</span></button>
-      <div class="export-row">
-        <button id="reportDownload" class="sm" disabled>Review JSON ↓</button>
-        <button id="btnBuild" class="sm" disabled>Build in Inventor ↗</button>
+      <div class="export-grid">
+        <button id="dlStl" class="primary sm" disabled>Download STL ↓</button>
+        <button id="dl" class="sm" disabled>Download VBA ↓</button>
       </div>
+      <div class="export-sub">
+        <button id="dlIpt" class="sm ghost" style="display:none;" disabled>Download .ipt</button>
+        <button id="reportDownload" class="sm ghost" disabled>Review JSON</button>
+        <button id="btnBuild" class="sm ghost" disabled>Build in Inventor ↗</button>
+      </div>
+      <p id="inventorStatus" class="export-note">Checking connection…</p>
     </div>
   </aside>
 </main>
 
 <dialog id="commandPalette" aria-labelledby="commandTitle">
-  <div class="palette-heading"><h2 id="commandTitle">What would you like to do?</h2><button id="closeCommands" aria-label="Close commands">×</button></div>
-  <label class="command-search"><span class="sr-only">Search workspace commands</span><input id="commandSearch" type="search" placeholder="Search actions, views, and results…" autocomplete="off"></label>
+  <div class="palette-heading"><h2 id="commandTitle">Commands</h2><button id="closeCommands" aria-label="Close commands">×</button></div>
+  <label class="command-search"><span class="sr-only">Search commands</span><input id="commandSearch" type="search" placeholder="Type a command…" autocomplete="off"></label>
   <div id="commandResults"></div>
-  <div class="palette-footer">↑ ↓ to navigate <span>Enter to run</span><kbd>Esc</kbd> to close</div>
+  <div class="palette-footer">↑↓ navigate <span>↵ run</span><kbd>Esc</kbd> close</div>
 </dialog>
 
 <div id="toast" role="status"></div>

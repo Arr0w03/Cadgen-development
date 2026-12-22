@@ -385,7 +385,7 @@ export function segmentSTLFeatures(topo, serverTree = null) {
     }
   }
 
-  // Merge tiny sliver or zero-area patches into their smoothest neighbor
+  // Merge only genuine tiny/degenerate slivers (< minPatchArea) into a smoothly adjacent neighbor
   let totalArea = 0;
   for (let t = 0; t < numTris; t++) totalArea += triAreas[t];
   const minPatchArea = Math.max(0.25, totalArea * 0.0005);
@@ -400,11 +400,11 @@ export function segmentSTLFeatures(topo, serverTree = null) {
     for (let i = 0; i < p.length; i++) patchOfTri[p[i]] = idx;
   });
 
-  const isMajor = refinedPatches.map((p) => p.length >= 4 && patchArea(p) >= minPatchArea);
+  const isMajor = refinedPatches.map((p) => patchArea(p) >= minPatchArea);
   for (let pi = 0; pi < refinedPatches.length; pi++) {
     const p = refinedPatches[pi];
     if (isMajor[pi] || !p.length) continue;
-    let bestTarget = -1, bestAng = 999;
+    let bestTarget = -1, bestAng = 45;
     for (const t of p) {
       for (const nb of triNeighbors[t]) {
         const np = patchOfTri[nb.tri];
@@ -574,18 +574,72 @@ export function segmentSTLFeatures(topo, serverTree = null) {
     });
   }
 
-  // Merge co-axial cylindrical patches of the same hole/bore/wall split by cross-cuts
+  // Merge co-axial cylindrical patches AND multi-facet inner/outer spline or polygon loops
   const mergedSegments = [];
   const usedSeg = new Uint8Array(segments.length);
+
+  const combineGroup = (group) => {
+    const base = group[0];
+    if (group.length === 1) return base;
+    const trisList = [];
+    const vertSet = new Set();
+    let area = 0;
+    let cx = 0, cy = 0, cz = 0;
+    let nx = 0, ny = 0, nz = 0;
+    let radFacing = 0, rSum = 0;
+    const minB = [Infinity, Infinity, Infinity];
+    const maxB = [-Infinity, -Infinity, -Infinity];
+    let allCyl = true;
+    for (const s of group) {
+      if (!s.cylFit) allCyl = false;
+      for (let k = 0; k < s.triIndices.length; k++) trisList.push(s.triIndices[k]);
+      for (const vid of s.vertIds) vertSet.add(vid);
+      const a = Math.max(s.area, 1e-6);
+      area += a;
+      cx += s.center[0] * a; cy += s.center[1] * a; cz += s.center[2] * a;
+      nx += s.avgNormal[0] * a; ny += s.avgNormal[1] * a; nz += s.avgNormal[2] * a;
+      radFacing += s.radialFacing * a;
+      rSum += s.avgRadiusFromCenter * a;
+      for (let ax = 0; ax < 3; ax++) {
+        if (s.bounds[0][ax] < minB[ax]) minB[ax] = s.bounds[0][ax];
+        if (s.bounds[1][ax] > maxB[ax]) maxB[ax] = s.bounds[1][ax];
+      }
+    }
+    const nLen = Math.hypot(nx, ny, nz) || 1;
+    const out = {
+      ...base,
+      triIndices: new Int32Array(trisList),
+      vertIds: Array.from(vertSet),
+      bounds: [minB, maxB],
+      center: [cx / area, cy / area, cz / area],
+      area,
+      avgNormal: [nx / nLen, ny / nLen, nz / nLen],
+      radialFacing: radFacing / area,
+      avgRadiusFromCenter: rSum / area,
+      extents: [maxB[0] - minB[0], maxB[1] - minB[1], maxB[2] - minB[2]],
+      isPlane: false,
+      subPatches: group.map(g => ({ rawIdx: g.rawIdx, triIndices: g.triIndices, vertIds: g.vertIds, area: g.area, center: g.center })),
+    };
+    if (allCyl && base.cylFit) {
+      out.cylFit = {
+        ...base.cylFit,
+        length: maxB[base.cylFit.axis] - minB[base.cylFit.axis],
+        center3: [...base.cylFit.center3],
+      };
+      out.cylFit.center3[base.cylFit.axis] = 0.5 * (minB[base.cylFit.axis] + maxB[base.cylFit.axis]);
+    } else {
+      out.cylFit = null;
+    }
+    return out;
+  };
+
+  // 3A. Merge co-axial cylindrical patches
   for (let i = 0; i < segments.length; i++) {
     if (usedSeg[i]) continue;
     const base = segments[i];
+    const group = [base];
+    usedSeg[i] = 1;
     if (base.cylFit) {
-      const trisList = Array.from(base.triIndices);
-      const vertSet = new Set(base.vertIds);
-      let area = base.area;
-      const minB = [...base.bounds[0]];
-      const maxB = [...base.bounds[1]];
       for (let j = i + 1; j < segments.length; j++) {
         if (usedSeg[j]) continue;
         const cand = segments[j];
@@ -596,28 +650,85 @@ export function segmentSTLFeatures(topo, serverTree = null) {
         const rDiff = Math.abs(c1.radius - c2.radius);
         if (cDist < Math.max(0.5, c1.radius * 0.08) && rDiff < Math.max(0.35, c1.radius * 0.06)) {
           usedSeg[j] = 1;
-          for (let k = 0; k < cand.triIndices.length; k++) trisList.push(cand.triIndices[k]);
-          for (const vid of cand.vertIds) vertSet.add(vid);
-          area += cand.area;
-          for (let ax = 0; ax < 3; ax++) {
-            if (cand.bounds[0][ax] < minB[ax]) minB[ax] = cand.bounds[0][ax];
-            if (cand.bounds[1][ax] > maxB[ax]) maxB[ax] = cand.bounds[1][ax];
-          }
+          group.push(cand);
         }
       }
-      base.triIndices = new Int32Array(trisList);
-      base.vertIds = Array.from(vertSet);
-      base.area = area;
-      base.bounds = [minB, maxB];
-      base.extents = [maxB[0] - minB[0], maxB[1] - minB[1], maxB[2] - minB[2]];
-      base.cylFit.length = maxB[base.cylFit.axis] - minB[base.cylFit.axis];
-      base.cylFit.center3[base.cylFit.axis] = 0.5 * (minB[base.cylFit.axis] + maxB[base.cylFit.axis]);
     }
-    usedSeg[i] = 1;
-    mergedSegments.push(base);
+    mergedSegments.push(combineGroup(group));
   }
+
+  // 3B. Merge multi-facet spline/gear/polygonal loops (e.g. toothed inner bore or outer gear teeth)
+  // Build shared-vertex adjacency between segments to find connected non-cap facet rings
+  const segAdj = Array.from({ length: mergedSegments.length }, () => new Set());
+  const vertToSegs = new Map();
+  mergedSegments.forEach((s, si) => {
+    for (const vid of s.vertIds) {
+      let arr = vertToSegs.get(vid);
+      if (!arr) { arr = []; vertToSegs.set(vid, arr); }
+      arr.push(si);
+    }
+  });
+  for (const arr of vertToSegs.values()) {
+    if (arr.length >= 2 && arr.length <= 6) {
+      for (let a = 0; a < arr.length; a++) {
+        for (let b = a + 1; b < arr.length; b++) {
+          segAdj[arr[a]].add(arr[b]);
+          segAdj[arr[b]].add(arr[a]);
+        }
+      }
+    }
+  }
+
+  const maxCylOuter = mergedSegments
+    .filter(s => s.cylFit && s.cylFit.facing > 0.25)
+    .reduce((m, s) => Math.max(m, s.cylFit.radius), 0) ||
+    Math.max(topo.size.getComponent(other[0]), topo.size.getComponent(other[1])) * 0.5;
+
+  const isWallFacet = (s) => !s.cylFit && Math.abs(s.avgNormal[axisIndex]) < 0.78;
+  const visitedWall = new Uint8Array(mergedSegments.length);
+  const groupedSegments = [];
+
+  for (let i = 0; i < mergedSegments.length; i++) {
+    if (visitedWall[i]) continue;
+    const seed = mergedSegments[i];
+    if (!isWallFacet(seed)) {
+      visitedWall[i] = 1;
+      groupedSegments.push(seed);
+      continue;
+    }
+
+    // Flood-fill connected non-cap wall facets with matching axial span & radial orientation
+    const q = [i];
+    visitedWall[i] = 1;
+    const z0 = seed.bounds[0][axisIndex], z1 = seed.bounds[1][axisIndex];
+    const zTol = Math.max(1.0, (z1 - z0) * 0.25);
+    const isSeedInward = seed.radialFacing < 0;
+    for (let h = 0; h < q.length; h++) {
+      const cur = q[h];
+      for (const nb of segAdj[cur]) {
+        if (visitedWall[nb]) continue;
+        const cs = mergedSegments[nb];
+        if (!isWallFacet(cs)) continue;
+        if ((cs.radialFacing < 0) !== isSeedInward) continue;
+        if (Math.abs(cs.bounds[0][axisIndex] - z0) > zTol || Math.abs(cs.bounds[1][axisIndex] - z1) > zTol) continue;
+        visitedWall[nb] = 1;
+        q.push(nb);
+      }
+    }
+
+    if (q.length >= 4) {
+      const grp = q.map(idx => mergedSegments[idx]);
+      const combined = combineGroup(grp);
+      combined.isSplineLoop = true;
+      combined.facetCount = q.length;
+      groupedSegments.push(combined);
+    } else {
+      for (const idx of q) groupedSegments.push(mergedSegments[idx]);
+    }
+  }
+
   segments.length = 0;
-  segments.push(...mergedSegments);
+  segments.push(...groupedSegments);
 
   // Pass 4: Assign semantic CAD roles & labels relative to whole part
   const cylOuters = segments.filter((s) => s.cylFit && s.cylFit.facing > 0.25);
@@ -736,12 +847,14 @@ export function segmentSTLFeatures(topo, serverTree = null) {
           area_mm2: round2(seg.area),
         };
       }
-    } else if (seg.radialFacing < -0.25 && axCenterDist < span * 0.35) {
+    } else if (seg.radialFacing < -0.25 && (axCenterDist < span * 0.35 || seg.isSplineLoop)) {
       innerIdx++;
       seg.kind = 'inner_layer';
       seg.name = innerIdx === 1 ? 'Inner Layer' : `Inner Layer ${innerIdx}`;
       const approxDia = seg.avgRadiusFromCenter * 2;
-      seg.subtitle = `Inner contour · ~Ø ${approxDia.toFixed(1)} mm`;
+      seg.subtitle = seg.isSplineLoop
+        ? `Inner spline / profile (${seg.facetCount} faces) · ~Ø ${approxDia.toFixed(1)} mm`
+        : `Inner contour · ~Ø ${approxDia.toFixed(1)} mm`;
       seg.priority = 1;
       seg.cylFit = {
         axis: axisIndex,
@@ -760,12 +873,14 @@ export function segmentSTLFeatures(topo, serverTree = null) {
         radius: round2(seg.avgRadiusFromCenter),
         height: round2(seg.extents[axisIndex]),
       };
-    } else if (seg.radialFacing > 0.25 && seg.avgRadiusFromCenter >= maxOuterRadius * 0.7) {
+    } else if (seg.radialFacing > 0.25 && (seg.avgRadiusFromCenter >= maxOuterRadius * 0.7 || seg.isSplineLoop)) {
       outerIdx++;
       seg.kind = 'outer_layer';
       seg.name = outerIdx === 1 ? 'Outer Layer' : `Outer Layer ${outerIdx}`;
       const approxDia = seg.avgRadiusFromCenter * 2;
-      seg.subtitle = `Outer contour · ~Ø ${approxDia.toFixed(1)} mm`;
+      seg.subtitle = seg.isSplineLoop
+        ? `Outer profile (${seg.facetCount} faces) · ~Ø ${approxDia.toFixed(1)} mm`
+        : `Outer contour · ~Ø ${approxDia.toFixed(1)} mm`;
       seg.priority = 3;
       seg.cylFit = {
         axis: axisIndex,
