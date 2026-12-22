@@ -25,6 +25,7 @@ STL Mesh ──▶ Canonical Frame ──▶ Feature Recognizers ──▶ IR Fe
 - **IR-First Design:** Recognizers and emitters are decoupled through [cadgen/core/ir.py](cadgen/core/ir.py). Inventor-specific API constraints are handled centrally in [cadgen/core/emit_vba.py](cadgen/core/emit_vba.py).
 - **Multi-Strategy Reconstruction:** Evaluates parametric strategies (e.g., plate, stack, revolved, lofted, and composite engines) and selects the highest-scoring reconstruction.
 - **Exact Planar Section Evaluation:** Uses exact planar sections in [cadgen/core/evaluate.py](cadgen/core/evaluate.py) for reliable IoU scoring rather than noisy ray-parity `mesh.contains` checks.
+- **Interactive Browser STL Segmentation & Chat-to-Edit:** [cadgen/web/cad-engine.js](cadgen/web/cad-engine.js) and [cadgen/web/cad-editor.js](cadgen/web/cad-editor.js) segment any uploaded STL into selectable features/layers (inner bore/layer, outer wall/flange, holes, bosses, faces, steps) using `three-mesh-bvh`, highlight hovered overview items directly in the 3D drawing with X-ray boundary overlays, and edit geometry live via chat using welded-vertex parametric deformation, `manifold-3d` WASM, and `three-bvh-csg`.
 - **Corpus Retrieval & Optional LLM Assist:** [cadgen/retrieve.py](cadgen/retrieve.py) and [cadgen/assist.py](cadgen/assist.py) retrieve high-scoring exemplars (`IoU >= 0.95`) and optionally propose reconstruction plans via [cadgen/llm.py](cadgen/llm.py) (Gemini / Groq / OpenRouter) while keeping all measurements strictly deterministic.
 
 ---
@@ -34,6 +35,7 @@ STL Mesh ──▶ Canonical Frame ──▶ Feature Recognizers ──▶ IR Fe
 | Path | Description |
 | :--- | :--- |
 | [cadgen/server.py](cadgen/server.py) | Flask API server and static web host (`:8000`) |
+| [cadgen/chat.py](cadgen/chat.py) | Natural-language CAD edit interpreter for `/api/chat` |
 | [cadgen/cli.py](cadgen/cli.py) | Single-part and batch STL processing CLI |
 | [cadgen/pipeline.py](cadgen/pipeline.py) | End-to-end reconstruction orchestration |
 | [cadgen/jobs.py](cadgen/jobs.py) | Threaded background job queue with Postgres persistence |
@@ -43,7 +45,7 @@ STL Mesh ──▶ Canonical Frame ──▶ Feature Recognizers ──▶ IR Fe
 | [cadgen/core/](cadgen/core/) | Geometry engines (`ir.py`, `recognize.py`, `evaluate.py`, `emit_vba.py`, `revolve.py`, `prismatic.py`, `loft_engine.py`, `refine.py`, `quality_gate.py`, etc.) |
 | [cadgen/extractors/](cadgen/extractors/) | Inventor `.ipt` feature extractors (`ipt_batch_extractor.py`, `extract_ipt_dataset.bas`) |
 | [cadgen/tools/](cadgen/tools/) | Dataset ingestion and synthetic CAD generation tools |
-| [cadgen/web/](cadgen/web/) | Interactive Three.js 3D CAD workspace (`index.html`, `workspace.html`, `workspace.js`, `vercel.json`) |
+| [cadgen/web/](cadgen/web/) | Interactive Three.js 3D CAD workspace (`workspace.html`, `workspace.js`, `cad-engine.js`, `cad-editor.js`, `vercel.json`) |
 | [cad_dataset/](cad_dataset/) | Structured CAD part metadata, feature trees, sketches, and signatures |
 | [tests/](tests/) | Pytest suite covering IR, VBA emission, feature graphs, patterns, constraints, and server endpoints |
 | [doc/product-architecture-and-roadmap.md](doc/product-architecture-and-roadmap.md) | Product architecture and roadmap notes |
@@ -101,6 +103,7 @@ docker run -p 8000:8000 cadgen
 | `/api/parts/<id>/stl` | `GET` | Raw STL mesh for the 3D viewer |
 | `/api/assist/status` | `GET` | Corpus exemplar count and configured LLM providers |
 | `/api/assist` | `POST` | Corpus-assisted / LLM-planned reconstruction |
+| `/api/chat` | `POST` | Natural-language CAD edit intent & VBA regeneration |
 | `/api/stats` | `GET` | Database rollup statistics |
 
 ---

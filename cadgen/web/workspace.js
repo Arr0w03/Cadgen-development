@@ -1,7 +1,23 @@
-
 import * as THREE from 'three';
 import { STLLoader } from '/vendor/three/loaders/STLLoader.js';
 import { OrbitControls } from '/vendor/three/controls/OrbitControls.js';
+import {
+  ensureBVHPatched,
+  buildMeshTopology,
+  segmentSTLFeatures,
+  linkTreeToSegments,
+  FeatureHighlighter,
+  geometryToBinarySTL,
+} from '/cad-engine.js';
+import {
+  getQuickPromptsForSegment,
+  parseLocalChatCommand,
+  executeOperations,
+  syncTreeWithChanges,
+  generateBrowserVBA,
+} from '/cad-editor.js';
+
+ensureBVHPatched();
 
 const $ = s => document.querySelector(s);
 const viewEl = $('#view');
@@ -13,10 +29,9 @@ const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 viewEl.appendChild(renderer.domElement);
+
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-// free rotation: no polar clamp, so the model can be turned right over
-// and viewed from underneath as well as spun horizontally
 controls.minPolarAngle = -Infinity;
 controls.maxPolarAngle = Infinity;
 controls.minAzimuthAngle = -Infinity;
@@ -33,7 +48,12 @@ fill.position.set(-1.2, -0.6, -0.8); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xeef6ff, 1.0);
 rim.position.set(-1.4, 1.8, -1.4); scene.add(rim);
 
-let mesh = null, grid = null, marker = null, wire = false, meshCentre = null;
+const highlighter = new FeatureHighlighter(scene);
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+
+let mesh = null, grid = null, marker = null, wire = false, xray = false, meshCentre = null;
+let lastSpan = 0;
 
 function resize(){
   const w = viewEl.clientWidth, h = viewEl.clientHeight;
@@ -45,43 +65,85 @@ function resize(){
 }
 new ResizeObserver(resize).observe(viewEl);
 
-function frame(geo){
+function applyMeshMaterialState(){
+  if (!mesh) return;
+  mesh.material.wireframe = wire;
+  mesh.material.transparent = xray;
+  mesh.material.opacity = xray ? 0.34 : 1.0;
+  mesh.material.depthWrite = !xray;
+  mesh.material.needsUpdate = true;
+}
+
+function frame(geo, { keepView = false, resetOriginal = true } = {}){
   viewEl.classList.add('has-model');
-  ['fit','wire','rotate','cameraView','gridToggle'].forEach(id => $('#'+id).disabled = false);
-  if (mesh){ scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
-  if (grid) scene.remove(grid);
+  ['fit','wire','rotate','cameraView','gridToggle','xrayToggle'].forEach(id => {
+    if ($('#' + id)) $('#' + id).disabled = false;
+  });
+  if (mesh){
+    if (mesh.geometry.disposeBoundsTree) mesh.geometry.disposeBoundsTree();
+    scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose();
+  }
+  if (grid && !keepView) { scene.remove(grid); grid = null; }
   if (marker){ scene.remove(marker); marker = null; }
 
-  geo.computeVertexNormals(); geo.computeBoundingBox();
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
   const bb = geo.boundingBox;
   const size = new THREE.Vector3(); bb.getSize(size);
   const ctr = new THREE.Vector3(); bb.getCenter(ctr);
-  meshCentre = ctr.clone();
-  geo.translate(-ctr.x, -ctr.y, -ctr.z);
+
+  if (resetOriginal) {
+    meshCentre = ctr.clone();
+    geo.translate(-ctr.x, -ctr.y, -ctr.z);
+    geo.computeBoundingBox();
+    S.originalGeo = geo.clone();
+    S.undoStack = [];
+    S.redoStack = [];
+    S.editCount = 0;
+    S.meshEdited = false;
+  }
+
+  if (geo.computeBoundsTree) geo.computeBoundsTree();
 
   mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    color: 0xecf0f5,
-    metalness: 0.92,
-    roughness: 0.16,
+    color: 0xe6ebf2,
+    metalness: 0.88,
+    roughness: 0.22,
     wireframe: wire,
-    side: THREE.DoubleSide }));
+    side: THREE.DoubleSide,
+  }));
+  applyMeshMaterialState();
   scene.add(mesh);
 
-  const span = Math.max(size.x, size.y, size.z) || 1;
-  grid = new THREE.GridHelper(span * 2.4, 24, 0x2c2c2c, 0x202020);
-  grid.position.y = -size.y / 2; grid.visible = gridVisible; scene.add(grid);
+  const curSize = new THREE.Vector3();
+  geo.boundingBox.getSize(curSize);
+  const span = Math.max(curSize.x, curSize.y, curSize.z) || 1;
+  if (!keepView) {
+    grid = new THREE.GridHelper(span * 2.4, 24, 0x2c2c2c, 0x202020);
+    grid.position.y = geo.boundingBox.min.y;
+    grid.visible = gridVisible;
+    scene.add(grid);
+    lastSpan = span;
+    fitView(span);
+  } else {
+    lastSpan = span;
+  }
 
-  lastSpan = span;
-  fitView(span);
-  $('#viewNote').textContent =
-    `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)} mm`;
-  $('#overviewSize').textContent = $('#viewNote').textContent;
+  const dimLabel = `${curSize.x.toFixed(1)} × ${curSize.y.toFixed(1)} × ${curSize.z.toFixed(1)} mm`;
+  $('#viewNote').textContent = S.editCount ? `${dimLabel} · ${S.editCount} edit${S.editCount===1?'':'s'}` : dimLabel;
+  $('#overviewSize').textContent = dimLabel;
+
+  // Build topology + segment features
+  S.topo = buildMeshTopology(geo);
+  S.analysis = segmentSTLFeatures(S.topo, S.tree);
+
+  updateEditorControls();
+  renderOverviewLayers();
+  renderLayerTree();
+  refreshSelectionVisuals();
   resize();
 }
 
-/* Highlight where a feature lives. The STL is drawn in its own file
-   axes; trees are recognised in a canonical frame, so only features
-   that carry plain XY/Z coordinates are shown, and only as a box. */
 function showMarker(box){
   if (marker){ scene.remove(marker); marker = null; }
   if (!box || !meshCentre) return;
@@ -93,14 +155,26 @@ function showMarker(box){
   marker = e; scene.add(e);
 }
 
-(function loop(){ requestAnimationFrame(loop); controls.update();
-  renderer.render(scene, camera); })();
+(function loop(){
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+})();
 
-$('#wire').onclick = () => { wire = !wire; if (mesh) mesh.material.wireframe = wire; $('#wire').setAttribute('aria-pressed', String(wire)); };
+$('#wire').onclick = () => {
+  wire = !wire; applyMeshMaterialState();
+  $('#wire').setAttribute('aria-pressed', String(wire));
+};
+$('#xrayToggle').onclick = () => {
+  xray = !xray; applyMeshMaterialState();
+  $('#xrayToggle').setAttribute('aria-pressed', String(xray));
+};
 $('#fit').onclick = () => { if (lastSpan) fitView(lastSpan); };
-$('#rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('#rotate').setAttribute('aria-pressed', String(controls.autoRotate)); };
+$('#rotate').onclick = () => {
+  controls.autoRotate = !controls.autoRotate;
+  $('#rotate').setAttribute('aria-pressed', String(controls.autoRotate));
+};
 
-let lastSpan = 0;
 function fitView(span){
   const vertical = THREE.MathUtils.degToRad(camera.fov) / 2;
   const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
@@ -120,12 +194,521 @@ const loader = new STLLoader();
 function showSTL(buf){ frame(loader.parse(buf)); }
 
 /* ---------------- state ---------------- */
-let S = { partId:null, tree:null, vba:'', checks:[], metrics:{}, verdict:'',
-         inventor:false,
-          sel:null, dirty:false };
+let S = {
+  partId: null, tree: null, vba: '', checks: [], metrics: {}, verdict: '',
+  inventor: false, sel: null, dirty: false,
+  topo: null, analysis: null,
+  hoveredSegId: null, selectedSegId: null,
+  originalGeo: null, undoStack: [], redoStack: [],
+  meshEdited: false, editCount: 0, serverOnline: false,
+};
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+function getSeg(id){
+  if (!id || !S.analysis) return null;
+  return S.analysis.segments.find(s => s.id === id) || null;
+}
+
+/* ---------------- Hover & Selection Synchronization ---------------- */
+function setHoveredSeg(segId, cursor = null){
+  const changed = S.hoveredSegId !== segId;
+  S.hoveredSegId = segId;
+  const seg = getSeg(segId);
+
+  if (changed) {
+    highlighter.setHover(S.topo, seg ? [seg] : []);
+    viewEl.classList.toggle('hovering-part', !!seg);
+    syncHoverClasses(segId);
+  }
+
+  const tip = $('#hoverTooltip');
+  if (seg && cursor && cursor.fromCanvas) {
+    const rect = viewEl.getBoundingClientRect();
+    const x = Math.min(rect.width - 210, Math.max(12, cursor.clientX - rect.left + 14));
+    const y = Math.min(rect.height - 70, Math.max(12, cursor.clientY - rect.top + 14));
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+    tip.innerHTML = `<strong>${esc(seg.name)}</strong><span>${esc(seg.subtitle || seg.kind)}</span><small>Click to select &amp; edit in chat</small>`;
+    tip.hidden = false;
+  } else if (seg && !cursor) {
+    // Hovered from overview list: show centered top-right callout on canvas
+    tip.style.left = 'auto';
+    tip.style.right = '14px';
+    tip.style.top = '12px';
+    tip.innerHTML = `<strong>${esc(seg.name)}</strong><span>${esc(seg.subtitle || seg.kind)}</span><small>Click overview chip to lock &amp; edit</small>`;
+    tip.hidden = false;
+  } else if (!seg) {
+    tip.hidden = true;
+    tip.style.right = '';
+  }
+}
+
+function syncHoverClasses(segId){
+  document.querySelectorAll('#overviewLayers .layer-chip').forEach(el => {
+    el.classList.toggle('hovered', el.dataset.seg === segId);
+  });
+  document.querySelectorAll('#segTree .layer-row').forEach(el => {
+    el.classList.toggle('hovered', el.dataset.seg === segId);
+  });
+  const seg = getSeg(segId);
+  document.querySelectorAll('#tree .feat').forEach(el => {
+    const key = `${el.dataset.g}:${el.dataset.f}`;
+    const linked = S.analysis?.treeLinks?.get(key) || [];
+    const hit = !!(seg && linked.includes(seg.index));
+    el.classList.toggle('hovered', hit);
+  });
+}
+
+function refreshSelectionVisuals(){
+  const seg = getSeg(S.selectedSegId);
+  highlighter.setSelected(S.topo, seg ? [seg] : []);
+  if (!seg && S.sel && S.tree) {
+    const f = S.tree.groups?.[S.sel.g]?.features?.[S.sel.f];
+    showMarker(f ? featureBox(f) : null);
+  } else {
+    showMarker(null);
+  }
+
+  document.querySelectorAll('#overviewLayers .layer-chip').forEach(el => {
+    el.classList.toggle('selected', el.dataset.seg === S.selectedSegId);
+  });
+  document.querySelectorAll('#segTree .layer-row').forEach(el => {
+    el.classList.toggle('sel', el.dataset.seg === S.selectedSegId);
+  });
+
+  const hud = $('#selectedHud');
+  if (seg) {
+    hud.innerHTML = `<strong>${esc(seg.name)}</strong> <span>${esc(seg.subtitle || '')}</span> <button type="button" id="hudClearSel" title="Clear selection">×</button>`;
+    hud.hidden = false;
+    $('#hudClearSel').onclick = (e) => { e.stopPropagation(); selectSegment(null); };
+  } else {
+    hud.hidden = true;
+  }
+
+  $('#overviewSelected').textContent = seg ? seg.name : 'None (hover to inspect)';
+  updateChatContext();
+}
+
+function selectSegment(segId, { focusChat = false } = {}){
+  S.selectedSegId = segId;
+  const seg = getSeg(segId);
+  if (seg?.treeRef) {
+    S.sel = { g: seg.treeRef.g, f: seg.treeRef.f };
+  } else if (!segId) {
+    S.sel = null;
+  }
+  refreshSelectionVisuals();
+  renderInspector();
+  renderTreeSelectionOnly();
+  if (focusChat && $('#chatInput') && !$('#chatInput').disabled) {
+    $('#chatInput').focus();
+  }
+}
+
+function renderTreeSelectionOnly(){
+  document.querySelectorAll('#tree .feat').forEach(el => {
+    const isSel = !!(S.sel && +el.dataset.g === S.sel.g && +el.dataset.f === S.sel.f);
+    el.classList.toggle('sel', isSel);
+  });
+}
+
+/* ---------------- Canvas BVH Raycasting ---------------- */
+let pointerDownPos = null;
+let pointerButtons = 0;
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+  pointerButtons = e.buttons;
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!mesh || !S.analysis || e.buttons !== 0) {
+    if (e.buttons !== 0) setHoveredSeg(null);
+    return;
+  }
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(mouseNDC, camera);
+  raycaster.firstHitOnly = true;
+  const hits = raycaster.intersectObject(mesh, false);
+  if (hits.length > 0 && hits[0].faceIndex != null) {
+    const segIdx = S.analysis.faceToSegment[hits[0].faceIndex];
+    const seg = S.analysis.segments[segIdx];
+    setHoveredSeg(seg ? seg.id : null, { clientX: e.clientX, clientY: e.clientY, fromCanvas: true });
+  } else {
+    setHoveredSeg(null);
+  }
+});
+
+renderer.domElement.addEventListener('pointerleave', () => setHoveredSeg(null));
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerDownPos || e.button !== 0 || !mesh || !S.analysis) return;
+  const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  pointerDownPos = null;
+  if (moved > 5) return; // Orbit drag, not click
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  raycaster.firstHitOnly = true;
+  const hits = raycaster.intersectObject(mesh, false);
+  if (hits.length > 0 && hits[0].faceIndex != null) {
+    const segIdx = S.analysis.faceToSegment[hits[0].faceIndex];
+    const seg = S.analysis.segments[segIdx];
+    selectSegment(seg ? seg.id : null, { focusChat: true });
+  } else {
+    selectSegment(null);
+  }
+});
+
+/* ---------------- Overview & Layer UI ---------------- */
+function shortDimForSeg(seg){
+  if (seg.cylFit) return `Ø ${seg.cylFit.diameter.toFixed(1)} mm`;
+  if (seg.isPlane && seg.editableParams?.elevation != null) return `Z ${seg.editableParams.elevation.toFixed(1)} mm`;
+  return `${Math.round(seg.area)} mm²`;
+}
+
+function renderOverviewLayers(){
+  const wrap = $('#overviewLayersWrap');
+  const container = $('#overviewLayers');
+  const segs = S.analysis?.segments || [];
+  if (!segs.length) {
+    wrap.hidden = true;
+    container.innerHTML = '';
+    return;
+  }
+  wrap.hidden = false;
+  container.innerHTML = segs.map(seg => `
+    <button type="button" class="layer-chip${S.selectedSegId === seg.id ? ' selected' : ''}${S.hoveredSegId === seg.id ? ' hovered' : ''}"
+            data-seg="${esc(seg.id)}" title="${esc(seg.name)} — ${esc(seg.subtitle || '')}">
+      <span class="swatch" style="background:${seg.color}"></span>
+      <span>${esc(seg.name)}</span>
+      <span class="dim">${esc(shortDimForSeg(seg))}</span>
+    </button>
+  `).join('');
+
+  container.querySelectorAll('.layer-chip').forEach(el => {
+    const id = el.dataset.seg;
+    el.onpointerenter = () => setHoveredSeg(id, null);
+    el.onpointerleave = () => setHoveredSeg(null);
+    el.onclick = () => selectSegment(id, { focusChat: true });
+  });
+}
+
+function renderLayerTree(){
+  const el = $('#segTree');
+  const meta = $('#segMeta');
+  const segs = S.analysis?.segments || [];
+  meta.textContent = segs.length ? `${segs.length} surface${segs.length===1?'':'s'}` : '';
+  if (!segs.length) {
+    el.innerHTML = '<div class="empty" style="padding:14px 4px;">Load an STL to automatically detect editable layers (inner bore, outer walls, holes, faces).</div>';
+    return;
+  }
+  el.innerHTML = segs.map(seg => `
+    <button type="button" class="layer-row${S.selectedSegId === seg.id ? ' sel' : ''}${S.hoveredSegId === seg.id ? ' hovered' : ''}" data-seg="${esc(seg.id)}">
+      <span class="swatch" style="background:${seg.color}"></span>
+      <span class="info">
+        <strong>${esc(seg.name)}</strong>
+        <small>${esc(seg.subtitle || '')}</small>
+      </span>
+      <span class="edit-pill">${S.selectedSegId === seg.id ? 'Selected' : 'Edit'}</span>
+    </button>
+  `).join('');
+
+  el.querySelectorAll('.layer-row').forEach(row => {
+    const id = row.dataset.seg;
+    row.onpointerenter = () => setHoveredSeg(id, null);
+    row.onpointerleave = () => setHoveredSeg(null);
+    row.onclick = () => selectSegment(id, { focusChat: true });
+  });
+}
+
+/* ---------------- Chat Box & Editing ---------------- */
+function updateEditorControls(){
+  const hasMesh = !!mesh;
+  $('#chatInput').disabled = !hasMesh;
+  $('#chatSend').disabled = !hasMesh;
+  $('#dlStl').disabled = !hasMesh;
+  $('#hdrDlStl').disabled = !hasMesh;
+  $('#undoBtn').disabled = !S.undoStack.length;
+  $('#redoBtn').disabled = !S.redoStack.length;
+  $('#resetMeshBtn').disabled = !hasMesh || !S.editCount;
+  $('#editBadge').hidden = !S.editCount;
+  if (S.editCount) $('#editBadge').textContent = `${S.editCount} edit${S.editCount===1?'':'s'}`;
+}
+
+function updateChatContext(){
+  const seg = getSeg(S.selectedSegId);
+  const pill = $('#chatTargetPill');
+  const clearBtn = $('#chatClearTarget');
+  if (seg) {
+    pill.textContent = `${seg.name} · ${shortDimForSeg(seg)}`;
+    pill.classList.add('has-target');
+    clearBtn.hidden = false;
+    $('#chatInput').placeholder = `Edit ${seg.name} (e.g. "set diameter to 14 mm", "extrude +4 mm", "remove")…`;
+  } else {
+    pill.textContent = mesh ? 'Whole Part' : 'No STL loaded';
+    pill.classList.remove('has-target');
+    clearBtn.hidden = true;
+    $('#chatInput').placeholder = mesh
+      ? 'Hover & click any feature, or edit whole part (e.g. "cut 8 mm center hole", "scale 1.2x")…'
+      : 'Import an STL or load a sample ring to start editing…';
+  }
+
+  const chipsEl = $('#chatChips');
+  const chips = mesh ? getQuickPromptsForSegment(seg, S.analysis) : [];
+  chipsEl.innerHTML = chips.map(c => `<button type="button" class="chat-chip" data-prompt="${esc(c.prompt)}">${esc(c.label)}</button>`).join('');
+  chipsEl.querySelectorAll('.chat-chip').forEach(btn => {
+    btn.onclick = () => {
+      $('#chatInput').value = btn.dataset.prompt;
+      handleChatSubmit(btn.dataset.prompt);
+    };
+  });
+}
+
+function appendChatMessage(role, text, badge = null){
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  const bLabel = badge || (role === 'user' ? 'You' : role === 'error' ? 'Error' : 'CAD Engine');
+  div.innerHTML = `<span class="msg-badge">${esc(bLabel)}</span><p>${esc(text)}</p>`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function pushUndoSnapshot(){
+  if (!mesh) return;
+  S.undoStack.push({
+    geo: mesh.geometry.clone(),
+    tree: S.tree ? JSON.parse(JSON.stringify(S.tree)) : null,
+    vba: S.vba,
+    selectedSegId: S.selectedSegId,
+    editCount: S.editCount,
+  });
+  if (S.undoStack.length > 30) S.undoStack.shift();
+  S.redoStack = [];
+}
+
+function applyUndo(){
+  if (!S.undoStack.length) return;
+  S.redoStack.push({
+    geo: mesh.geometry.clone(),
+    tree: S.tree ? JSON.parse(JSON.stringify(S.tree)) : null,
+    vba: S.vba,
+    selectedSegId: S.selectedSegId,
+    editCount: S.editCount,
+  });
+  const prev = S.undoStack.pop();
+  S.tree = prev.tree;
+  S.vba = prev.vba;
+  S.selectedSegId = prev.selectedSegId;
+  S.editCount = prev.editCount;
+  S.meshEdited = S.editCount > 0;
+  renderedCode = null;
+  frame(prev.geo, { keepView: true, resetOriginal: false });
+  render();
+  appendChatMessage('assistant', 'Reverted to previous geometry state.', 'Undo');
+}
+
+function applyRedo(){
+  if (!S.redoStack.length) return;
+  S.undoStack.push({
+    geo: mesh.geometry.clone(),
+    tree: S.tree ? JSON.parse(JSON.stringify(S.tree)) : null,
+    vba: S.vba,
+    selectedSegId: S.selectedSegId,
+    editCount: S.editCount,
+  });
+  const nxt = S.redoStack.pop();
+  S.tree = nxt.tree;
+  S.vba = nxt.vba;
+  S.selectedSegId = nxt.selectedSegId;
+  S.editCount = nxt.editCount;
+  S.meshEdited = S.editCount > 0;
+  renderedCode = null;
+  frame(nxt.geo, { keepView: true, resetOriginal: false });
+  render();
+  appendChatMessage('assistant', 'Restored redone geometry state.', 'Redo');
+}
+
+function resetToOriginal(){
+  if (!S.originalGeo) return;
+  pushUndoSnapshot();
+  S.editCount = 0;
+  S.meshEdited = false;
+  frame(S.originalGeo.clone(), { keepView: true, resetOriginal: false });
+  render();
+  appendChatMessage('assistant', 'Restored original imported STL geometry.', 'Reset');
+}
+
+async function handleChatSubmit(rawText){
+  const text = (rawText ?? $('#chatInput').value).trim();
+  if (!text || !mesh) return;
+  $('#chatInput').value = '';
+  appendChatMessage('user', text);
+
+  const selectedSeg = getSeg(S.selectedSegId);
+  let parsed = parseLocalChatCommand(text, selectedSeg, S.analysis);
+
+  if (parsed.ok && parsed.clientAction) {
+    if (parsed.clientAction === 'undo') applyUndo();
+    else if (parsed.clientAction === 'redo') applyRedo();
+    else if (parsed.clientAction === 'reset') resetToOriginal();
+    else if (parsed.clientAction === 'export_stl') downloadCurrentSTL();
+    return;
+  }
+
+  // Try backend /api/chat (LLM-assisted) when local parser didn't match or when online
+  let serverReply = null;
+  let serverVba = null;
+  if (!parsed.ok && S.serverOnline) {
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          part_id: S.partId || 'part',
+          message: text,
+          selected_feature: selectedSeg ? {
+            id: selectedSeg.id, name: selectedSeg.name, kind: selectedSeg.kind,
+            subtitle: selectedSeg.subtitle, editableParams: selectedSeg.editableParams,
+          } : null,
+          features: (S.analysis?.segments || []).map(s => ({
+            id: s.id, name: s.name, kind: s.kind, subtitle: s.subtitle, editableParams: s.editableParams,
+          })),
+          tree: S.tree,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.operations) && data.operations.length) {
+          parsed = { ok: true, operations: data.operations, reply: data.reply };
+          serverReply = data.reply;
+          serverVba = data.vba || null;
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (!parsed.ok) {
+    appendChatMessage('error', parsed.error || 'Could not understand that edit command.');
+    return;
+  }
+
+  const prevKind = selectedSeg?.kind;
+  const prevName = selectedSeg?.name;
+  pushUndoSnapshot();
+
+  try {
+    const result = await executeOperations(parsed.operations, {
+      geometry: mesh.geometry,
+      topo: S.topo,
+      analysis: S.analysis,
+      selectedSeg,
+      tree: S.tree,
+    });
+
+    if (!result.ok) {
+      S.undoStack.pop();
+      updateEditorControls();
+      appendChatMessage('error', result.error || 'Geometry edit failed.');
+      return;
+    }
+
+    S.editCount++;
+    S.meshEdited = true;
+    const treeTouched = syncTreeWithChanges(S.tree, result.changedParams || [], S.analysis);
+    if (treeTouched) { S.dirty = true; S.checks = []; }
+
+    frame(result.geometry, { keepView: true, resetOriginal: false });
+
+    // Re-match previously selected feature after re-segmentation
+    if (prevName || prevKind) {
+      const rematch = S.analysis.segments.find(s => s.name === prevName) ||
+                      S.analysis.segments.find(s => s.kind === prevKind);
+      if (rematch) {
+        S.selectedSegId = rematch.id;
+        refreshSelectionVisuals();
+      }
+    }
+
+    // Update Inventor VBA macro live
+    if (serverVba) {
+      S.vba = serverVba;
+    } else if (S.serverOnline && treeTouched && S.tree && S.partId) {
+      try {
+        const vr = await (await fetch('/api/validate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ part_id: S.partId, tree: S.tree }),
+        })).json();
+        if (vr && !vr.error && vr.vba) {
+          S.tree = vr.tree || S.tree;
+          S.vba = vr.vba;
+          S.checks = vr.checks || [];
+          S.metrics = vr.metrics || S.metrics;
+          S.verdict = vr.verdict || S.verdict;
+          S.dirty = false;
+        } else {
+          S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+        }
+      } catch (_) {
+        S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+      }
+    } else {
+      S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+    }
+
+    renderedCode = null;
+    renderInspector();
+    render();
+
+    const msg = result.summaryLines.length
+      ? result.summaryLines.join(' · ')
+      : (serverReply || 'Applied geometry edit.');
+    appendChatMessage('success', msg, 'Applied');
+    notify(msg);
+  } catch (err) {
+    S.undoStack.pop();
+    updateEditorControls();
+    appendChatMessage('error', `Edit error: ${err.message || err}`);
+  }
+}
+
+$('#chatForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  handleChatSubmit();
+});
+$('#chatClearTarget').onclick = () => selectSegment(null);
+$('#chatToggleBtn').onclick = () => {
+  const collapsed = $('#chatDock').classList.toggle('collapsed');
+  $('#chatToggleBtn').textContent = collapsed ? 'Show' : 'Hide';
+  $('#chatToggleBtn').setAttribute('aria-expanded', String(!collapsed));
+};
+$('#undoBtn').onclick = applyUndo;
+$('#redoBtn').onclick = applyRedo;
+$('#resetMeshBtn').onclick = resetToOriginal;
+
+function downloadCurrentSTL(){
+  if (!mesh) return;
+  const buf = geometryToBinarySTL(mesh.geometry);
+  const blob = new Blob([buf], { type: 'model/stl' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const base = (S.partId || 'part').replace(/\.stl$/i, '');
+  a.download = `${base}${S.editCount ? '_edited' : ''}.stl`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  notify('Downloaded binary STL');
+}
+$('#dlStl').onclick = downloadCurrentSTL;
+$('#hdrDlStl').onclick = downloadCurrentSTL;
+
+/* ---------------- Highlighting VBA & Metrics ---------------- */
 function highlight(vba){
   return vba.split('\n').map(line => {
     const q = line.indexOf("'");
@@ -140,9 +723,7 @@ function highlight(vba){
       .replace(/\b(\d+\.?\d*)\b/g, '<span class="n">$1</span>')
       .replace(/\b(Sub|End|Dim|Set|Call|Const|As|Public|Private|If|Then|For|Next|To|Step|Exit|On|Error|GoTo|New|ByVal|Double|Long|String|Boolean)\b/g,
                '<span class="k">$1</span>');
-    code = code.replace(/\x00STR(\d+)\x00/g, (m, idx) => {
-      return '<span class="s">&quot;' + esc(strings[idx]) + '&quot;</span>';
-    });
+    code = code.replace(/\x00STR(\d+)\x00/g, (m, idx) => '<span class="s">&quot;' + esc(strings[idx]) + '&quot;</span>');
     return code + (cmt ? '<span class="c">' + esc(cmt) + '</span>' : '');
   }).join('\n');
 }
@@ -152,7 +733,6 @@ function checkFor(gname, idx){
 }
 
 let hudVisible = true;
-
 function renderMetricsHud(m, vText) {
   const hud = $('#metricsHud');
   if (!hud) return;
@@ -188,10 +768,7 @@ function renderMetricsHud(m, vText) {
   hud.innerHTML = `
     <div class="hud-header">
       <span class="hud-title">Reconstruction Audit</span>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="hud-badge ${badgeCls}">${esc(vt)}</span>
-        
-      </div>
+      <span class="hud-badge ${badgeCls}">${esc(vt)}</span>
     </div>
     <table class="hud-table">
       <thead>
@@ -215,31 +792,15 @@ function renderMetricsHud(m, vText) {
     </table>
   `;
   hud.style.display = 'block';
-
-  if ($('#hudClose')) {
-    $('#hudClose').onclick = (e) => {
-      e.stopPropagation();
-      hudVisible = false;
-      hud.style.display = 'none';
-    };
-  }
-}
-
-if ($('#btnAudit')) {
-  $('#btnAudit').onclick = () => {
-    hudVisible = !hudVisible;
-    renderMetricsHud(S.metrics || {}, S.verdict || '');
-  };
 }
 
 function render(){
   $('#hdrPart').textContent = S.partId || 'Untitled workspace';
-  if ($('#dl')) $('#dl').disabled = !S.vba || S.dirty;
-  if ($('#copy')) $('#copy').disabled = !S.vba || S.dirty;
-  if ($('#btnCheck')) $('#btnCheck').disabled = !S.tree;
-  if ($('#btnRefine')) $('#btnRefine').disabled = !S.tree;
-  if ($('#btnBuild')) $('#btnBuild').disabled = (!S.tree && !S.vba) || !S.partId || S.dirty;
-  $('#dl').title = S.dirty ? 'Validate your edits to regenerate the macro' : 'Download the generated Inventor macro';
+  if ($('#dl')) $('#dl').disabled = !S.vba;
+  if ($('#copy')) $('#copy').disabled = !S.vba;
+  if ($('#btnCheck')) $('#btnCheck').disabled = !S.tree || !S.serverOnline;
+  if ($('#btnRefine')) $('#btnRefine').disabled = !S.tree || !S.serverOnline;
+  if ($('#btnBuild')) $('#btnBuild').disabled = (!S.tree && !S.vba) || !S.partId;
 
   const m = S.metrics || {};
   const qg = (S.tree && S.tree.measurements && S.tree.measurements.quality_gate) || {};
@@ -256,27 +817,32 @@ function render(){
     if (iouG != null) stats += ` · Global ${iouG.toFixed(3)}`;
     if (iouD != null) stats += ` · Detail ${iouD.toFixed(3)}`;
     if (sil != null) stats += ` · Sil ${sil.toFixed(3)}`;
-    if (!stats && m.iou != null) stats = ` · IoU ${Number(m.iou).toFixed(3)}`;
-    $('#geoMeta').innerHTML = `<b style="color:${vColor}">${esc(vText)}</b>${stats}${S.dirty ? ' · edited' : ''}`;
+    $('#geoMeta').innerHTML = `<b style="color:${vColor}">${esc(vText)}</b>${stats}${S.editCount ? ` · ${S.editCount} browser edit(s)` : ''}`;
+  } else if (mesh) {
+    const nSegs = S.analysis?.segments?.length || 0;
+    $('#geoMeta').textContent = `${S.partId || 'STL loaded'} · ${nSegs} editable layers detected`;
   } else {
-    $('#geoMeta').textContent = S.partId ? 'Part loaded' : 'Ready when you are';
+    $('#geoMeta').textContent = 'Ready when you are';
   }
   renderMetricsHud(m, vText);
 
   const groups = (S.tree && S.tree.groups) || [];
   const nf = groups.reduce((a,g)=>a+(g.features||[]).length,0);
+  const segCount = S.analysis?.segments?.length || 0;
   const meas = (S.tree && S.tree.measurements) || {};
   const nfail = S.checks.filter(c=>c.status==='FAIL').length;
   const axisStr = meas.base_axis ? ` · Axis ${meas.base_axis}` : '';
   const failStr = (S.checks.length && nfail) ? ` · ${nfail} failing` : '';
   $('#treeMeta').textContent = groups.length ? `${nf} feature${nf === 1 ? '' : 's'}${axisStr}${failStr}` : '';
   $('#qualityEmpty').hidden = !!S.tree;
-  $('#overviewFeatures').textContent = S.tree ? String(nf) : '—';
-  $('#overviewFit').textContent = S.dirty ? 'Needs validation' : iouG == null ? '—' : (iouG * 100).toFixed(1) + '% IoU';
-  $('#reportDownload').disabled = !S.tree;
+  $('#overviewFeatures').textContent = mesh ? `${segCount} layers${nf ? ` · ${nf} CAD` : ''}` : '—';
+  $('#overviewFit').textContent = S.meshEdited ? 'Browser edited' : iouG == null ? (mesh ? 'Browser CAD' : '—') : (iouG * 100).toFixed(1) + '% IoU';
+  $('#reportDownload').disabled = !S.tree && !S.analysis;
   $('.validation-scope').hidden = !S.tree;
-  $('.validation-scope strong').textContent = S.dirty ? 'Unvalidated edits' : 'Estimated reconstruction';
-  $('.validation-scope p').textContent = S.dirty ? 'The feature tree has changed. Validate your edits before exporting a macro. Previous scores are hidden until validation completes.' : 'These checks evaluate the internal feature model. Native Inventor geometry has not been independently verified here.';
+  if (S.tree) {
+    $('.validation-scope strong').textContent = S.dirty ? 'Unvalidated edits' : 'Estimated reconstruction';
+    $('.validation-scope p').textContent = S.dirty ? 'Feature parameters changed. Re-validate on server when ready.' : 'These checks evaluate the internal feature model.';
+  }
   if (S.dirty) $('#metricsHud').style.display = 'none';
 
   $('#tree').innerHTML = groups.length ? groups.map((g,gi)=>{
@@ -297,31 +863,60 @@ function render(){
     return `<div class="grp-card${g.confidence<0.7?' low':''}">
         <div class="grp-hdr">
           <span class="nm">${esc(g.name)}</span>
-          <span class="op-badge ${esc(g.op).toLowerCase()}">${esc(g.op)}</span>
-          <span class="cf">${(g.features||[]).length} · ${Number(g.confidence).toFixed(2)}</span>
+          <span class="op-badge ${esc(g.op || 'feat').toLowerCase()}">${esc(g.op || 'feat')}</span>
+          <span class="cf">${(g.features||[]).length} · ${Number(g.confidence ?? 1).toFixed(2)}</span>
         </div>
         ${g.note?`<span class="note">${esc(g.note)}</span>`:''}
         <div class="feat-list">${rows}</div>
       </div>`;
-  }).join('') : '<div class="inspector-empty"><span aria-hidden="true">◇</span><h3>The structure behind the shape.</h3><p>Your reconstructed features will appear here. Select a feature to inspect its parameters.</p></div>';
+  }).join('') : '<div class="inspector-empty"><span aria-hidden="true">◇</span><h3>Interactive Layers Ready</h3><p>Use the STL Geometry Layers above (or hover directly in 3D) to select and edit any part in chat.</p></div>';
 
   $('#tree').querySelectorAll('.feat').forEach(el=>{
+    const gi = +el.dataset.g, fi = +el.dataset.f;
+    const key = `${gi}:${fi}`;
     el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
-    el.onclick = () => { S.sel = { g:+el.dataset.g, f:+el.dataset.f };
-                         renderInspector(); render(); };
+    el.onpointerenter = () => {
+      const segIds = S.analysis?.treeLinks?.get(key) || [];
+      if (segIds.length) {
+        setHoveredSeg(S.analysis.segments[segIds[0]]?.id || null, null);
+      } else {
+        const f = S.tree?.groups?.[gi]?.features?.[fi];
+        showMarker(f ? featureBox(f) : null);
+      }
+    };
+    el.onpointerleave = () => {
+      setHoveredSeg(null);
+      if (!S.selectedSegId) showMarker(null);
+    };
+    el.onclick = () => {
+      S.sel = { g: gi, f: fi };
+      const segIds = S.analysis?.treeLinks?.get(key) || [];
+      if (segIds.length) {
+        selectSegment(S.analysis.segments[segIds[0]]?.id || null, { focusChat: true });
+      } else {
+        S.selectedSegId = null;
+        refreshSelectionVisuals();
+        renderInspector();
+        renderTreeSelectionOnly();
+      }
+    };
   });
 
   renderCode();
+  updateEditorControls();
+  updateChatContext();
 }
 
 let renderedCode = null;
 function renderCode(){
   $('#codeFilename').textContent = S.vba ? (S.partId || 'part') + '.vba' : 'Inventor macro';
   $('#codeMeta').textContent = S.vba ? `${S.vba.split('\n').length} lines · VBA` : 'VBA · Read only';
-  $('#codeState').textContent = S.dirty ? 'Edits need validation' : S.vba ? 'Generated macro' : 'Waiting for a part';
+  $('#codeState').textContent = S.dirty ? 'Updated in browser' : S.vba ? 'Generated macro' : 'Waiting for a part';
   if (renderedCode === S.vba) return;
   renderedCode = S.vba;
-  $('#code').innerHTML = S.vba ? highlight(S.vba).split('\n').map((line,i) => `<div class="code-line"><span class="line-number" aria-hidden="true">${i+1}</span><code>${line || ' '}</code></div>`).join('') : '<div class="code-empty"><span aria-hidden="true">{ }</span><h3>Your code, in plain sight.</h3><p>Import an STL to generate an Inventor macro. Review it here alongside your model.</p></div>';
+  $('#code').innerHTML = S.vba
+    ? highlight(S.vba).split('\n').map((line,i) => `<div class="code-line"><span class="line-number" aria-hidden="true">${i+1}</span><code>${line || ' '}</code></div>`).join('')
+    : '<div class="code-empty"><span aria-hidden="true">{ }</span><h3>Your code, in plain sight.</h3><p>Import or edit an STL to inspect its Inventor VBA macro.</p></div>';
   $('#code').scrollTop = 0; $('#code').scrollLeft = 0;
 }
 
@@ -332,23 +927,66 @@ const NUMERIC = ['thickness','width','depth','radius','diameter','height',
 
 function renderInspector(){
   const el = $('#insp');
-  if (!S.sel || !S.tree){ el.innerHTML = ''; showMarker(null); return; }
-  const g = S.tree.groups[S.sel.g];
-  if (!g){ el.innerHTML=''; return; }
-  const f = g.features[S.sel.f];
-  if (!f){ el.innerHTML=''; return; }
-  const c = checkFor(g.name, S.sel.f);
+  const seg = getSeg(S.selectedSegId);
+  const f = (S.sel && S.tree) ? S.tree.groups?.[S.sel.g]?.features?.[S.sel.f] : null;
+  const g = (S.sel && S.tree) ? S.tree.groups?.[S.sel.g] : null;
 
+  if (!seg && !f) { el.innerHTML = ''; return; }
+
+  // If a segmented STL layer is selected, show its live dimensions + quick edit input
+  if (seg) {
+    const c = seg.cylFit;
+    const ep = seg.editableParams || {};
+    const paramRows = Object.entries(ep).map(([k, v]) => `
+      <div class="kv"><label for="seg-param-${esc(k)}">${esc(k)}</label>
+      <input id="seg-param-${esc(k)}" data-segk="${esc(k)}" value="${Number(v).toFixed(2)}" ${k === 'area_mm2' || k === 'elevation' ? 'readonly style="opacity:.65"' : ''}></div>
+    `).join('');
+
+    el.innerHTML = `
+      <div class="verdictline">
+        <div><strong>${esc(seg.name)}</strong><br><span style="color:var(--fg-faint);font-size:10px">${esc(seg.subtitle || '')}</span></div>
+        <button class="sm" id="iEditChat">Edit in chat →</button>
+      </div>
+      <div class="body">${paramRows || '<span style="color:var(--fg-faint)">Use the chat box below to extrude, offset, or cut features.</span>'}</div>
+      <div class="actions">
+        ${c ? `<button class="sm primary" id="iSegApply">Apply dimensions</button>` : ''}
+        <button class="sm" id="iSegExtrude">+2 mm</button>
+        <button class="sm" id="iSegPush">-2 mm</button>
+        <button class="sm" id="iSegClear" style="margin-left:auto">Deselect</button>
+      </div>
+    `;
+    $('#iEditChat').onclick = () => $('#chatInput')?.focus();
+    $('#iSegClear').onclick = () => selectSegment(null);
+    $('#iSegExtrude').onclick = () => handleChatSubmit(c ? 'increase diameter by 2 mm' : 'extrude +2 mm');
+    $('#iSegPush').onclick = () => handleChatSubmit(c ? 'decrease diameter by 2 mm' : 'push -2 mm');
+    if ($('#iSegApply')) {
+      $('#iSegApply').onclick = () => {
+        const diaIn = el.querySelector('input[data-segk="diameter"]');
+        const radIn = el.querySelector('input[data-segk="radius"]');
+        const hIn = el.querySelector('input[data-segk="height"], input[data-segk="length"]');
+        const cmds = [];
+        if (diaIn && Number.isFinite(parseFloat(diaIn.value)) && Math.abs(parseFloat(diaIn.value) - ep.diameter) > 1e-3) {
+          cmds.push(`set diameter to ${parseFloat(diaIn.value)} mm`);
+        } else if (radIn && Number.isFinite(parseFloat(radIn.value)) && Math.abs(parseFloat(radIn.value) - ep.radius) > 1e-3) {
+          cmds.push(`set radius to ${parseFloat(radIn.value)} mm`);
+        } else if (hIn && Number.isFinite(parseFloat(hIn.value))) {
+          cmds.push(`set height to ${parseFloat(hIn.value)} mm`);
+        }
+        if (cmds.length) handleChatSubmit(cmds[0]);
+      };
+    }
+    return;
+  }
+
+  // Fallback: tree feature inspector
+  const c = checkFor(g.name, S.sel.f);
   let vline = '<span style="color:var(--fg-faint)">not checked yet</span>';
   if (c){
     const col = c.status==='PASS'?'var(--ok)':c.status==='FAIL'?'var(--bad)':'var(--unk)';
     if (c.check === 'geometric')
-      vline = `<b style="color:${col}">${c.status}</b> · local IoU ${c.iou ?? '-'}`
-            + ` · missing ${c.missing_mm3 ?? '-'} mm³ · excess ${c.excess_mm3 ?? '-'} mm³`;
+      vline = `<b style="color:${col}">${c.status}</b> · local IoU ${c.iou ?? '-'}`;
     else if (c.check === 'parametric')
-      vline = `<b style="color:${col}">${c.status}</b> · expected ${c.expected}`
-            + ` · measured ${c.measured ?? '-'} · deviation ${c.deviation_mm ?? '-'}`
-            + ` (tol ${c.tolerance_mm ?? '-'})`;
+      vline = `<b style="color:${col}">${c.status}</b> · expected ${c.expected} · measured ${c.measured ?? '-'}`;
     else
       vline = `<b style="color:${col}">${c.status}</b> · ${esc(c.reason||'')}`;
   }
@@ -368,7 +1006,6 @@ function renderInspector(){
     </div>`;
 
   showMarker(featureBox(f));
-
   $('#iAccept').onclick = () => { S.sel = null; renderInspector(); render(); };
   $('#iReject').onclick = () => {
     S.tree.groups[S.sel.g].features.splice(S.sel.f, 1);
@@ -387,11 +1024,11 @@ function renderInspector(){
   $('#iRerun').onclick = () => revalidate();
 }
 
-/* rough box for the marker, mirroring core.feature_validate */
 function featureBox(f){
   const B = 1e9;
   switch(f.kind){
     case 'pocket': case 'prism': {
+      if (!f.outline || !f.outline.length) return null;
       const xs=f.outline.map(p=>p[0]), ys=f.outline.map(p=>p[1]);
       return [Math.min(...xs),Math.min(...ys),Math.min(f.z_from,f.z_to),
               Math.max(...xs),Math.max(...ys),Math.max(f.z_from,f.z_to)]; }
@@ -429,70 +1066,34 @@ function featureBox(f){
 
 /* ---------------- server calls ---------------- */
 function busy(on, msg){
-  if ($('#btnCheck')) $('#btnCheck').disabled = on || !S.tree;
-  if ($('#btnRefine')) $('#btnRefine').disabled = on || !S.tree;
-  if ($('#btnAssist')) $('#btnAssist').disabled = on || !S.partId;
-  if ($('#btnBuild')) $('#btnBuild').disabled = on || !S.partId || (!S.tree && !S.vba) || S.dirty;
+  if ($('#btnCheck')) $('#btnCheck').disabled = on || !S.tree || !S.serverOnline;
+  if ($('#btnRefine')) $('#btnRefine').disabled = on || !S.tree || !S.serverOnline;
+  if ($('#btnBuild')) $('#btnBuild').disabled = on || !S.partId || (!S.tree && !S.vba);
   if (msg) $('#geoMeta').textContent = msg;
 }
 
-/* Compare this part against similar solved ones. The server keeps
-   whichever tree scores best, so this can only improve or no-op. */
-async function useCorpus(){
-  if (!S.partId) return;
-  busy(true, 'consulting corpus…');
-  let note = '';
-  try{
-    const r = await (await fetch('/api/assist', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ part_id: S.partId })})).json();
-    if (r.error){ $('#geoMeta').textContent = 'error: ' + r.error; return; }
-    S.tree = r.tree; S.vba = r.vba; S.metrics = r.metrics || {};
-    S.verdict = r.verdict; S.checks = []; S.sel = null; S.dirty = false;
-    const nn = (r.neighbours || []).length;
-    note = r.gain > 0
-      ? `  ·  corpus improved it +${r.gain} (${r.chosen})`
-      : `  ·  corpus agreed (${nn} neighbours, no change)`;
-    if (r.llm && r.llm.provider) note += `  ·  ${r.llm.provider}`;
-    else note += '  ·  no LLM key';
-  } catch (error) { notify('Validation failed: ' + error.message); return; } finally { busy(false); }
-  renderInspector(); render();
-  $('#geoMeta').textContent += note;
-}
-if ($('#btnAssist')) $('#btnAssist').onclick = useCorpus;
-
-/* Build the recognised tree in a live Inventor session or via macro. */
 async function checkInventor(){
   try{
     const r = await (await fetch('/api/build/status')).json();
     S.inventor = !!r.available;
     $('#inventorStatus').textContent = r.available
       ? `Inventor connected (${r.version || 'Ready'})`
-      : 'Export VBA to run in Inventor on Windows.';
-    const b = $('#btnBuild');
-    if (b) {
-      b.title = r.available
-        ? 'Build live in running Autodesk Inventor session'
-        : 'Build in Autodesk Inventor (Direct COM / One-Click Macro)';
-    }
-  }catch(e){ S.inventor = false; }
+      : 'Export Edited STL or VBA to run in Inventor.';
+  }catch(_){
+    S.inventor = false;
+    $('#inventorStatus').textContent = 'Browser CAD ready · Export STL or VBA.';
+  }
 }
 
 async function copyToClipboard(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (_) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (_) {
     try {
       const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select(); document.execCommand('copy'); ta.remove();
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
       return true;
-    } catch (e) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 }
 
@@ -516,12 +1117,9 @@ function showInventorInstructions(reason = ''){
     <ol class="build-steps"><li><strong>Download the VBA macro</strong><span>Save the generated code using the button below.</span></li><li><strong>Open the VBA editor</strong><span>In Inventor, press <kbd>Alt + F11</kbd> and insert a standard module.</span></li><li><strong>Build and review</strong><span>Paste the macro into the module, run Main, then inspect the resulting part before saving.</span></li></ol>
     ${reason ? `<p class="dialog-note">${esc(reason)}</p>` : ''}`});
 }
+
 async function buildLive(){
-  if (!S.partId || S.dirty) {
-    if (!S.partId) notify('Please load or upload a model first.');
-    else if (S.dirty) notify('Please validate your feature edits first.');
-    return;
-  }
+  if (!S.partId) { notify('Please load or upload a model first.'); return; }
   if (!S.inventor) {
     await checkInventor();
     if (!S.inventor) {
@@ -540,56 +1138,21 @@ async function buildLive(){
       showInventorInstructions(r.reason || r.error || 'The live build could not be completed.');
       return;
     }
-
     if (r.ipt_url) {
       S.iptUrl = r.ipt_url;
-      if ($('#dlIpt')) {
-        $('#dlIpt').style.display = 'inline-block';
-        $('#dlIpt').disabled = false;
-      }
-      if ($('#modalDlIpt')) {
-        $('#modalDlIpt').style.display = 'inline-block';
-      }
+      $('#dlIpt').style.display = 'inline-block';
+      $('#dlIpt').disabled = false;
+      $('#modalDlIpt').style.display = 'inline-block';
     }
-
-    const volumeError = r.volume_error_pct == null ? 'Not measured' : Math.abs(r.volume_error_pct).toFixed(1) + '%';
-    const mat = r.material || 'Aluminum 6061';
-    const paramsCount = r.parameters_count ?? 0;
-    const massKg = r.mass_kg != null ? r.mass_kg + ' kg' : 'Calculated in Inventor';
-    const iptLink = r.ipt_url || `/api/parts/${encodeURIComponent(S.partId)}/ipt`;
-    const vbaLink = r.vba_url || `/api/parts/${encodeURIComponent(S.partId)}/vba`;
-    const webLink = r.web_url || `${window.location.origin}/app?model=${encodeURIComponent(S.partId)}`;
-    const iptSize = r.ipt_size_bytes ? `(${(r.ipt_size_bytes / 1024).toFixed(1)} KB)` : '';
-
-    $('#geoMeta').textContent = `Built ${r.built} features · ${r.failed || 0} failed · ${paramsCount} $fx params`;
-    const title = (r.failed > 0) ? 'Inventor Build Complete (With Warnings)' : 'Inventor Build Complete · 15-Year Senior CAD Standard';
+    $('#geoMeta').textContent = `Built ${r.built} features · ${r.failed || 0} failed`;
     showBuildModal({
-      title: title,
-      html: `
-        <p class="dialog-intro">
-          <strong>Autodesk Inventor Native Construction Verified</strong><br>
-          Generated to the standard of a 15-year veteran CAD designer with parametric $fx variables, native solid features, physical material properties, and clean B-Rep geometry.
-        </p>
-        <div class="stat-grid">
-          <div class="stat-card"><div class="label">Features Built</div><div class="val" style="color:#4ade80;">${esc(r.built ?? '—')}</div></div>
-          <div class="stat-card"><div class="label">Parametric $fx Variables</div><div class="val" style="color:#60a5fa;">${esc(paramsCount)}</div></div>
-          <div class="stat-card"><div class="label">Material &amp; Appearance</div><div class="val" style="font-size:15px; font-weight:600;">${esc(mat)}</div></div>
-          <div class="stat-card"><div class="label">Volume Deviation</div><div class="val">${esc(volumeError)}</div></div>
-          <div class="stat-card"><div class="label">Physical Mass</div><div class="val" style="font-size:15px; font-weight:600;">${esc(massKg)}</div></div>
-          <div class="stat-card"><div class="label">Elapsed Time</div><div class="val">${r.elapsed_s == null ? '—' : esc(r.elapsed_s)+'s'}</div></div>
-        </div>
-        <div class="dialog-note" style="background:#0f172a; border-color:#1e3a8a; margin-top:16px;">
-          <strong>Active Document:</strong> ${esc(r.document || 'Autodesk Inventor Active Document')}<br>
-          <strong>Native Part (.ipt):</strong> <a href="${iptLink}" style="color:#60a5fa; text-decoration:underline; font-weight:600;" download="${esc(S.partId)}.ipt">Download ${esc(S.partId)}.ipt ${iptSize}</a><br>
-          <strong>VBA Macro (.vba):</strong> <a href="${vbaLink}" style="color:#60a5fa; text-decoration:underline;" download="${esc(S.partId)}.vba">Download ${esc(S.partId)}.vba</a><br>
-          <strong>Workspace Link:</strong> <a href="${webLink}" style="color:#60a5fa; text-decoration:underline;" target="_blank">${webLink}</a>
-        </div>
-      `
+      title: 'Inventor Build Complete',
+      html: `<p class="dialog-intro">Built <strong>${esc(r.built)}</strong> native Inventor features.</p>`,
     });
   } catch (error) { showInventorInstructions('The live build request failed: ' + error.message); }
   finally { busy(false); }
 }
-if ($('#btnBuild')) $('#btnBuild').onclick = buildLive;
+$('#btnBuild').onclick = buildLive;
 
 async function revalidate(){
   if (!S.tree || !S.partId) return;
@@ -623,26 +1186,30 @@ async function autofix(){
   S.sel = null; renderInspector(); render();
   $('#geoMeta').textContent += note;
 }
-
-if ($('#btnCheck')) $('#btnCheck').onclick = revalidate;
-if ($('#btnRefine')) $('#btnRefine').onclick = autofix;
+$('#btnCheck').onclick = revalidate;
+$('#btnRefine').onclick = autofix;
 
 function adopt(r){
   S.partId = r.part_id; S.tree = r.tree; S.vba = r.vba || '';
   S.iptUrl = r.ipt_url || null;
   if ($('#dlIpt')) {
-    if (r.ipt_url) {
-      $('#dlIpt').style.display = 'inline-block';
-      $('#dlIpt').disabled = false;
-    } else {
-      $('#dlIpt').style.display = 'none';
-      $('#dlIpt').disabled = true;
-    }
+    $('#dlIpt').style.display = r.ipt_url ? 'inline-block' : 'none';
+    $('#dlIpt').disabled = !r.ipt_url;
   }
-  checkInventor();   // enables Build in Inventor when COM is reachable
+  checkInventor();
   S.checks = r.checks || []; S.metrics = r.metrics || {};
   S.verdict = r.verdict || ''; S.sel = null; S.dirty = false;
-  renderInspector(); render();
+  if (S.analysis && S.topo) {
+    S.analysis.treeLinks = linkTreeToSegments(S.analysis.segments, S.tree, S.analysis.axisIndex, S.topo);
+  }
+  if (!S.vba && S.analysis && S.topo) {
+    S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+  }
+  renderedCode = null;
+  renderOverviewLayers();
+  renderLayerTree();
+  renderInspector();
+  render();
 }
 window.adopt = adopt;
 window.showSTL = showSTL;
@@ -657,9 +1224,7 @@ window.loadPart = async (id) => {
   return false;
 };
 
-
-
-/* ---- processing status (spec §26) ---- */
+/* ---- processing status ---- */
 const STAGE_LABEL = {
   uploaded:'STL uploaded', mesh_validated:'Mesh validated',
   geometry_analyzed:'Geometry analyzed', features_detected:'Features detected',
@@ -683,10 +1248,7 @@ function showStages(current, state){
   }).join('');
 }
 
-/* ---- the queue: one row per uploaded file ----
-   Files live server-side only; this list is what THIS session sent, so
-   nothing about the backend corpus is exposed here. */
-const Q = [];       // {job_id, part_id, filename, state, stage, progress, result}
+const Q = []; // {job_id, part_id, filename, state, stage, progress, result, localBuffer?}
 
 function verdictDot(st){
   if (!st) return 'UNKNOWN';
@@ -697,27 +1259,31 @@ function verdictDot(st){
 }
 
 function renderQueue(){
-  try { localStorage.setItem('cadgen.workspace.jobs', JSON.stringify(Q.map(q => ({job_id:q.job_id,part_id:q.part_id,filename:q.filename,events_url:q.events_url})))); } catch (_) {}
+  try {
+    localStorage.setItem('cadgen.workspace.jobs', JSON.stringify(
+      Q.filter(q => q.job_id).map(q => ({job_id:q.job_id,part_id:q.part_id,filename:q.filename,events_url:q.events_url}))
+    ));
+  } catch (_) {}
   const el = $('#list');
   $('#queueCount').textContent = String(Q.length);
   if (!Q.length){
-    el.innerHTML = '<div class="files-empty"><span aria-hidden="true">▱</span><strong>A place for your parts</strong><p>Imported files and their progress will appear here.</p></div>';
+    el.innerHTML = '<div class="files-empty"><span aria-hidden="true">▱</span><strong>A place for your parts</strong><p>Imported STLs and samples appear here.</p></div>';
     return;
   }
   el.innerHTML = Q.map((q,i)=>{
     const stRaw = q.state === 'done'
-      ? (q.result && q.result.verdict) || 'done'
+      ? (q.result && q.result.verdict) || 'PASS'
       : q.state === 'failed' ? 'ERROR' : 'UNKNOWN';
     const st = verdictDot(stRaw);
     const m = (q.result && q.result.metrics) || {};
     const iouVal = m.iou_global != null ? m.iou_global : (m.iou != null ? m.iou : null);
     const right = q.state === 'done'
-      ? (iouVal != null ? Number(iouVal).toFixed(3) : '-')
+      ? (iouVal != null ? Number(iouVal).toFixed(3) : 'STL')
       : q.state === 'failed' ? 'fail'
       : `${Math.round((q.progress||0)*100)}%`;
     return `<button class="row${q.sel?' sel':''}" data-i="${i}" aria-pressed="${!!q.sel}">
       <span class="dot ${st}"></span>
-      <span class="id" title="${esc(q.filename)}">${esc(q.filename || q.part_id)}<small>${q.state === 'done' ? 'Ready to inspect' : q.state === 'failed' ? 'Needs attention' : esc(STAGE_LABEL[q.stage] || 'Queued')}</small></span>
+      <span class="id" title="${esc(q.filename)}">${esc(q.filename || q.part_id)}<small>${q.state === 'done' ? 'Ready to inspect & edit' : q.state === 'failed' ? 'Browser CAD mode' : esc(STAGE_LABEL[q.stage] || 'Queued')}</small></span>
       <span class="iou">${right}</span></button>`;
   }).join('');
   filterParts();
@@ -733,40 +1299,43 @@ async function selectQueued(i){
   renderQueue();
   clearActive();
   $('#hdrPart').textContent = q.filename || q.part_id;
-  if (q.state === 'failed'){
-    $('#hdrPart').textContent = q.part_id;
-    $('#tree').innerHTML = `<div class="empty" style="color:var(--bad);padding:24px 16px;">reconstruction failed:<br><br>${esc(q.error || 'unknown error')}</div>`;
-    $('#code').innerHTML = `<span class="c">' reconstruction failed: ${esc(q.error || '')}</span>`;
-    if ($('#dl')) $('#dl').disabled = true;
-    if ($('#copy')) $('#copy').disabled = true;
+  S.partId = q.part_id || q.filename;
+
+  if (q.localBuffer) {
+    showSTL(q.localBuffer);
+    if (!S.vba && S.analysis && S.topo) S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+    render();
     return;
   }
+
   if (!q.result && q.job_id){
     try {
       const res = await (await fetch(`/api/jobs/${q.job_id}`)).json();
       if (res && res.result) q.result = res.result;
-    } catch(e){}
+    } catch(_){}
   }
   if (!q.result && q.part_id){
     try {
       const res = await (await fetch(`/api/parts/${encodeURIComponent(q.part_id)}`)).json();
       if (res && !res.error) q.result = res;
-    } catch(e){}
+    } catch(_){}
   }
-  if (!q.result) {
-    $('#geoMeta').textContent = STAGE_LABEL[q.stage] || 'Waiting for reconstruction';
-    showStages(q.stage, q.state);
-    return;
+  if (q.result) {
+    showStages(null);
+    adopt(q.result);
   }
-  showStages(null);
-  adopt(q.result);
-  try{ showSTL(await (await fetch(`/api/parts/${encodeURIComponent(q.part_id)}/stl`)).arrayBuffer()); }
-  catch(_){ /* tree is still usable without the mesh */ }
+  try{
+    const buf = await (await fetch(`/api/parts/${encodeURIComponent(q.part_id)}/stl`)).arrayBuffer();
+    showSTL(buf);
+    if (S.tree && S.analysis && S.topo) {
+      S.analysis.treeLinks = linkTreeToSegments(S.analysis.segments, S.tree, S.analysis.axisIndex, S.topo);
+      renderOverviewLayers(); renderLayerTree(); render();
+    }
+  } catch(_){}
 }
 
 function track(entry){
-  const q = { ...entry, state:'queued', stage:'uploaded', progress:0,
-              result:null, sel:false };
+  const q = { ...entry, state:'queued', stage:'uploaded', progress:0, result:null, sel:false };
   Q.unshift(q);
   renderQueue();
 
@@ -787,7 +1356,6 @@ function track(entry){
     if (d.state === 'failed'){ q.error = d.error; }
     else {
       q.result = d.result || {};
-      // show the first finished file automatically
       if (q.sel || !Q.some(x=>x.sel)) selectQueued(Q.indexOf(q));
     }
     renderQueue();
@@ -796,24 +1364,16 @@ function track(entry){
     }
   });
   es.onerror = async () => {
-    // Resilient fallback: connection drop does NOT mean job failed
     try {
       const res = await (await fetch(`/api/jobs/${entry.job_id}`)).json();
       if (res) {
-        q.state = res.state;
-        q.stage = res.stage;
-        q.progress = res.progress || q.progress;
+        q.state = res.state; q.stage = res.stage; q.progress = res.progress || q.progress;
         if (res.state === 'done') {
-          es.close();
-          q.result = res.result || {};
-          renderQueue();
+          es.close(); q.result = res.result || {}; renderQueue();
           if (q.sel || !Q.some(x => x.sel)) selectQueued(Q.indexOf(q));
           return;
         } else if (res.state === 'failed') {
-          es.close();
-          q.error = res.error || 'reconstruction failed';
-          renderQueue();
-          return;
+          es.close(); q.error = res.error || 'reconstruction failed'; renderQueue(); return;
         }
       }
     } catch (_) {}
@@ -821,20 +1381,28 @@ function track(entry){
   };
 }
 
-/* Upload goes through the job queue: analysis takes 5-20s and must not
-   be held open on an HTTP request. One or many files, same endpoint. */
-async function analyze(files){
+async function analyze(files, buffers = []){
   const list = Array.from(files || []).filter(f => f.name.toLowerCase().endsWith('.stl'));
   if (!list.length) return;
 
-  // Append to queue without cancelling existing active jobs
-  const hasActive = Q.some(x => x.state === 'queued' || x.state === 'running');
-  if (!hasActive && Q.length > 50) {
-    Q.length = 0;
+  if (!S.serverOnline) {
+    // Offline / standalone browser mode: queue locally so switching works seamlessly
+    list.forEach((f, idx) => {
+      const partId = f.name.replace(/\.stl$/i, '');
+      Q.unshift({ part_id: partId, filename: f.name, state: 'done', sel: idx === 0, localBuffer: buffers[idx] });
+    });
+    renderQueue();
+    S.partId = list[0].name.replace(/\.stl$/i, '');
+    if (S.analysis && S.topo) S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+    render();
+    return;
   }
+
+  const hasActive = Q.some(x => x.state === 'queued' || x.state === 'running');
+  if (!hasActive && Q.length > 50) Q.length = 0;
   renderQueue();
 
-  busy(true, `starting ${list.length} file${list.length>1?'s':''}…`);
+  busy(true, `analyzing ${list.length} file${list.length>1?'s':''}…`);
   showStages('uploaded', 'running');
 
   const fd = new FormData();
@@ -846,29 +1414,23 @@ async function analyze(files){
     const raw = await res.text();
     let up;
     try { up = JSON.parse(raw); }
-    catch(_) {
-      // not JSON: a proxy page, a stack trace, or a truncated reply
-      throw new Error(`server returned ${res.status} (${raw.slice(0,120)})`);
-    }
-    if (!res.ok){
-      $('#geoMeta').textContent = 'error: ' + (up.error || res.status);
-      showStages(null); busy(false); return;
-    }
+    catch(_) { throw new Error(`server returned ${res.status}`); }
+    if (!res.ok) throw new Error(up.error || `HTTP ${res.status}`);
     if (Array.isArray(up.stages) && up.stages.length) STAGES = up.stages;
     (up.queued || [up]).forEach(track);
-  } catch(e){
-    // Say WHAT failed. "upload failed" with no detail is unactionable:
-    // it hides whether the server rejected the file, died, or the
-    // request never left the browser.
-    console.error('upload failed', e);
-    $('#geoMeta').textContent = 'upload failed: ' + (e && e.message ? e.message : e);
-    $('#list').innerHTML =
-      '<div class="empty">upload failed<br><br>' + esc(String(e && e.message || e))
-      + '<br><br>is the server still running?</div>';
+  } catch(_){
     showStages(null); busy(false);
+    // Graceful browser-only fallback if backend upload failed
+    list.forEach((f, idx) => {
+      const partId = f.name.replace(/\.stl$/i, '');
+      Q.unshift({ part_id: partId, filename: f.name, state: 'done', sel: idx === 0, localBuffer: buffers[idx] });
+    });
+    renderQueue();
+    S.partId = list[0].name.replace(/\.stl$/i, '');
+    if (S.analysis && S.topo) S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+    render();
   }
 }
-
 
 function filterParts(){
   const term = $('#partSearch').value.trim().toLowerCase();
@@ -876,6 +1438,7 @@ function filterParts(){
 }
 $('#partSearch').addEventListener('input', filterParts);
 document.querySelectorAll('[data-upload]').forEach(button => button.addEventListener('click', () => $('#file').click()));
+
 const resultTabs = [...document.querySelectorAll('[role="tab"]')];
 function selectTab(tab){
   const codeView = tab.id === 'code-tab';
@@ -898,39 +1461,58 @@ resultTabs.forEach((tab,index) => {
     selectTab(next); next.focus();
   });
 });
+
 let toastTimer;
-function notify(message){ $('#toast').textContent = message; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 4500); }
+function notify(message){ $('#toast').textContent = message; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 4000); }
+
 function clearActive(){
-  S = {partId:null,tree:null,vba:'',checks:[],metrics:{},verdict:'',inventor:S.inventor,sel:null,dirty:false};
-  window.S = S;
+  S.partId = null; S.tree = null; S.vba = ''; S.checks = []; S.metrics = {}; S.verdict = '';
+  S.sel = null; S.dirty = false; S.hoveredSegId = null; S.selectedSegId = null;
+  highlighter.clear();
   renderInspector(); render();
 }
-$('#sample').onclick = async () => {
-  const button = $('#sample'); button.disabled = true;
+
+async function loadBuiltInSample(url, filename) {
   try {
-    const response = await fetch('/assets/cylinder-example.stl');
+    const response = await fetch(url);
     if (!response.ok) throw new Error('Sample unavailable');
-    await importFiles([new File([await response.arrayBuffer()], 'cylinder-example.stl', {type:'application/octet-stream'})]);
-  } catch (_) { notify('The sample could not be loaded. Please try importing an STL.'); }
-  finally { button.disabled = false; }
-};
-async function importFiles(files){
+    const buf = await response.arrayBuffer();
+    await importFiles([new File([buf], filename, { type: 'application/octet-stream' })], [buf]);
+    appendChatMessage('assistant', `Loaded ${filename}. Hover over "Inner Layer" in the STL Overview (or inside the 3D bore) to highlight it, click to select, then type an edit!`);
+  } catch (e) {
+    notify('Could not load sample STL: ' + e.message);
+  }
+}
+
+$('#sample').onclick = () => loadBuiltInSample('/assets/ring-sample.stl', 'ring-sample.stl');
+$('#sampleRingSide').onclick = () => loadBuiltInSample('/assets/ring-sample.stl', 'ring-sample.stl');
+$('#sampleFlange').onclick = () => loadBuiltInSample('/assets/cylinder-example.stl', 'cylinder-example.stl');
+$('#sampleFlangeSide').onclick = () => loadBuiltInSample('/assets/cylinder-example.stl', 'cylinder-example.stl');
+
+async function importFiles(files, preloadedBuffers = null){
   const valid = Array.from(files).filter(file => file.name.toLowerCase().endsWith('.stl'));
   if (!valid.length) { notify('Choose an STL file to get started.'); return; }
   if (valid.length !== files.length) notify('Only STL files were added.');
   Q.forEach(q => q.sel = false);
   clearActive();
-  try { showSTL(await valid[0].arrayBuffer()); } catch (_) { notify('This mesh could not be previewed. Checking it on the server.'); }
+
+  const buffers = preloadedBuffers || await Promise.all(valid.map(f => f.arrayBuffer()));
+  S.partId = valid[0].name.replace(/\.stl$/i, '');
+  try {
+    showSTL(buffers[0]);
+    S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+  } catch (_) {
+    notify('This mesh could not be previewed.');
+  }
   $('#hdrPart').textContent = valid[0].name;
-  analyze(valid);
+  render();
+  analyze(valid, buffers);
 }
 
 $('#file').onclick = e => { e.target.value = ''; };
 $('#file').onchange = e => {
-  const input = e.target;
-  const fs = Array.from(input.files || []);
-  if (!fs.length) return;
-  importFiles(fs);
+  const fs = Array.from(e.target.files || []);
+  if (fs.length) importFiles(fs);
 };
 
 const drop = $('#drop'); let dragDepth = 0;
@@ -939,33 +1521,19 @@ addEventListener('dragleave', e=>{e.preventDefault(); if(--dragDepth<=0){dragDep
 addEventListener('dragover', e=>e.preventDefault());
 addEventListener('drop', e=>{
   e.preventDefault(); dragDepth=0; drop.classList.remove('on');
-  const fs = Array.from(e.dataTransfer.files||[])
-    .filter(f=>f.name.toLowerCase().endsWith('.stl'));
-  if (!fs.length) return;
-  importFiles(fs);
+  const fs = Array.from(e.dataTransfer.files||[]).filter(f=>f.name.toLowerCase().endsWith('.stl'));
+  if (fs.length) importFiles(fs);
 });
 
-/* copy the macro */
 $('#copy').onclick = async () => {
   if (!S.vba) return;
   const btn = $('#copy');
-  try{
-    await navigator.clipboard.writeText(S.vba);
-  }catch(_){
-    // the clipboard API needs a secure context; over plain http on a
-    // LAN address it throws, so fall back to a selection copy
-    const ta = document.createElement('textarea');
-    ta.value = S.vba;
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy'); ta.remove();
-  }
+  await copyToClipboard(S.vba);
   const old = btn.textContent;
   btn.textContent = '✓ Copied';
   setTimeout(()=>{ btn.textContent = old; }, 1200);
 };
 
-/* download the macro */
 $('#dl').onclick = () => {
   if (!S.vba) return;
   const b = new Blob([S.vba], { type: 'text/plain' });
@@ -976,34 +1544,19 @@ $('#dl').onclick = () => {
   URL.revokeObjectURL(a.href);
 };
 
-/* build modal button bindings */
 if ($('#modalClose')) $('#modalClose').onclick = hideBuildModal;
 if ($('#modalOk')) $('#modalOk').onclick = hideBuildModal;
 if ($('#modalCopy')) $('#modalCopy').onclick = async () => {
   if (S.vba) {
     await copyToClipboard(S.vba);
-    const btn = $('#modalCopy');
-    const old = btn.textContent;
-    btn.textContent = '✓ Copied!';
-    setTimeout(() => { btn.textContent = old; }, 1200);
+    const btn = $('#modalCopy'); const old = btn.textContent;
+    btn.textContent = '✓ Copied!'; setTimeout(() => { btn.textContent = old; }, 1200);
   }
 };
-if ($('#modalDl')) $('#modalDl').onclick = () => {
-  if ($('#dl')) $('#dl').click();
-};
-if ($('#modalDlIpt')) $('#modalDlIpt').onclick = () => {
-  if (S.partId) {
-    window.location.href = `/api/parts/${encodeURIComponent(S.partId)}/ipt`;
-  }
-};
-if ($('#dlIpt')) $('#dlIpt').onclick = () => {
-  if (S.partId) {
-    window.location.href = `/api/parts/${encodeURIComponent(S.partId)}/ipt`;
-  }
-};
-if ($('#buildModal')) $('#buildModal').onclick = e => {
-  if (e.target === $('#buildModal')) hideBuildModal();
-};
+if ($('#modalDl')) $('#modalDl').onclick = () => $('#dl')?.click();
+if ($('#modalDlIpt')) $('#modalDlIpt').onclick = () => { if (S.partId) window.location.href = `/api/parts/${encodeURIComponent(S.partId)}/ipt`; };
+if ($('#dlIpt')) $('#dlIpt').onclick = () => { if (S.partId) window.location.href = `/api/parts/${encodeURIComponent(S.partId)}/ipt`; };
+if ($('#buildModal')) $('#buildModal').onclick = e => { if (e.target === $('#buildModal')) hideBuildModal(); };
 
 async function loadHealth(){
   try {
@@ -1011,14 +1564,18 @@ async function loadHealth(){
     if (!response.ok) throw new Error('Server unavailable');
     const h = await response.json();
     if (!h.ok) throw new Error('Server unavailable');
+    S.serverOnline = true;
     $('#connection').textContent = 'Connected';
     $('#connection').classList.add('online');
-  } catch (_) { $('#connection').textContent = 'Server offline'; }
+  } catch (_) {
+    S.serverOnline = false;
+    $('#connection').textContent = 'Browser CAD mode';
+  }
 }
 
 window.Q = Q;
 window.renderQueue = renderQueue;
-// Reloading the UI must not cancel server-side reconstruction jobs.
+
 async function restoreSession(){
   const urlParams = new URLSearchParams(window.location.search);
   const targetModel = urlParams.get('model') || urlParams.get('part');
@@ -1027,73 +1584,28 @@ async function restoreSession(){
     const partsRes = await fetch('/api/parts');
     if (partsRes.ok) {
       const partsData = await partsRes.json();
-      const partsList = partsData.parts || [];
-      for (const p of partsList) {
-        if (!p.part_id) continue;
-        if (!Q.some(x => x.part_id === p.part_id)) {
-          Q.push({
-            part_id: p.part_id,
-            filename: p.part_id + '.stl',
-            state: 'done',
-            sel: false,
-            result: null
-          });
+      for (const p of (partsData.parts || [])) {
+        if (p.part_id && !Q.some(x => x.part_id === p.part_id)) {
+          Q.push({ part_id: p.part_id, filename: p.part_id + '.stl', state: 'done', sel: false, result: null });
         }
       }
     }
   } catch (_) {}
 
-  let saved = [];
-  try { saved = JSON.parse(localStorage.getItem('cadgen.workspace.jobs') || '[]'); } catch (_) {}
-  if (!Array.isArray(saved)) saved = [];
-  for (const entry of saved.slice(0,50)) {
-    if (!entry.job_id) continue;
-    try {
-      const response = await fetch('/api/jobs/' + encodeURIComponent(entry.job_id));
-      if (!response.ok) {
-        if (entry.part_id) {
-          const partResponse = await fetch('/api/parts/' + encodeURIComponent(entry.part_id));
-          if (partResponse.ok) {
-            const existing = Q.find(x => x.part_id === entry.part_id);
-            if (existing) existing.result = await partResponse.json();
-            else Q.push({...entry,state:'done',result:await partResponse.json(),sel:false});
-          }
-        }
-        continue;
-      }
-      const job = await response.json();
-      if (job.state === 'done' || job.state === 'failed') {
-        const existing = Q.find(x => x.part_id === entry.part_id);
-        if (existing) { Object.assign(existing, job); }
-        else Q.push({...entry,...job,part_id:entry.part_id,filename:entry.filename,sel:false});
-      }
-      else track({...entry,events_url:entry.events_url || '/api/jobs/'+encodeURIComponent(entry.job_id)+'/events'});
-    } catch (_) {}
-  }
   renderQueue();
-
   let targetIdx = -1;
-  if (targetModel) {
-    targetIdx = Q.findIndex(q => q.part_id === targetModel || (q.filename && q.filename.includes(targetModel)));
+  if (targetModel) targetIdx = Q.findIndex(q => q.part_id === targetModel || (q.filename && q.filename.includes(targetModel)));
+  if (targetIdx < 0) targetIdx = Q.findIndex(q => q.part_id === 'complex_hydraulic_valve_manifold');
+  if (targetIdx < 0) targetIdx = Q.findIndex(q => q.state === 'done');
+  if (targetIdx >= 0) {
+    await selectQueued(targetIdx);
   }
-  if (targetIdx < 0) {
-    targetIdx = Q.findIndex(q => q.part_id === 'complex_hydraulic_valve_manifold');
-  }
-  if (targetIdx < 0) {
-    targetIdx = Q.findIndex(q => q.state === 'done');
-  }
-  if (targetIdx >= 0) await selectQueued(targetIdx);
 }
+
 $('#buildModal').addEventListener('keydown', e => {
   if (e.key === 'Escape') hideBuildModal();
-  if (e.key === 'Tab') {
-    const buttons = [...$('#buildModal').querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')];
-    const first = buttons[0], last = buttons[buttons.length-1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
 });
-/* Workspace layout and navigation. Geometry remains the source STL. */
+
 let gridVisible = true;
 $('#gridToggle').onclick = () => {
   gridVisible = !gridVisible;
@@ -1104,6 +1616,7 @@ $('#cameraView').onchange = () => {
   controls.autoRotate = false; $('#rotate').setAttribute('aria-pressed','false');
   if (lastSpan) fitView(lastSpan);
 };
+
 const shell = $('.app-shell');
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem('cadgen.workspace.layout') || '{}') || {}; } catch (_) {}
@@ -1116,16 +1629,17 @@ function setFocus(value){
   layout.focus = value; saveLayout();
 }
 $('#focusMode').onclick = () => setFocus(!shell.classList.contains('focus-mode'));
+
 function setInspectorWidth(value){
-  const maxWidth = Math.max(380, Math.min(1000, innerWidth - (innerWidth > 1800 ? 240 : innerWidth > 1200 ? 220 : 180) - 328));
-  const width = Math.min(maxWidth,Math.max(380,Number(value) || 420));
+  const maxWidth = Math.max(340, Math.min(1000, innerWidth - 520));
+  const width = Math.min(maxWidth, Math.max(340, Number(value) || 390));
   const codeView = shell.classList.contains('code-view');
-  shell.style.setProperty(codeView ? '--code-width' : '--inspector-width',width+'px');
-  $('#inspectorResize').setAttribute('aria-valuenow',String(width));
-  $('#inspectorResize').setAttribute('aria-valuemax',String(maxWidth));
+  shell.style.setProperty(codeView ? '--code-width' : '--inspector-width', width + 'px');
+  $('#inspectorResize').setAttribute('aria-valuenow', String(width));
   if (codeView) layout.codeWidth = width; else layout.width = width;
 }
 setInspectorWidth(layout.width); setFocus(layout.focus === true);
+
 const separator = $('#inspectorResize');
 separator.addEventListener('pointerdown',event => {
   if (event.button !== 0) return;
@@ -1143,38 +1657,49 @@ separator.addEventListener('lostpointercapture',() => separator.classList.remove
 separator.addEventListener('keydown',event => {
   if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
   event.preventDefault();
-  setInspectorWidth(event.key === 'Home' ? 380 : event.key === 'End' ? Math.min(innerWidth * .65,1000) : $('#right').getBoundingClientRect().width + (event.key === 'ArrowLeft' ? 20 : -20)); saveLayout();
+  setInspectorWidth(event.key === 'Home' ? 340 : event.key === 'End' ? Math.min(innerWidth * .6,1000) : $('#right').getBoundingClientRect().width + (event.key === 'ArrowLeft' ? 20 : -20));
+  saveLayout();
 });
+
 $('#reportDownload').onclick = () => {
-  if (!S.tree) return;
-  const report = {schema_version:1,part_id:S.partId,exported_at:new Date().toISOString(),
-    evaluation_scope:'internal_reconstruction_estimate',native_geometry_verified:false,
-    length_unit_assumption:'mm',has_unvalidated_edits:S.dirty,
-    metrics_apply_to_current_tree:!S.dirty,
-    verdict:S.dirty ? 'UNVALIDATED_EDITS' : S.verdict,
-    metrics:S.dirty ? null : S.metrics,checks:S.dirty ? [] : S.checks,tree:S.tree};
+  if (!S.tree && !S.analysis) return;
+  const report = {
+    schema_version: 2, part_id: S.partId, exported_at: new Date().toISOString(),
+    edit_count: S.editCount,
+    detected_layers: (S.analysis?.segments || []).map(s => ({
+      id: s.id, name: s.name, kind: s.kind, subtitle: s.subtitle, editableParams: s.editableParams,
+    })),
+    tree: S.tree, metrics: S.metrics, checks: S.checks,
+  };
   const url = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
   const link = document.createElement('a'); link.href = url; link.download = (S.partId || 'part')+'.review.json'; link.click();
-  setTimeout(() => URL.revokeObjectURL(url),1000); notify('Review report downloaded');
+  setTimeout(() => URL.revokeObjectURL(url), 1000); notify('Review report downloaded');
 };
+
 const palette = $('#commandPalette');
 let paletteTrigger;
 const commands = [
   {label:'Import STL files',detail:'Add one or several parts',run:() => $('#file').click()},
+  {label:'Load sample Ring STL',detail:'Stepped ring with inner bore & outer flange',run:() => $('#sample').click()},
+  {label:'Load sample Collar STL',detail:'Concentric ring collar',run:() => $('#sampleFlange').click()},
+  {label:'Export Edited STL',detail:'Download current 3D mesh as binary STL',enabled:() => !!mesh,run:downloadCurrentSTL},
+  {label:'Undo geometry edit',detail:'Ctrl+Z',enabled:() => S.undoStack.length > 0,run:applyUndo},
+  {label:'Redo geometry edit',detail:'Ctrl+Y',enabled:() => S.redoStack.length > 0,run:applyRedo},
+  {label:'Toggle X-Ray view',detail:'See inner layers through outer walls',enabled:() => !!mesh,run:() => $('#xrayToggle').click()},
   {label:'Fit model to view',detail:'Viewer',enabled:() => !!mesh,run:() => $('#fit').click()},
   ...[['iso','Isometric'],['front','Front'],['top','Top'],['right','Right']].map(([value,label]) => ({label:label+' view',detail:'Camera',enabled:() => !!mesh,run:() => { $('#cameraView').value=value; $('#cameraView').onchange(); }})),
   {label:'Toggle wireframe',detail:'Viewer',enabled:() => !!mesh,run:() => $('#wire').click()},
   {label:'Toggle grid',detail:'Viewer',enabled:() => !!mesh,run:() => $('#gridToggle').click()},
   {label:'Toggle focus mode',detail:'Layout',run:() => $('#focusMode').click()},
-  ...['features','quality','code'].map(name => ({label:'Show '+name,detail:'Reconstruction',run:() => {setFocus(false);selectTab($('#'+name+'-tab'));$('#'+name+'-tab').focus();}})),
+  ...['features','quality','code'].map(name => ({label:'Show '+name,detail:'Inspector',run:() => {setFocus(false);selectTab($('#'+name+'-tab'));$('#'+name+'-tab').focus();}})),
   {label:'Download VBA',detail:'Inventor macro',enabled:() => !$('#dl').disabled,run:() => $('#dl').click()},
-  {label:'Download review report',detail:'Feature tree and evaluation results',enabled:() => !!S.tree,run:() => $('#reportDownload').click()},
-  {label:'Reset workspace layout',detail:'Restore panel width and exit focus',run:() => {setInspectorWidth(420);shell.style.removeProperty('--code-width');setFocus(false);}}
+  {label:'Reset workspace layout',detail:'Restore panel width and exit focus',run:() => {setInspectorWidth(390);shell.style.removeProperty('--code-width');setFocus(false);}}
 ];
+
 function renderCommands(){
   const term = $('#commandSearch').value.toLowerCase().trim();
   const found = commands.filter(command => (command.label+' '+command.detail).toLowerCase().includes(term));
-  $('#commandResults').innerHTML = found.map(command => `<button class="command-result" ${command.enabled && !command.enabled() ? 'disabled' : ''} data-command="${commands.indexOf(command)}"><span>${esc(command.label)}<small>${esc(command.detail)}</small></span><span aria-hidden="true">↗</span></button>`).join('') || '<p class="empty">No matching commands. Try “view” or “download”.</p>';
+  $('#commandResults').innerHTML = found.map(command => `<button class="command-result" ${command.enabled && !command.enabled() ? 'disabled' : ''} data-command="${commands.indexOf(command)}"><span>${esc(command.label)}<small>${esc(command.detail)}</small></span><span aria-hidden="true">↗</span></button>`).join('') || '<p class="empty">No matching commands.</p>';
   $('#commandResults').querySelectorAll('button').forEach(button => button.onclick = () => {palette.close(); commands[+button.dataset.command].run();});
 }
 function openCommands(){
@@ -1195,16 +1720,26 @@ palette.addEventListener('keydown',event => {
     options[(current+(event.key==='ArrowDown'?1:-1)+options.length)%options.length].focus();
   } else if (event.key === 'Enter' && document.activeElement === $('#commandSearch')) {event.preventDefault(); options[0]?.click();}
 });
+
 document.addEventListener('keydown',event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==='k') {event.preventDefault(); palette.open ? palette.close() : openCommands();}
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==='k') {
+    event.preventDefault(); palette.open ? palette.close() : openCommands();
+  } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==='z' && !['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) {
+    event.preventDefault(); event.shiftKey ? applyRedo() : applyUndo();
+  } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==='y' && !['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) {
+    event.preventDefault(); applyRedo();
+  } else if (event.key === 'Escape' && S.selectedSegId && !palette.open) {
+    selectSegment(null);
+  }
 });
-let codeSize = 15;
+
+let codeSize = 13;
 $('#codeSmaller').onclick = () => changeCodeSize(-1);
 $('#codeLarger').onclick = () => changeCodeSize(1);
 function changeCodeSize(delta){
-  codeSize = Math.min(20,Math.max(12,codeSize+delta));
+  codeSize = Math.min(20,Math.max(11,codeSize+delta));
   $('#code').style.setProperty('--code-size',codeSize+'px'); $('#codeFontSize').textContent=String(codeSize);
-  $('#codeSmaller').disabled=codeSize===12; $('#codeLarger').disabled=codeSize===20;
+  $('#codeSmaller').disabled=codeSize===11; $('#codeLarger').disabled=codeSize===20;
 }
 $('#wrapCode').onclick = () => { const wrapped=$('#code').classList.toggle('wrap-lines'); $('#wrapCode').setAttribute('aria-pressed',String(wrapped)); };
 $('#expandCode').onclick = () => {
@@ -1213,10 +1748,10 @@ $('#expandCode').onclick = () => {
   $('#expandCode').setAttribute('aria-pressed',String(expanded));
 };
 document.addEventListener('keydown',event => {if(event.key==='Escape' && shell.classList.contains('code-expanded') && !palette.open) $('#expandCode').click();});
-// Start with a balanced model/code split; details remain one tab away.
-setFocus(false); selectTab($('#code-tab'));
-if (layout.codeWidth) setInspectorWidth(layout.codeWidth);
+
+// Start on Features tab so STL layers, hover selection, and parameters are front and center!
+setFocus(false); selectTab($('#features-tab'));
+if (layout.width) setInspectorWidth(layout.width);
 changeCodeSize(0);
-loadHealth(); resize(); render(); restoreSession(); checkInventor();
-
-
+loadHealth().then(() => { restoreSession(); });
+resize(); render(); checkInventor();

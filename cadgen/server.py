@@ -20,11 +20,15 @@ from __future__ import annotations
 
 import io
 import json
+import mimetypes
 import os
 import tempfile
 import time
 import uuid
 from pathlib import Path
+
+mimetypes.add_type("application/wasm", ".wasm")
+mimetypes.add_type("application/javascript", ".js")
 
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
@@ -130,6 +134,36 @@ def assist_endpoint():
                              use_llm=bool(body.get("use_llm", True)))
     except Exception as exc:
         return jsonify({"error": f"{type(exc).__name__}: {exc}"}), 500
+    return jsonify(out)
+
+
+@app.post("/api/chat")
+def chat_edit_endpoint():
+    """Interpret a natural-language CAD edit for the selected STL feature."""
+    from . import chat as _chat
+    body = request.get_json(force=True, silent=True) or {}
+    message = (body.get("message") or "").strip()
+    if not message:
+        return jsonify({"error": "message required"}), 400
+    part_id = os.path.basename(body.get("part_id", "")) or "part"
+    selected_feature = body.get("selected_feature")
+    features = body.get("features") or []
+    try:
+        out = _chat.interpret_chat_edit(
+            message=message,
+            selected_feature=selected_feature,
+            features=features,
+            part_id=part_id,
+        )
+    except Exception as exc:
+        return jsonify({"error": f"{type(exc).__name__}: {exc}"}), 500
+    tree_d = body.get("tree")
+    if out.get("ok") and isinstance(tree_d, dict) and tree_d.get("groups"):
+        try:
+            tree_obj = Tree.from_dict(tree_d)
+            out["vba"] = emit_vba.emit(tree_obj)
+        except Exception:
+            pass
     return jsonify(out)
 
 

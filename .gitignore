@@ -11,6 +11,7 @@ ai_training/
 fine_tuning/
 organized_macros*/
 *.stl
+!cadgen/web/assets/*.stl
 *.vba
 *.ipt
 *.step
@@ -34,7 +35,9 @@ frontend/dist/
 # ---- misc ----
 *.log
 *.txt
+!requirements.txt
 *.png
+!cadgen/web/assets/*.png
 *.sqlite
 *.db
 benchmark_gate_report.json
