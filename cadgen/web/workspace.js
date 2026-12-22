@@ -16,6 +16,11 @@ import {
   syncTreeWithChanges,
   generateBrowserVBA,
 } from '/cad-editor.js';
+import {
+  isSupportedCadFile,
+  loadAnyCadFile,
+  exportCadGeometry,
+} from '/cad-formats.js';
 
 ensureBVHPatched();
 
@@ -79,7 +84,7 @@ function applyMeshMaterialState(){
 
 function frame(geo, { keepView = false, resetOriginal = true } = {}){
   viewEl.classList.add('has-model');
-  ['fit','wire','rotate','cameraViewBtn','gridToggle','xrayToggle','edgesToggle'].forEach(id => {
+  ['fit','wire','cameraViewBtn','gridToggle','xrayToggle','edgesToggle'].forEach(id => {
     if ($('#' + id)) $('#' + id).disabled = false;
   });
   if (mesh){
@@ -188,10 +193,6 @@ $('#xrayToggle').onclick = () => {
   $('#xrayToggle').setAttribute('aria-pressed', String(xray));
 };
 $('#fit').onclick = () => { if (lastSpan) fitView(lastSpan); };
-$('#rotate').onclick = () => {
-  controls.autoRotate = !controls.autoRotate;
-  $('#rotate').setAttribute('aria-pressed', String(controls.autoRotate));
-};
 
 const CAMERA_VIEWS = [['iso', 'Iso'], ['front', 'Front'], ['top', 'Top'], ['right', 'Right']];
 let cameraView = 'iso';
@@ -201,7 +202,6 @@ function setCameraView(view){
   const entry = CAMERA_VIEWS.find(([v]) => v === view) || CAMERA_VIEWS[0];
   if ($('#cameraViewBtn')) $('#cameraViewBtn').textContent = entry[1];
   controls.autoRotate = false;
-  if ($('#rotate')) $('#rotate').setAttribute('aria-pressed', 'false');
   if (lastSpan) fitView(lastSpan);
 }
 
@@ -256,42 +256,7 @@ function getGroup(gid){
 function resolvePickForFace(faceIndex){
   if (!S.analysis || faceIndex == null) return null;
   const segIdx = S.analysis.faceToSegment[faceIndex];
-  const seg = S.analysis.segments[segIdx];
-  if (!seg) return null;
-  if (S.pickMode === 'surface' && Array.isArray(seg.subPatches) && seg.subPatches.length > 1) {
-    const spIdx = seg.subPatches.findIndex(sp => sp.triIndices.includes(faceIndex));
-    if (spIdx >= 0) {
-      const sp = seg.subPatches[spIdx];
-      return {
-        id: `${seg.id}_sub_${spIdx}`,
-        name: `${seg.name} · Face ${spIdx + 1}`,
-        kind: 'side_face',
-        subtitle: `Surface facet · ${sp.area.toFixed(1)} mm²`,
-        color: seg.color,
-        triIndices: sp.triIndices,
-        vertIds: sp.vertIds,
-        center: sp.center,
-        area: sp.area,
-        isPlane: true,
-        avgNormal: [0, 0, 0],
-        bounds: seg.bounds,
-        parentSegId: seg.id,
-        editableParams: { area_mm2: Math.round(sp.area * 100) / 100 },
-      };
-    }
-  }
-  return seg;
-}
-
-/* ---------------- Pick Mode Toggle ---------------- */
-$('#pickFeature').onclick = () => setPickMode('feature');
-$('#pickSurface').onclick = () => setPickMode('surface');
-function setPickMode(mode){
-  S.pickMode = mode;
-  $('#pickFeature').classList.toggle('active', mode === 'feature');
-  $('#pickFeature').setAttribute('aria-pressed', String(mode === 'feature'));
-  $('#pickSurface').classList.toggle('active', mode === 'surface');
-  $('#pickSurface').setAttribute('aria-pressed', String(mode === 'surface'));
+  return S.analysis.segments[segIdx] || null;
 }
 
 /* ---------------- Hover & Selection Synchronization ---------------- */
@@ -493,7 +458,9 @@ function updateEditorControls(){
   const hasMesh = !!mesh;
   $('#chatInput').disabled = !hasMesh;
   $('#chatSend').disabled = !hasMesh;
-  $('#dlStl').disabled = !hasMesh;
+  ['dlStl','dlObj','dlGlb','dlDxf','dlSvg'].forEach(id => {
+    if ($('#' + id)) $('#' + id).disabled = !hasMesh;
+  });
   $('#undoBtn').disabled = !S.undoStack.length;
   $('#redoBtn').disabled = !S.redoStack.length;
   $('#resetMeshBtn').disabled = !hasMesh || !S.editCount;
@@ -805,19 +772,28 @@ $('#undoBtn').onclick = applyUndo;
 $('#redoBtn').onclick = applyRedo;
 $('#resetMeshBtn').onclick = resetToOriginal;
 
-function downloadCurrentSTL(){
+async function exportAs(format = 'stl'){
   if (!mesh) return;
-  const buf = geometryToBinarySTL(mesh.geometry);
-  const blob = new Blob([buf], { type: 'model/stl' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  const base = (S.partId || 'part').replace(/\.stl$/i, '');
-  a.download = `${base}${S.editCount ? '_edited' : ''}.stl`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  notify('Downloaded binary STL');
+  try {
+    const { blob, filename } = await exportCadGeometry(mesh.geometry, format, S.partId || 'part');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const base = filename.replace(/\.[a-z0-9]+$/i, '');
+    const ext = filename.split('.').pop();
+    a.download = `${base}${S.editCount ? '_edited' : ''}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    notify(`Exported ${ext.toUpperCase()}`);
+  } catch (err) {
+    notify(`Export failed: ${err.message || err}`);
+  }
 }
-$('#dlStl').onclick = downloadCurrentSTL;
+function downloadCurrentSTL(){ return exportAs('stl'); }
+$('#dlStl').onclick = () => exportAs('stl');
+$('#dlObj').onclick = () => exportAs('obj');
+$('#dlGlb').onclick = () => exportAs('glb');
+$('#dlDxf').onclick = () => exportAs('dxf');
+$('#dlSvg').onclick = () => exportAs('svg');
 
 /* ---------------- Highlighting VBA & Metrics ---------------- */
 function highlight(vba){
@@ -1279,12 +1255,13 @@ function track(entry){
   };
 }
 
-async function analyze(files, buffers = []){
+async function analyze(files, buffers = [], displayNames = null){
   const list = Array.from(files || []).filter(f => f.name.toLowerCase().endsWith('.stl'));
   if (!list.length) return;
+  const uiName = (f, idx) => (displayNames && displayNames[idx]) || f.name;
   if (!S.serverOnline) {
-    list.forEach((f, idx) => Q.unshift({ part_id: f.name.replace(/\.stl$/i, ''), filename: f.name, state: 'done', sel: idx === 0, localBuffer: buffers[idx] }));
-    renderQueue(); S.partId = list[0].name.replace(/\.stl$/i, '');
+    list.forEach((f, idx) => Q.unshift({ part_id: uiName(f, idx).replace(/\.[a-z0-9]+$/i, ''), filename: uiName(f, idx), state: 'done', sel: idx === 0, localBuffer: buffers[idx] }));
+    renderQueue(); S.partId = uiName(list[0], 0).replace(/\.[a-z0-9]+$/i, '');
     if (S.analysis && S.topo) S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
     render(); return;
   }
@@ -1299,8 +1276,8 @@ async function analyze(files, buffers = []){
     (up.queued || [up]).forEach(track);
   } catch(_){
     showStages(null);
-    list.forEach((f, idx) => Q.unshift({ part_id: f.name.replace(/\.stl$/i, ''), filename: f.name, state: 'done', sel: idx === 0, localBuffer: buffers[idx] }));
-    renderQueue(); S.partId = list[0].name.replace(/\.stl$/i, '');
+    list.forEach((f, idx) => Q.unshift({ part_id: uiName(f, idx).replace(/\.[a-z0-9]+$/i, ''), filename: uiName(f, idx), state: 'done', sel: idx === 0, localBuffer: buffers[idx] }));
+    renderQueue(); S.partId = uiName(list[0], 0).replace(/\.[a-z0-9]+$/i, '');
     if (S.analysis && S.topo) S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
     render();
   }
@@ -1336,13 +1313,27 @@ function clearActive(){
   highlighter.clear(); updateLastChangePill(''); renderInspector(); render();
 }
 
+const SAMPLE_2D_GASKET_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <circle cx="40" cy="40" r="34"/>
+  <circle cx="40" cy="40" r="14"/>
+  <circle cx="40" cy="14" r="3.5"/>
+  <circle cx="40" cy="66" r="3.5"/>
+  <circle cx="14" cy="40" r="3.5"/>
+  <circle cx="66" cy="40" r="3.5"/>
+</svg>`;
+
+async function loadSample2DGasket(){
+  const buf = new TextEncoder().encode(SAMPLE_2D_GASKET_SVG).buffer;
+  const f = new File([buf], 'flange-gasket-2d.svg', { type: 'image/svg+xml' });
+  await importFiles([f], [buf]);
+}
+
 async function loadBuiltInSample(url, filename) {
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error('Sample unavailable');
     const buf = await response.arrayBuffer();
     await importFiles([new File([buf], filename, { type: 'application/octet-stream' })], [buf]);
-    notify(`Loaded ${filename} — hover STL Overview or 3D model to edit`);
   } catch (e) { notify('Could not load sample: ' + e.message); }
 }
 
@@ -1350,17 +1341,40 @@ $('#sample').onclick = () => loadBuiltInSample('/assets/ring-sample.stl', 'ring-
 $('#sampleRingSide').onclick = () => loadBuiltInSample('/assets/ring-sample.stl', 'ring-sample.stl');
 $('#sampleFlange').onclick = () => loadBuiltInSample('/assets/cylinder-example.stl', 'cylinder-example.stl');
 $('#sampleFlangeSide').onclick = () => loadBuiltInSample('/assets/cylinder-example.stl', 'cylinder-example.stl');
+$('#sample2D').onclick = loadSample2DGasket;
+$('#sample2DSide').onclick = loadSample2DGasket;
 
 async function importFiles(files, preloadedBuffers = null){
-  const valid = Array.from(files).filter(file => file.name.toLowerCase().endsWith('.stl'));
-  if (!valid.length) { notify('Choose an STL file.'); return; }
+  const valid = Array.from(files).filter(file => isSupportedCadFile(file.name));
+  if (!valid.length) {
+    notify('Unsupported file. Use STL, STEP, IGES, OBJ, GLB, 3MF, PLY, DXF, SVG, or PNG/JPG.');
+    return;
+  }
   Q.forEach(q => q.sel = false); clearActive();
   const buffers = preloadedBuffers || await Promise.all(valid.map(f => f.arrayBuffer()));
-  S.partId = valid[0].name.replace(/\.stl$/i, '');
-  try { showSTL(buffers[0]); S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo); }
-  catch (_) { notify('Could not preview STL.'); }
-  $('#hdrPart').textContent = valid[0].name;
-  render(); analyze(valid, buffers);
+  const first = valid[0];
+  const stem = first.name.replace(/\.[a-z0-9]+$/i, '');
+  S.partId = stem;
+  try {
+    notify(`Loading ${first.name}…`);
+    const loaded = await loadAnyCadFile(buffers[0], first.name);
+    frame(loaded.geometry);
+    S.vba = generateBrowserVBA(S.partId, S.analysis, S.topo);
+    $('#hdrPart').textContent = first.name;
+    render();
+
+    const uploadFiles = await Promise.all(valid.map(async (f, idx) => {
+      if (/\.stl$/i.test(f.name)) return f;
+      if (idx === 0) return new File([loaded.stlBuffer], `${stem}.stl`, { type: 'model/stl' });
+      const sub = await loadAnyCadFile(buffers[idx], f.name);
+      return new File([sub.stlBuffer], f.name.replace(/\.[a-z0-9]+$/i, '.stl'), { type: 'model/stl' });
+    }));
+    const stlBuffers = buffers.map((b, idx) => (idx === 0 ? loaded.stlBuffer : b));
+    analyze(uploadFiles, stlBuffers, valid.map(f => f.name));
+    notify(`Loaded ${loaded.sourceFormat} (${loaded.sourceKind.toUpperCase()}) — hover features to edit`);
+  } catch (err) {
+    notify(`Could not preview ${first.name}: ${err.message || err}`);
+  }
 }
 
 $('#file').onclick = e => { e.target.value = ''; };
@@ -1372,8 +1386,9 @@ addEventListener('dragleave', e=>{e.preventDefault(); if(--dragDepth<=0){dragDep
 addEventListener('dragover', e=>e.preventDefault());
 addEventListener('drop', e=>{
   e.preventDefault(); dragDepth=0; drop.classList.remove('on');
-  const fs = Array.from(e.dataTransfer.files||[]).filter(f=>f.name.toLowerCase().endsWith('.stl'));
+  const fs = Array.from(e.dataTransfer.files||[]).filter(f=>isSupportedCadFile(f.name));
   if (fs.length) importFiles(fs);
+  else if (e.dataTransfer.files?.length) notify('Unsupported file format dropped.');
 });
 
 $('#copy').onclick = async () => {
@@ -1457,33 +1472,27 @@ function syncPanelButtons(){
   const hideL = shell.classList.contains('hide-left');
   const hideR = shell.classList.contains('hide-right');
   const hideC = shell.classList.contains('hide-chat');
-  const isClean = shell.classList.contains('clean-mode');
   $('#toggleLeft').setAttribute('aria-pressed', String(!hideL));
   $('#toggleRight').setAttribute('aria-pressed', String(!hideR));
   $('#toggleChat').setAttribute('aria-pressed', String(!hideC));
-  $('#collapseAllBtn').setAttribute('aria-pressed', String(isClean));
-  $('#collapseAllBtn').textContent = isClean ? 'Show UI' : 'STL + Changes';
   if (backdrop) {
     backdrop.hidden = !(isCompactViewport() && (!hideL || !hideR));
   }
 }
 
 $('#toggleLeft').onclick = () => {
-  shell.classList.remove('clean-mode');
   const opening = shell.classList.contains('hide-left');
   shell.classList.toggle('hide-left');
   if (opening && isCompactViewport()) shell.classList.add('hide-right');
   syncPanelButtons();
 };
 $('#toggleRight').onclick = () => {
-  shell.classList.remove('clean-mode');
   const opening = shell.classList.contains('hide-right');
   shell.classList.toggle('hide-right');
   if (opening && isCompactViewport()) shell.classList.add('hide-left');
   syncPanelButtons();
 };
 $('#toggleChat').onclick = () => {
-  shell.classList.remove('clean-mode');
   shell.classList.toggle('hide-chat');
   syncPanelButtons();
 };
@@ -1496,18 +1505,6 @@ if (backdrop) {
   };
 }
 
-function setCleanMode(value){
-  shell.classList.toggle('clean-mode', value);
-  if (value) {
-    shell.classList.add('hide-left', 'hide-right');
-    shell.classList.remove('hide-chat');
-  } else if (!isCompactViewport()) {
-    shell.classList.remove('hide-left', 'hide-right');
-  }
-  layout.clean = value; saveLayout(); syncPanelButtons();
-}
-$('#collapseAllBtn').onclick = () => setCleanMode(!shell.classList.contains('clean-mode'));
-
 let lastCompact = null;
 function applyResponsivePanels(force = false){
   const compact = isCompactViewport();
@@ -1515,7 +1512,7 @@ function applyResponsivePanels(force = false){
   lastCompact = compact;
   if (compact) {
     shell.classList.add('hide-left', 'hide-right');
-  } else if (!shell.classList.contains('clean-mode')) {
+  } else {
     shell.classList.remove('hide-left', 'hide-right');
   }
   syncPanelButtons();
@@ -1561,16 +1558,20 @@ $('#reportDownload').onclick = () => {
 const palette = $('#commandPalette');
 let paletteTrigger;
 const commands = [
-  {label:'Import STL',detail:'Upload one or more STL files',run:() => $('#file').click()},
-  {label:'Load sample Ring STL',detail:'Stepped ring with inner bore',run:() => $('#sample').click()},
-  {label:'Load sample Collar STL',detail:'Concentric ring collar',run:() => $('#sampleFlange').click()},
-  {label:'Download Edited STL',detail:'Export binary STL',enabled:() => !!mesh,run:downloadCurrentSTL},
+  {label:'Import 3D / 2D file',detail:'STL, STEP, IGES, OBJ, GLB, 3MF, PLY, DXF, SVG, PNG',run:() => $('#file').click()},
+  {label:'Load sample Ring (3D)',detail:'Stepped ring with inner bore',run:() => $('#sample').click()},
+  {label:'Load sample Collar (3D)',detail:'Concentric ring collar',run:() => $('#sampleFlange').click()},
+  {label:'Load sample Gasket (2D SVG)',detail:'Auto-extruded 2D CAD profile with holes',run:() => $('#sample2D').click()},
+  {label:'Export STL (3D)',detail:'Binary STL mesh',enabled:() => !!mesh,run:() => exportAs('stl')},
+  {label:'Export OBJ (3D)',detail:'Wavefront OBJ mesh',enabled:() => !!mesh,run:() => exportAs('obj')},
+  {label:'Export GLB (3D)',detail:'Binary glTF mesh',enabled:() => !!mesh,run:() => exportAs('glb')},
+  {label:'Export DXF (2D)',detail:'2D CAD line projection',enabled:() => !!mesh,run:() => exportAs('dxf')},
+  {label:'Export SVG (2D)',detail:'2D vector outline',enabled:() => !!mesh,run:() => exportAs('svg')},
   {label:'Undo edit',detail:'Ctrl+Z',enabled:() => S.undoStack.length > 0,run:applyUndo},
   {label:'Redo edit',detail:'Ctrl+Y',enabled:() => S.redoStack.length > 0,run:applyRedo},
   {label:'Toggle CAD Edges',detail:'Crease edge lines',enabled:() => !!mesh,run:() => $('#edgesToggle').click()},
   {label:'Toggle X-Ray view',detail:'See inner layers through walls',enabled:() => !!mesh,run:() => $('#xrayToggle').click()},
-  {label:'Feature pick mode',detail:'Select grouped CAD features',run:() => setPickMode('feature')},
-  {label:'Surface pick mode',detail:'Select individual faces',run:() => setPickMode('surface')},
+  {label:'Toggle Auto Rotate',detail:'Spin 3D model slowly',enabled:() => !!mesh,run:() => { controls.autoRotate = !controls.autoRotate; notify(controls.autoRotate ? 'Spin enabled' : 'Spin paused'); }},
   {label:'Fit model to view',detail:'Viewer',enabled:() => !!mesh,run:() => $('#fit').click()},
   ...[['iso','Isometric'],['front','Front'],['top','Top'],['right','Right']].map(([v,l]) => ({label:l+' view',detail:'Camera',enabled:() => !!mesh,run:() => setCameraView(v)})),
   {label:'Toggle wireframe',detail:'Viewer',enabled:() => !!mesh,run:() => $('#wire').click()},
@@ -1578,8 +1579,7 @@ const commands = [
   {label:'Toggle Overview panel',detail:'Left sidebar',run:() => $('#toggleLeft').click()},
   {label:'Toggle Changes & Chat panel',detail:'Bottom dock',run:() => $('#toggleChat').click()},
   {label:'Toggle Inspector panel',detail:'Right sidebar',run:() => $('#toggleRight').click()},
-  {label:'STL + Changes mode',detail:'Collapse all extra UI',run:() => $('#collapseAllBtn').click()},
-  {label:'Download VBA',detail:'Inventor macro',enabled:() => !$('#dl').disabled,run:() => $('#dl').click()},
+  {label:'Export VBA macro',detail:'Inventor macro',enabled:() => !$('#dl').disabled,run:() => $('#dl').click()},
 ];
 
 function renderCommands(){
@@ -1626,8 +1626,7 @@ $('#expandCode').onclick = () => {
 };
 
 selectTab($('#features-tab'));
-if (layout.clean === true) setCleanMode(true);
-else applyResponsivePanels(true);
+applyResponsivePanels(true);
 if (layout.width) setInspectorWidth(layout.width);
 changeCodeSize(0);
 loadHealth().then(() => { restoreSession(); });

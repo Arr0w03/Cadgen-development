@@ -44,7 +44,7 @@
     <div class="pill-group" role="group" aria-label="Edit history">
       <button id="undoBtn" class="sm ghost" disabled title="Undo (Ctrl+Z)">Undo</button>
       <button id="redoBtn" class="sm ghost" disabled title="Redo (Ctrl+Y)">Redo</button>
-      <button id="resetMeshBtn" class="sm ghost hide-compact" disabled title="Reset to original STL">Reset</button>
+      <button id="resetMeshBtn" class="sm ghost hide-compact" disabled title="Reset to original part">Reset</button>
     </div>
 
     <div class="pill-group layout-icons" role="group" aria-label="Layout panels">
@@ -59,21 +59,20 @@
       </button>
     </div>
 
-    <button id="collapseAllBtn" class="sm ghost" aria-pressed="false" title="Close extra panels so only the STL and Changes bar remain">STL + Changes</button>
     <button id="commands" class="command-trigger hide-compact" aria-haspopup="dialog" title="Command palette">⌘K</button>
-    <button class="primary import-pill" data-upload>Import STL</button>
+    <button class="primary import-pill" data-upload title="Import 3D (.stl, .step, .iges, .obj, .glb, .3mf, .ply, .off, .fbx) or 2D (.dxf, .svg, .png, .jpg)">Import File</button>
   </div>
-  <input type="file" id="file" accept=".stl" multiple hidden>
+  <input type="file" id="file" accept=".stl,.obj,.ply,.gltf,.glb,.3mf,.amf,.off,.fbx,.dae,.wrl,.vrml,.step,.stp,.iges,.igs,.brep,.dxf,.svg,.png,.jpg,.jpeg,.webp,.bmp" multiple hidden>
 </header>
 
 <main class="app-shell">
   <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 
-  <!-- Left Drawer: STL Overview + Parts -->
-  <aside id="left" aria-label="STL Overview and Parts">
+  <!-- Left Drawer: Feature Overview + Parts -->
+  <aside id="left" aria-label="Overview and Parts">
     <section class="side-section overview-section">
       <div class="section-hdr">
-        <h2>STL Overview</h2>
+        <h2>Overview</h2>
         <div class="hdr-end">
           <span id="overviewStats" class="meta-pill">—</span>
           <button id="closeLeft" type="button" class="drawer-close" aria-label="Close Overview" title="Close Overview">×</button>
@@ -83,8 +82,8 @@
         <div><span>Dimensions</span><strong id="overviewSize">—</strong></div>
         <div><span>Fit</span><strong id="overviewFit">—</strong></div>
       </div>
-      <div id="overviewLayers" class="overview-list" role="list" aria-label="Hoverable STL layers and features">
-        <div class="side-empty">Import an STL to inspect its layers.</div>
+      <div id="overviewLayers" class="overview-list" role="list" aria-label="Hoverable features and layers">
+        <div class="side-empty">Import a 3D CAD file or 2D drawing to inspect features.</div>
       </div>
     </section>
 
@@ -99,58 +98,55 @@
       </label>
       <div id="list"></div>
       <div class="sample-row">
-        <button id="sampleRingSide" class="sm ghost">Ring STL</button>
-        <button id="sampleFlangeSide" class="sm ghost">Collar STL</button>
-        <button class="sm ghost" data-upload>Add</button>
+        <button id="sampleRingSide" class="sm ghost">Ring</button>
+        <button id="sampleFlangeSide" class="sm ghost">Collar</button>
+        <button id="sample2DSide" class="sm ghost" title="Load sample 2D SVG profile">2D Plate</button>
       </div>
     </section>
   </aside>
 
-  <!-- Center Stage: Clean Full-Bleed STL Canvas + Docked Changes & Chat Bar -->
+  <!-- Center Stage: Clean 3D Canvas + Corner 3x2 Controls + Docked Changes Bar -->
   <section id="mid" aria-label="3D Drawing and Changes">
     <div class="canvas-shell">
       <div id="view">
-        <!-- Minimal Centered Viewport Toolbar (collapsible in Clean mode) -->
+        <!-- Neat 3x2 Corner Viewport Control Grid -->
         <div class="hud-top">
-          <div class="hud-pill viewer-pill" role="toolbar" aria-label="Viewport controls">
-            <button id="pickFeature" class="hud-btn active" aria-pressed="true" title="Select grouped CAD features">Feature</button>
-            <button id="pickSurface" class="hud-btn" aria-pressed="false" title="Select individual faces">Surface</button>
-            <span class="sep"></span>
-            <button id="cameraViewBtn" class="hud-btn" disabled title="Cycle camera angle">Iso</button>
+          <div class="hud-pill viewer-grid" role="toolbar" aria-label="Viewport controls">
+            <button id="cameraViewBtn" class="hud-btn" disabled title="Cycle camera view">Iso</button>
             <button id="edgesToggle" class="hud-btn" aria-pressed="true" disabled title="CAD crease edges">Edges</button>
             <button id="xrayToggle" class="hud-btn" aria-pressed="false" disabled title="See inner layers">X-Ray</button>
             <button id="wire" class="hud-btn" aria-pressed="false" disabled title="Wireframe">Wire</button>
             <button id="gridToggle" class="hud-btn" aria-pressed="true" disabled title="Floor grid">Grid</button>
             <button id="fit" class="hud-btn" disabled title="Fit model in view">Fit</button>
-            <button id="rotate" class="hud-btn" aria-pressed="false" disabled title="Auto rotate">Spin</button>
           </div>
         </div>
 
         <!-- Empty State -->
         <div id="viewEmpty">
           <div class="welcome-art"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="Wireframe mesh becoming a solid metal part"></div>
-          <h2>A new dimension<br><span>for your next part.</span></h2>
-          <p>Hover any feature in the overview or 3D model to highlight it.<br>Click to select, then edit geometry directly below.</p>
+          <h2>Any 3D or 2D CAD.<br><span>Ready to edit.</span></h2>
+          <p>Drop STL, STEP, IGES, OBJ, GLB, 3MF, PLY, DXF, SVG, or 2D drawings.<br>Hover any feature to highlight, click to select, and edit via chat.</p>
           <div class="empty-actions">
-            <button class="primary" data-upload>Import STL</button>
-            <button id="sample" class="sample-link">Try Ring STL</button>
-            <button id="sampleFlange" class="sample-link">Try Collar STL</button>
+            <button class="primary" data-upload>Import 3D / 2D</button>
+            <button id="sample" class="sample-link">Try Ring</button>
+            <button id="sampleFlange" class="sample-link">Try Collar</button>
+            <button id="sample2D" class="sample-link">Try 2D Gasket</button>
           </div>
-          <span class="drop-hint">or drop .stl files anywhere</span>
+          <span class="drop-hint">or drop any 3D or 2D file anywhere</span>
         </div>
 
-        <div id="drop">Release to import STL</div>
+        <div id="drop">Release to import 3D / 2D CAD</div>
         <div id="hoverTooltip" class="hover-tooltip" hidden></div>
       </div>
     </div>
 
-    <!-- Docked Changes & Chat Bar (Never covers the STL or clips edges) -->
+    <!-- Docked Changes & Chat Bar -->
     <section id="chatDock" class="chat-dock" aria-label="Changes and Chat Editor">
       <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
       <div class="chat-bar-top">
         <div class="chat-target-wrap">
           <span class="chat-spark" aria-hidden="true"></span>
-          <span id="chatTargetPill" class="chat-target-pill">No STL loaded</span>
+          <span id="chatTargetPill" class="chat-target-pill">No model loaded</span>
           <button id="chatClearTarget" class="chat-clear-target" hidden title="Clear selected part">×</button>
         </div>
         <span id="lastChangePill" class="last-change-pill" hidden></span>
@@ -191,7 +187,7 @@
     <section id="quality-panel" class="inspector-panel" role="tabpanel" aria-labelledby="quality-tab" hidden>
       <div id="qualityEmpty" class="inspector-empty"><span aria-hidden="true">◎</span><h3>Reconstruction Audit</h3><p>Quality checks appear here when connected to the reconstruction server.</p></div>
       <div id="metricsHud" class="metrics-hud"></div>
-      <div class="validation-scope" hidden><strong>Estimated reconstruction</strong><p>Evaluates the internal feature tree against the source STL.</p></div>
+      <div class="validation-scope" hidden><strong>Estimated reconstruction</strong><p>Evaluates the internal feature tree against the geometry.</p></div>
       <div class="quality-actions"><button id="btnCheck" class="sm" disabled>Validate</button><button id="btnRefine" class="sm" disabled>Refine</button></div>
     </section>
 
@@ -213,8 +209,14 @@
 
     <div class="export-panel">
       <div class="export-grid">
-        <button id="dlStl" class="primary sm" disabled>Download STL</button>
-        <button id="dl" class="sm" disabled>Download VBA</button>
+        <button id="dlStl" class="primary sm" disabled>Export STL</button>
+        <button id="dl" class="sm" disabled>Export VBA</button>
+      </div>
+      <div class="export-formats" aria-label="Additional 3D and 2D exports">
+        <button id="dlObj" class="sm ghost" disabled title="Export 3D Wavefront OBJ">OBJ</button>
+        <button id="dlGlb" class="sm ghost" disabled title="Export 3D GLB binary">GLB</button>
+        <button id="dlDxf" class="sm ghost" disabled title="Export 2D DXF section">DXF</button>
+        <button id="dlSvg" class="sm ghost" disabled title="Export 2D SVG section">SVG</button>
       </div>
       <div class="export-sub">
         <button id="dlIpt" class="sm ghost" style="display:none;" disabled>Download .ipt</button>

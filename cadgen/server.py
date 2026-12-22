@@ -276,16 +276,38 @@ def part_stl(part_id):
                      as_attachment=False, download_name=p.name)
 
 
+UPLOAD_EXTS = (".stl", ".obj", ".ply", ".off", ".glb", ".gltf", ".3mf", ".dxf", ".svg", ".png", ".jpg", ".jpeg", ".webp")
+
+
+def _normalize_to_stl_bytes(filename: str, content: bytes) -> tuple[bytes, object]:
+    """Convert any supported 3D mesh file into binary STL bytes + trimesh object."""
+    import trimesh
+
+    ext = os.path.splitext(filename)[1].lower().lstrip(".") or "stl"
+    if ext == "stl":
+        raw = trimesh.load(io.BytesIO(content), file_type="stl", process=False)
+        return content, raw
+    loaded = trimesh.load(io.BytesIO(content), file_type=ext, force="mesh")
+    if isinstance(loaded, trimesh.Scene):
+        loaded = loaded.dump(concatenate=True)
+    return loaded.export(file_type="stl"), loaded
+
+
 @app.post("/api/analyze")
 def analyze():
-    """Upload an STL, get back the feature tree, the macro and a score."""
+    """Upload a 3D CAD mesh file, get back the feature tree, the macro and a score."""
     f = request.files.get("file")
     if f is None or not f.filename:
         return jsonify({"error": "no file"}), 400
-    if not f.filename.lower().endswith(".stl"):
-        return jsonify({"error": "expected a .stl file"}), 400
+    ext = os.path.splitext(f.filename)[1].lower()
+    if ext not in (".stl", ".obj", ".ply", ".off", ".glb", ".gltf", ".3mf"):
+        return jsonify({"error": "expected a 3D mesh file (.stl, .obj, .ply, .off, .glb, .gltf, .3mf)"}), 400
 
     content = f.read()
+    try:
+        content, raw = _normalize_to_stl_bytes(f.filename, content)
+    except Exception as exc:
+        return jsonify({"error": f"could not parse {f.filename}: {exc}"}), 400
     import hashlib
     h = hashlib.sha256(content).hexdigest()
     part_id = _unique_part_id(f.filename, content=content)
@@ -293,9 +315,7 @@ def analyze():
     stl_path = UPLOADS / f"{part_id}.stl"
     stl_path.write_bytes(content)
 
-    import trimesh
     try:
-        raw = trimesh.load(io.BytesIO(content), file_type="stl", process=False)
         print("=" * 64)
         print(f"[CADGEN ANALYZE] File: {f.filename} -> Part ID: {part_id}")
         print(f"[CADGEN ANALYZE] SHA-256: {h}")
@@ -773,7 +793,8 @@ def _unique_part_id(name: str, content: bytes | None = None) -> str:
 
 
 def _queue_one(f, project_id):
-    content = f.read()
+    raw_bytes = f.read()
+    content, raw = _normalize_to_stl_bytes(f.filename, raw_bytes)
     import hashlib
     h = hashlib.sha256(content).hexdigest()
     part_id = _unique_part_id(f.filename, content=content)
@@ -781,9 +802,7 @@ def _queue_one(f, project_id):
     path = UPLOADS / f"{part_id}.stl"
     path.write_bytes(content)
 
-    import trimesh
     try:
-        raw = trimesh.load(io.BytesIO(content), file_type="stl", process=False)
         print("=" * 64)
         print(f"[CADGEN UPLOAD] File: {f.filename} -> Part ID: {part_id}")
         print(f"[CADGEN UPLOAD] SHA-256: {h}")
@@ -807,19 +826,15 @@ def _queue_one(f, project_id):
 
 @app.post("/api/models/upload")
 def upload_model():
-    """Store one or more STLs and queue them. Returns immediately.
-
-    Accepts repeated `file` fields, so the same endpoint serves a single
-    upload and a batch - the client does not need a second code path and
-    the queue does the sequencing.
-    """
+    """Store one or more 3D files and queue them."""
     files = [f for f in request.files.getlist("file") if f and f.filename]
     if not files:
         return jsonify({"error": "no file"}), 400
 
-    bad = [f.filename for f in files if not f.filename.lower().endswith(".stl")]
+    bad = [f.filename for f in files
+           if os.path.splitext(f.filename)[1].lower() not in (".stl", ".obj", ".ply", ".off", ".glb", ".gltf", ".3mf")]
     if bad:
-        return jsonify({"error": "expected .stl files",
+        return jsonify({"error": "expected 3D CAD mesh files (.stl, .obj, .ply, .off, .glb, .gltf, .3mf)",
                         "rejected": bad[:10]}), 400
 
     if request.form.get("fresh") in ("true", "1", True) or request.args.get("fresh") in ("true", "1"):
