@@ -497,9 +497,11 @@ export async function executeOperations(ops, { geometry, topo, analysis, selecte
   const changedParams = [];
 
   for (const op of ops) {
-    const segsTarget = (op.segId && analysis?.segments?.find((s) => s.id === op.segId))
-      ? [analysis.segments.find((s) => s.id === op.segId)]
-      : (Array.isArray(selectedSegs) && selectedSegs.length ? selectedSegs : (selectedSeg ? [selectedSeg] : []));
+    const resolvedSeg = op.segId ? analysis?.segments?.find((s) => s.id === op.segId) : null;
+    const useMultiSelection = Array.isArray(selectedSegs) && selectedSegs.length > 1 && (!op.segId || op.segId === selectedSeg?.id);
+    const segsTarget = useMultiSelection
+      ? selectedSegs
+      : (resolvedSeg ? [resolvedSeg] : (selectedSeg ? [selectedSeg] : []));
     const seg = segsTarget[0] || null;
 
     if (op.op === 'resize_cylinder' || op.op === 'wall_thickness') {

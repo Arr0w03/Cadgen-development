@@ -31,38 +31,53 @@
 
 <header class="app-header">
   <div class="header-left">
-    <a class="brand-home" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" class="brand-icon" width="26" height="28" alt=""></a>
+    <a class="brand-home" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" class="brand-icon" width="24" height="26" alt=""></a>
     <span class="header-divider"></span>
     <div class="header-doc">
       <h1 id="hdrPart">Untitled workspace</h1>
-      <span id="connection" class="connection">Connecting</span>
+      <span id="hdrDims" class="hdr-dims" hidden></span>
+      <span id="connection" class="connection" title="Engine status">Connecting</span>
     </div>
   </div>
 
   <div class="header-actions">
-    <div class="pill-group" role="group" aria-label="Panel visibility">
-      <button id="toggleLeft" class="sm ghost" aria-pressed="true" title="Toggle STL Overview sidebar">Overview</button>
-      <button id="toggleRight" class="sm ghost" aria-pressed="true" title="Toggle Inspector sidebar">Inspector</button>
-    </div>
     <div class="pill-group" role="group" aria-label="Edit history">
       <button id="undoBtn" class="sm ghost" disabled title="Undo (Ctrl+Z)">Undo</button>
       <button id="redoBtn" class="sm ghost" disabled title="Redo (Ctrl+Y)">Redo</button>
-      <button id="resetMeshBtn" class="sm ghost" disabled title="Reset to original STL">Reset</button>
+      <button id="resetMeshBtn" class="sm ghost hide-compact" disabled title="Reset to original STL">Reset</button>
     </div>
-    <button id="commands" class="command-trigger" aria-haspopup="dialog">Commands <kbd>⌘K</kbd></button>
-    <button id="focusMode" class="sm ghost" aria-pressed="false" title="Full-screen 3D viewport">Focus</button>
+
+    <div class="pill-group layout-icons" role="group" aria-label="Layout panels">
+      <button id="toggleLeft" class="sm ghost icon-btn" aria-pressed="true" title="Toggle Left Overview">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/></svg>
+      </button>
+      <button id="toggleChat" class="sm ghost icon-btn" aria-pressed="true" title="Toggle Changes &amp; Chat panel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/></svg>
+      </button>
+      <button id="toggleRight" class="sm ghost icon-btn" aria-pressed="true" title="Toggle Right Inspector">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="10.5" y1="2.5" x2="10.5" y2="13.5"/></svg>
+      </button>
+    </div>
+
+    <button id="collapseAllBtn" class="sm ghost" aria-pressed="false" title="Close extra panels so only the STL and Changes bar remain">STL + Changes</button>
+    <button id="commands" class="command-trigger hide-compact" aria-haspopup="dialog" title="Command palette">⌘K</button>
     <button class="primary import-pill" data-upload>Import STL</button>
   </div>
   <input type="file" id="file" accept=".stl" multiple hidden>
 </header>
 
 <main class="app-shell">
-  <!-- Left: STL Overview + Parts -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Left Drawer: STL Overview + Parts -->
   <aside id="left" aria-label="STL Overview and Parts">
     <section class="side-section overview-section">
       <div class="section-hdr">
         <h2>STL Overview</h2>
-        <span id="overviewStats" class="meta-pill">—</span>
+        <div class="hdr-end">
+          <span id="overviewStats" class="meta-pill">—</span>
+          <button id="closeLeft" type="button" class="drawer-close" aria-label="Close Overview" title="Close Overview">×</button>
+        </div>
       </div>
       <div class="overview-kpis">
         <div><span>Dimensions</span><strong id="overviewSize">—</strong></div>
@@ -91,34 +106,23 @@
     </section>
   </aside>
 
-  <!-- Center: Full-height 3D Canvas with Floating HUD & Floating Chat Composer -->
-  <section id="mid" aria-label="3D Drawing and Chat Editor">
+  <!-- Center Stage: Clean Full-Bleed STL Canvas + Docked Changes & Chat Bar -->
+  <section id="mid" aria-label="3D Drawing and Changes">
     <div class="canvas-shell">
       <div id="view">
-        <!-- Floating Top HUD -->
+        <!-- Minimal Centered Viewport Toolbar (collapsible in Clean mode) -->
         <div class="hud-top">
-          <div class="hud-left-stack">
-            <div id="viewNote" class="hud-pill dim-pill" hidden></div>
-            <div id="stages" class="stages-pill" aria-live="polite"></div>
-          </div>
           <div class="hud-pill viewer-pill" role="toolbar" aria-label="Viewport controls">
-            <select id="cameraView" disabled aria-label="Camera view">
-              <option value="iso">Iso</option>
-              <option value="front">Front</option>
-              <option value="top">Top</option>
-              <option value="right">Right</option>
-            </select>
-            <span class="sep"></span>
-            <button id="edgesToggle" class="hud-btn" aria-pressed="true" disabled title="CAD crease edges">Edges</button>
-            <button id="xrayToggle" class="hud-btn" aria-pressed="false" disabled title="See inner layers through walls">X-Ray</button>
-            <button id="wire" class="hud-btn" aria-pressed="false" disabled>Wire</button>
-            <button id="gridToggle" class="hud-btn" aria-pressed="true" disabled>Grid</button>
-            <button id="fit" class="hud-btn" disabled>Fit</button>
-            <button id="rotate" class="hud-btn" aria-pressed="false" disabled>Spin</button>
-          </div>
-          <div class="hud-pill pick-pill" role="group" aria-label="Selection mode">
             <button id="pickFeature" class="hud-btn active" aria-pressed="true" title="Select grouped CAD features">Feature</button>
-            <button id="pickSurface" class="hud-btn" aria-pressed="false" title="Select individual mesh faces">Surface</button>
+            <button id="pickSurface" class="hud-btn" aria-pressed="false" title="Select individual faces">Surface</button>
+            <span class="sep"></span>
+            <button id="cameraViewBtn" class="hud-btn" disabled title="Cycle camera angle">Iso</button>
+            <button id="edgesToggle" class="hud-btn" aria-pressed="true" disabled title="CAD crease edges">Edges</button>
+            <button id="xrayToggle" class="hud-btn" aria-pressed="false" disabled title="See inner layers">X-Ray</button>
+            <button id="wire" class="hud-btn" aria-pressed="false" disabled title="Wireframe">Wire</button>
+            <button id="gridToggle" class="hud-btn" aria-pressed="true" disabled title="Floor grid">Grid</button>
+            <button id="fit" class="hud-btn" disabled title="Fit model in view">Fit</button>
+            <button id="rotate" class="hud-btn" aria-pressed="false" disabled title="Auto rotate">Spin</button>
           </div>
         </div>
 
@@ -126,7 +130,7 @@
         <div id="viewEmpty">
           <div class="welcome-art"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="Wireframe mesh becoming a solid metal part"></div>
           <h2>A new dimension<br><span>for your next part.</span></h2>
-          <p>Hover any feature in the overview or 3D model to highlight it.<br>Click to select, then edit geometry directly with chat.</p>
+          <p>Hover any feature in the overview or 3D model to highlight it.<br>Click to select, then edit geometry directly below.</p>
           <div class="empty-actions">
             <button class="primary" data-upload>Import STL</button>
             <button id="sample" class="sample-link">Try Ring STL</button>
@@ -137,43 +141,43 @@
 
         <div id="drop">Release to import STL</div>
         <div id="hoverTooltip" class="hover-tooltip" hidden></div>
-        <div id="selectedHud" class="selected-hud" hidden></div>
-        <div id="geoMeta" class="geo-status-pill" role="status">Ready</div>
-
-        <!-- Floating Translucent Chat Composer inside bottom of 3D viewport -->
-        <section id="chatDock" class="chat-dock" aria-label="CAD Chat Editor">
-          <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
-          <div class="chat-bar-top">
-            <div class="chat-target-wrap">
-              <span class="chat-spark" aria-hidden="true">✦</span>
-              <span id="chatTargetPill" class="chat-target-pill">No STL loaded</span>
-              <button id="chatClearTarget" class="chat-clear-target" hidden title="Clear selected part">×</button>
-            </div>
-            <div id="chatChips" class="chat-chips" aria-label="Quick edit suggestions"></div>
-            <div class="chat-meta-btns">
-              <button id="chatHistoryBtn" class="sm ghost chat-hist-btn" hidden>Log</button>
-              <button id="chatMinBtn" class="sm ghost chat-hist-btn" title="Minimize chat bar">Hide</button>
-            </div>
-          </div>
-          <form id="chatForm" class="chat-form">
-            <input id="chatInput" type="text" placeholder="Import an STL or click Try Ring STL to edit…" autocomplete="off" disabled>
-            <button id="chatSend" type="submit" class="primary sm" disabled>Apply</button>
-          </form>
-        </section>
       </div>
     </div>
+
+    <!-- Docked Changes & Chat Bar (Never covers the STL or clips edges) -->
+    <section id="chatDock" class="chat-dock" aria-label="Changes and Chat Editor">
+      <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
+      <div class="chat-bar-top">
+        <div class="chat-target-wrap">
+          <span class="chat-spark" aria-hidden="true">✦</span>
+          <span id="chatTargetPill" class="chat-target-pill">No STL loaded</span>
+          <button id="chatClearTarget" class="chat-clear-target" hidden title="Clear selected part">×</button>
+        </div>
+        <span id="lastChangePill" class="last-change-pill" hidden></span>
+        <div id="chatChips" class="chat-chips" aria-label="Quick edit suggestions"></div>
+        <div class="chat-meta-btns">
+          <button id="chatHistoryBtn" type="button" class="sm ghost chat-hist-btn" hidden>Changes</button>
+          <button id="chatMinBtn" type="button" class="sm ghost chat-hist-btn" title="Collapse chat bar">Collapse</button>
+        </div>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Import an STL or click Try Ring STL to edit…" autocomplete="off" disabled>
+        <button id="chatSend" type="submit" class="primary sm" disabled>Apply</button>
+      </form>
+    </section>
   </section>
 
-  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="760" aria-valuenow="310" tabindex="0"></div>
+  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="260" aria-valuemax="720" aria-valuenow="304" tabindex="0"></div>
 
-  <!-- Right: Clean Inspector -->
+  <!-- Right Drawer: Clean Inspector -->
   <aside id="right" aria-label="Inspector">
     <div class="inspector-top">
       <div class="inspector-tabs" role="tablist" aria-label="Inspector views">
         <button role="tab" id="features-tab" aria-controls="features-panel" aria-selected="true" tabindex="0">Inspector</button>
         <button role="tab" id="quality-tab" aria-controls="quality-panel" aria-selected="false" tabindex="-1">Quality</button>
-        <button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">VBA Code</button>
+        <button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">VBA</button>
       </div>
+      <button id="closeRight" type="button" class="drawer-close" aria-label="Close Inspector" title="Close Inspector">×</button>
     </div>
 
     <section id="features-panel" class="inspector-panel" role="tabpanel" aria-labelledby="features-tab">

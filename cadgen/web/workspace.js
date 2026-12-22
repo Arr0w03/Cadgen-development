@@ -21,6 +21,7 @@ ensureBVHPatched();
 
 const $ = s => document.querySelector(s);
 const viewEl = $('#view');
+const shell = $('.app-shell');
 
 /* ---------------- viewer ---------------- */
 const scene = new THREE.Scene();
@@ -78,7 +79,7 @@ function applyMeshMaterialState(){
 
 function frame(geo, { keepView = false, resetOriginal = true } = {}){
   viewEl.classList.add('has-model');
-  ['fit','wire','rotate','cameraView','gridToggle','xrayToggle','edgesToggle'].forEach(id => {
+  ['fit','wire','rotate','cameraViewBtn','gridToggle','xrayToggle','edgesToggle'].forEach(id => {
     if ($('#' + id)) $('#' + id).disabled = false;
   });
   if (mesh){
@@ -142,8 +143,10 @@ function frame(geo, { keepView = false, resetOriginal = true } = {}){
   }
 
   const dimLabel = `${curSize.x.toFixed(1)} × ${curSize.y.toFixed(1)} × ${curSize.z.toFixed(1)} mm`;
-  $('#viewNote').textContent = S.editCount ? `${dimLabel} · ${S.editCount} edit${S.editCount===1?'':'s'}` : dimLabel;
-  $('#viewNote').hidden = false;
+  if ($('#hdrDims')) {
+    $('#hdrDims').textContent = S.editCount ? `${dimLabel} · ${S.editCount} edit${S.editCount===1?'':'s'}` : dimLabel;
+    $('#hdrDims').hidden = false;
+  }
   $('#overviewSize').textContent = dimLabel;
 
   S.topo = buildMeshTopology(geo);
@@ -190,15 +193,27 @@ $('#rotate').onclick = () => {
   $('#rotate').setAttribute('aria-pressed', String(controls.autoRotate));
 };
 
+const CAMERA_VIEWS = [['iso', 'Iso'], ['front', 'Front'], ['top', 'Top'], ['right', 'Right']];
+let cameraView = 'iso';
+
+function setCameraView(view){
+  cameraView = view;
+  const entry = CAMERA_VIEWS.find(([v]) => v === view) || CAMERA_VIEWS[0];
+  if ($('#cameraViewBtn')) $('#cameraViewBtn').textContent = entry[1];
+  controls.autoRotate = false;
+  if ($('#rotate')) $('#rotate').setAttribute('aria-pressed', 'false');
+  if (lastSpan) fitView(lastSpan);
+}
+
 function fitView(span){
   const vertical = THREE.MathUtils.degToRad(camera.fov) / 2;
   const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
   if (mesh) mesh.geometry.computeBoundingSphere();
   const radius = mesh?.geometry.boundingSphere?.radius || span * .75;
-  // Tight 0.94 framing so the model fills the viewport cleanly even in smaller windows
-  const distance = radius / Math.sin(Math.min(vertical, horizontal)) * 0.94;
+  // Balanced 1.04 framing fills smaller windows cleanly while clearing the top toolbar
+  const distance = radius / Math.sin(Math.min(vertical, horizontal)) * 1.04;
   const named = {iso:[1.1,.95,1.4],front:[0,0,1],top:[0,1,0],right:[1,0,0]};
-  const view = $('#cameraView').value;
+  const view = cameraView;
   camera.up.set(0, view === 'top' ? 0 : 1, view === 'top' ? -1 : 0);
   camera.position.copy(new THREE.Vector3(...(named[view] || named.iso)).normalize().multiplyScalar(distance));
   camera.near = span / 500; camera.far = span * 60;
@@ -301,18 +316,12 @@ function setHoveredSegs(segs, cursor = null, groupId = null){
   const sub = grp ? grp.subtitle : (first?.subtitle || first?.kind);
   if ((first || grp) && cursor && cursor.fromCanvas) {
     const rect = viewEl.getBoundingClientRect();
-    const x = Math.min(rect.width - 210, Math.max(12, cursor.clientX - rect.left + 14));
-    const y = Math.min(rect.height - 80, Math.max(52, cursor.clientY - rect.top + 14));
+    const x = Math.min(rect.width - 210, Math.max(10, cursor.clientX - rect.left + 14));
+    const y = Math.min(rect.height - 76, Math.max(46, cursor.clientY - rect.top + 14));
     tip.style.left = `${x}px`;
     tip.style.top = `${y}px`;
     tip.style.right = '';
-    tip.innerHTML = `<strong>${esc(title)}</strong><span>${esc(sub || '')}</span><small>Click to select &amp; edit in chat</small>`;
-    tip.hidden = false;
-  } else if ((first || grp) && !cursor) {
-    tip.style.left = 'auto';
-    tip.style.right = '10px';
-    tip.style.top = '52px';
-    tip.innerHTML = `<strong>${esc(title)}</strong><span>${esc(sub || '')}</span><small>Click overview row to edit</small>`;
+    tip.innerHTML = `<strong>${esc(title)}</strong><span>${esc(sub || '')}</span><small>Click to select &amp; edit below</small>`;
     tip.hidden = false;
   } else {
     tip.hidden = true;
@@ -349,19 +358,6 @@ function refreshSelectionVisuals(){
     el.classList.toggle('selected', !!match);
   });
 
-  const hud = $('#selectedHud');
-  const grp = S.selectedGroupId ? getGroup(S.selectedGroupId) : null;
-  const first = list[0];
-  if (first || grp) {
-    const title = grp ? grp.name : first.name;
-    const dim = grp ? grp.dimText : shortDimForSeg(first);
-    hud.innerHTML = `<strong>${esc(title)}</strong> <span>${esc(dim)}</span> <button type="button" id="hudClearSel" title="Clear selection">×</button>`;
-    hud.hidden = false;
-    $('#hudClearSel').onclick = (e) => { e.stopPropagation(); selectSegment(null); };
-  } else {
-    hud.hidden = true;
-  }
-
   updateChatContext();
 }
 
@@ -389,8 +385,10 @@ function selectSegment(segOrId, { focusChat = false, groupId = null, segsList = 
   renderInspector();
   renderTreeSelectionOnly();
   if (focusChat && $('#chatInput') && !$('#chatInput').disabled) {
+    shell.classList.remove('hide-chat');
     $('#chatDock').classList.remove('minimized');
-    $('#chatMinBtn').textContent = 'Hide';
+    $('#chatMinBtn').textContent = 'Collapse';
+    syncPanelButtons();
     $('#chatInput').focus();
   }
 }
@@ -532,6 +530,19 @@ function updateChatContext(){
   });
 }
 
+function updateLastChangePill(text){
+  const el = $('#lastChangePill');
+  if (!el) return;
+  if (text) {
+    el.textContent = text;
+    el.title = text;
+    el.hidden = false;
+  } else {
+    el.textContent = '';
+    el.hidden = true;
+  }
+}
+
 function appendChatMessage(role, text, badge = null){
   const log = $('#chatLog');
   const div = document.createElement('div');
@@ -545,17 +556,18 @@ function appendChatMessage(role, text, badge = null){
   $('#chatHistoryBtn').hidden = false;
   $('#chatHistoryBtn').textContent = 'Hide log';
   log.scrollTop = log.scrollHeight;
+  if (role === 'success') updateLastChangePill(text);
 }
 
 $('#chatHistoryBtn').onclick = () => {
   S.chatLogOpen = !S.chatLogOpen;
   $('#chatLog').hidden = !S.chatLogOpen;
-  $('#chatHistoryBtn').textContent = S.chatLogOpen ? 'Hide log' : `Log (${S.chatHistoryCount})`;
+  $('#chatHistoryBtn').textContent = S.chatLogOpen ? 'Hide log' : `Changes (${S.chatHistoryCount})`;
 };
 
 $('#chatMinBtn').onclick = () => {
   const min = $('#chatDock').classList.toggle('minimized');
-  $('#chatMinBtn').textContent = min ? 'Chat' : 'Hide';
+  $('#chatMinBtn').textContent = min ? 'Expand' : 'Collapse';
 };
 
 function pushUndoSnapshot(){
@@ -588,6 +600,7 @@ function applyUndo(){
   renderedCode = null;
   frame(prev.geo, { keepView: true, resetOriginal: false });
   render();
+  updateLastChangePill('Undid edit');
   appendChatMessage('assistant', 'Reverted to previous geometry.', 'Undo');
 }
 
@@ -607,6 +620,7 @@ function applyRedo(){
   renderedCode = null;
   frame(nxt.geo, { keepView: true, resetOriginal: false });
   render();
+  updateLastChangePill('Restored edit');
   appendChatMessage('assistant', 'Restored redone geometry.', 'Redo');
 }
 
@@ -616,6 +630,7 @@ function resetToOriginal(){
   S.editCount = 0; S.meshEdited = false; S.selectedSegObj = null; S.selectedSegs = [];
   frame(S.originalGeo.clone(), { keepView: true, resetOriginal: false });
   render();
+  updateLastChangePill('');
   appendChatMessage('assistant', 'Restored original imported STL.', 'Reset');
 }
 
@@ -864,19 +879,6 @@ function render(){
   const qg = (S.tree && S.tree.measurements && S.tree.measurements.quality_gate) || {};
   const vText = qg.verdict || S.verdict || '';
   const iouG = m.iou_global != null ? Number(m.iou_global) : (m.iou != null ? Number(m.iou) : null);
-
-  if (vText) {
-    const isPass = vText.includes('PASS');
-    const isFail = vText.includes('REJECT') || vText.includes('FAIL') || vText.includes('ERROR');
-    const vColor = isPass ? 'var(--ok)' : isFail ? 'var(--bad)' : 'var(--warn)';
-    const stats = iouG != null ? ` · IoU ${iouG.toFixed(3)}` : '';
-    $('#geoMeta').innerHTML = `<b style="color:${vColor}">${esc(vText)}</b>${stats}${S.editCount ? ` · ${S.editCount} edit(s)` : ''}`;
-  } else if (mesh) {
-    const nSegs = S.analysis?.segments?.length || 0;
-    $('#geoMeta').textContent = `${nSegs} feature${nSegs===1?'':'s'} · mm`;
-  } else {
-    $('#geoMeta').textContent = 'Ready · mm';
-  }
   renderMetricsHud(m, vText);
 
   const groups = (S.tree && S.tree.groups) || [];
@@ -1072,7 +1074,8 @@ function busy(on, msg){
   if ($('#btnCheck')) $('#btnCheck').disabled = on || !S.tree || !S.serverOnline;
   if ($('#btnRefine')) $('#btnRefine').disabled = on || !S.tree || !S.serverOnline;
   if ($('#btnBuild')) $('#btnBuild').disabled = on || !S.partId || (!S.tree && !S.vba);
-  if (msg) $('#geoMeta').textContent = msg;
+  if (msg && $('#connection')) $('#connection').textContent = msg;
+  else if (!on && $('#connection')) $('#connection').textContent = S.serverOnline ? 'Connected' : 'Browser CAD';
 }
 
 async function checkInventor(){
@@ -1138,10 +1141,10 @@ $('#btnBuild').onclick = buildLive;
 
 async function revalidate(){
   if (!S.tree || !S.partId) return;
-  busy(true, 'validating…');
+  busy(true, 'Validating…');
   try{
     const r = await (await fetch('/api/validate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ part_id:S.partId, tree:S.tree })})).json();
-    if (r.error){ $('#geoMeta').textContent = 'error: ' + r.error; return; }
+    if (r.error){ notify('Validation error: ' + r.error); return; }
     S.tree = r.tree; S.vba = r.vba; S.checks = r.checks || []; S.metrics = r.metrics || {}; S.verdict = r.verdict; S.dirty = false;
   } catch (error) { notify('Validation failed: ' + error.message); return; } finally { busy(false); }
   renderInspector(); render();
@@ -1149,10 +1152,10 @@ async function revalidate(){
 
 async function autofix(){
   if (!S.tree || !S.partId) return;
-  busy(true, 'refining…');
+  busy(true, 'Refining…');
   try{
     const r = await (await fetch('/api/refine', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ part_id:S.partId, tree:S.tree })})).json();
-    if (r.error){ $('#geoMeta').textContent = 'error: ' + r.error; return; }
+    if (r.error){ notify('Refinement error: ' + r.error); return; }
     S.tree = r.tree; S.vba = r.vba; S.checks = r.checks || []; S.metrics = r.metrics || {}; S.verdict = r.verdict; S.dirty = false;
   } catch (error) { notify('Refinement failed: ' + error.message); return; } finally { busy(false); }
   S.sel = null; renderInspector(); render();
@@ -1177,14 +1180,14 @@ const STAGE_LABEL = { uploaded:'Uploaded', mesh_validated:'Mesh', geometry_analy
 let STAGES = Object.keys(STAGE_LABEL);
 
 function showStages(current, state){
-  const el = $('#stages');
-  if (!current && state !== 'failed'){ el.classList.remove('on'); return; }
-  el.classList.add('on');
-  const at = STAGES.indexOf(current);
-  el.innerHTML = STAGES.map((s,i)=>{
-    const done = at > i || state === 'done', now = at === i && state !== 'done', fail = state === 'failed' && at === i;
-    return `<div class="st ${fail?'fail':done?'done':now?'now':''}"><span class="mark">${fail?'×':done?'✓':now?'●':'○'}</span>${STAGE_LABEL[s]}</div>`;
-  }).join('');
+  const conn = $('#connection');
+  if (!conn) return;
+  if (!current && state !== 'failed') {
+    conn.textContent = S.serverOnline ? 'Connected' : 'Browser CAD';
+    return;
+  }
+  const label = STAGE_LABEL[current] || current;
+  conn.textContent = state === 'failed' ? 'Local CAD' : `${label}…`;
 }
 
 const Q = [];
@@ -1321,7 +1324,7 @@ function clearActive(){
   S.partId = null; S.tree = null; S.vba = ''; S.checks = []; S.metrics = {}; S.verdict = '';
   S.sel = null; S.dirty = false; S.hoveredSegId = null; S.selectedSegId = null;
   S.hoveredGroupId = null; S.selectedGroupId = null; S.hoveredSegObj = null; S.selectedSegObj = null; S.selectedSegs = [];
-  highlighter.clear(); renderInspector(); render();
+  highlighter.clear(); updateLastChangePill(''); renderInspector(); render();
 }
 
 async function loadBuiltInSample(url, filename) {
@@ -1427,56 +1430,99 @@ $('#gridToggle').onclick = () => {
   gridVisible = !gridVisible; if (grid) grid.visible = gridVisible;
   $('#gridToggle').setAttribute('aria-pressed', String(gridVisible));
 };
-$('#cameraView').onchange = () => {
-  controls.autoRotate = false; $('#rotate').setAttribute('aria-pressed','false');
-  if (lastSpan) fitView(lastSpan);
+$('#cameraViewBtn').onclick = () => {
+  const idx = CAMERA_VIEWS.findIndex(([v]) => v === cameraView);
+  const next = CAMERA_VIEWS[(idx + 1) % CAMERA_VIEWS.length];
+  setCameraView(next[0]);
 };
 
-const shell = $('.app-shell');
+const backdrop = $('#drawerBackdrop');
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem('cadgen.workspace.layout') || '{}') || {}; } catch (_) {}
 if (typeof layout !== 'object') layout = {};
 function saveLayout(){ try { localStorage.setItem('cadgen.workspace.layout',JSON.stringify(layout)); } catch (_) {} }
 
+function isCompactViewport(){ return window.innerWidth < 1120; }
+
 function syncPanelButtons(){
-  const hideL = shell.classList.contains('hide-left') || shell.classList.contains('focus-mode');
-  const hideR = shell.classList.contains('hide-right') || shell.classList.contains('focus-mode');
+  const hideL = shell.classList.contains('hide-left');
+  const hideR = shell.classList.contains('hide-right');
+  const hideC = shell.classList.contains('hide-chat');
+  const isClean = shell.classList.contains('clean-mode');
   $('#toggleLeft').setAttribute('aria-pressed', String(!hideL));
   $('#toggleRight').setAttribute('aria-pressed', String(!hideR));
-  $('#focusMode').setAttribute('aria-pressed', String(shell.classList.contains('focus-mode')));
-  $('#focusMode').textContent = shell.classList.contains('focus-mode') ? 'Exit Focus' : 'Focus';
+  $('#toggleChat').setAttribute('aria-pressed', String(!hideC));
+  $('#collapseAllBtn').setAttribute('aria-pressed', String(isClean));
+  $('#collapseAllBtn').textContent = isClean ? 'Show UI' : 'STL + Changes';
+  if (backdrop) {
+    backdrop.hidden = !(isCompactViewport() && (!hideL || !hideR));
+  }
 }
 
 $('#toggleLeft').onclick = () => {
-  shell.classList.remove('focus-mode');
+  shell.classList.remove('clean-mode');
+  const opening = shell.classList.contains('hide-left');
   shell.classList.toggle('hide-left');
+  if (opening && isCompactViewport()) shell.classList.add('hide-right');
   syncPanelButtons();
 };
 $('#toggleRight').onclick = () => {
-  shell.classList.remove('focus-mode');
+  shell.classList.remove('clean-mode');
+  const opening = shell.classList.contains('hide-right');
   shell.classList.toggle('hide-right');
+  if (opening && isCompactViewport()) shell.classList.add('hide-left');
   syncPanelButtons();
 };
-function setFocus(value){
-  shell.classList.toggle('focus-mode', value);
-  if (value) { shell.classList.remove('hide-left', 'hide-right'); }
-  layout.focus = value; saveLayout(); syncPanelButtons();
+$('#toggleChat').onclick = () => {
+  shell.classList.remove('clean-mode');
+  shell.classList.toggle('hide-chat');
+  syncPanelButtons();
+};
+$('#closeLeft').onclick = () => { shell.classList.add('hide-left'); syncPanelButtons(); };
+$('#closeRight').onclick = () => { shell.classList.add('hide-right'); syncPanelButtons(); };
+if (backdrop) {
+  backdrop.onclick = () => {
+    shell.classList.add('hide-left', 'hide-right');
+    syncPanelButtons();
+  };
 }
-$('#focusMode').onclick = () => setFocus(!shell.classList.contains('focus-mode'));
 
-// Automatically collapse Inspector on smaller windows (< 1050px) so 3D view stays spacious
-if (window.innerWidth < 1050) shell.classList.add('hide-right');
-if (window.innerWidth < 820) shell.classList.add('hide-left');
+function setCleanMode(value){
+  shell.classList.toggle('clean-mode', value);
+  if (value) {
+    shell.classList.add('hide-left', 'hide-right');
+    shell.classList.remove('hide-chat');
+  } else if (!isCompactViewport()) {
+    shell.classList.remove('hide-left', 'hide-right');
+  }
+  layout.clean = value; saveLayout(); syncPanelButtons();
+}
+$('#collapseAllBtn').onclick = () => setCleanMode(!shell.classList.contains('clean-mode'));
+
+let lastCompact = null;
+function applyResponsivePanels(force = false){
+  const compact = isCompactViewport();
+  if (!force && compact === lastCompact) return;
+  lastCompact = compact;
+  if (compact) {
+    shell.classList.add('hide-left', 'hide-right');
+  } else if (!shell.classList.contains('clean-mode')) {
+    shell.classList.remove('hide-left', 'hide-right');
+  }
+  syncPanelButtons();
+}
+window.addEventListener('resize', () => applyResponsivePanels(false));
+applyResponsivePanels(true);
 
 function setInspectorWidth(value){
-  const maxWidth = Math.max(280, Math.min(760, innerWidth - 480));
-  const width = Math.min(maxWidth, Math.max(280, Number(value) || 308));
+  const maxWidth = Math.max(260, Math.min(720, innerWidth - 460));
+  const width = Math.min(maxWidth, Math.max(260, Number(value) || 304));
   const codeView = shell.classList.contains('code-view');
   shell.style.setProperty(codeView ? '--code-width' : '--inspector-width', width + 'px');
   $('#inspectorResize').setAttribute('aria-valuenow', String(width));
   if (codeView) layout.codeWidth = width; else layout.width = width;
 }
-setInspectorWidth(layout.width); setFocus(layout.focus === true); syncPanelButtons();
+setInspectorWidth(layout.width); syncPanelButtons();
 
 const separator = $('#inspectorResize');
 separator.addEventListener('pointerdown',event => {
@@ -1517,12 +1563,13 @@ const commands = [
   {label:'Feature pick mode',detail:'Select grouped CAD features',run:() => setPickMode('feature')},
   {label:'Surface pick mode',detail:'Select individual faces',run:() => setPickMode('surface')},
   {label:'Fit model to view',detail:'Viewer',enabled:() => !!mesh,run:() => $('#fit').click()},
-  ...[['iso','Isometric'],['front','Front'],['top','Top'],['right','Right']].map(([v,l]) => ({label:l+' view',detail:'Camera',enabled:() => !!mesh,run:() => { $('#cameraView').value=v; $('#cameraView').onchange(); }})),
+  ...[['iso','Isometric'],['front','Front'],['top','Top'],['right','Right']].map(([v,l]) => ({label:l+' view',detail:'Camera',enabled:() => !!mesh,run:() => setCameraView(v)})),
   {label:'Toggle wireframe',detail:'Viewer',enabled:() => !!mesh,run:() => $('#wire').click()},
   {label:'Toggle grid',detail:'Viewer',enabled:() => !!mesh,run:() => $('#gridToggle').click()},
   {label:'Toggle Overview panel',detail:'Left sidebar',run:() => $('#toggleLeft').click()},
+  {label:'Toggle Changes & Chat panel',detail:'Bottom dock',run:() => $('#toggleChat').click()},
   {label:'Toggle Inspector panel',detail:'Right sidebar',run:() => $('#toggleRight').click()},
-  {label:'Toggle focus mode',detail:'Hide both sidebars',run:() => $('#focusMode').click()},
+  {label:'STL + Changes mode',detail:'Collapse all extra UI',run:() => $('#collapseAllBtn').click()},
   {label:'Download VBA',detail:'Inventor macro',enabled:() => !$('#dl').disabled,run:() => $('#dl').click()},
 ];
 
@@ -1537,7 +1584,7 @@ function openCommands(){
   paletteTrigger = document.activeElement; $('#commandSearch').value=''; renderCommands(); palette.showModal(); $('#commandSearch').focus();
 }
 $('#commands').onclick = openCommands;
-$('#commands kbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+if ($('#commands')) $('#commands').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
 $('#closeCommands').onclick = () => palette.close();
 $('#commandSearch').oninput = renderCommands;
 palette.addEventListener('close',() => paletteTrigger?.focus());
@@ -1569,7 +1616,9 @@ $('#expandCode').onclick = () => {
   $('#expandCode').setAttribute('aria-pressed',String(expanded));
 };
 
-setFocus(false); selectTab($('#features-tab'));
+selectTab($('#features-tab'));
+if (layout.clean === true) setCleanMode(true);
+else applyResponsivePanels(true);
 if (layout.width) setInspectorWidth(layout.width);
 changeCodeSize(0);
 loadHealth().then(() => { restoreSession(); });
