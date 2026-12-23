@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 148">
+  <defs>
+    <linearGradient id="side">
+      <stop stop-color="#575757"/><stop offset=".08" stop-color="#ccc"/>
+      <stop offset=".2" stop-color="#fafafa"/><stop offset=".35" stop-color="#aaa"/>
+      <stop offset=".49" stop-color="#777"/><stop offset=".68" stop-color="#eee"/>
+      <stop offset=".79" stop-color="#b3b3b3"/><stop offset=".93" stop-color="#484848"/>
+      <stop offset="1" stop-color="#bcbcbc"/>
+    </linearGradient>
+    <linearGradient id="face" x2="1" y2=".45">
+      <stop stop-color="#999"/><stop offset=".32" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#cecece"/><stop offset=".75" stop-color="#aaa"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="bore" x2="1" y2=".2">
+      <stop stop-color="#191919"/><stop offset=".4" stop-color="#757575"/>
+      <stop offset=".8" stop-color="#dedede"/><stop offset="1" stop-color="#777"/>
+    </linearGradient>
+    <clipPath id="opening"><ellipse rx="26" ry="17"/></clipPath>
+  </defs>
+  <g id="ring" transform="translate(120 64)" stroke="#777" stroke-width=".55">
+    <path d="M-72 17v21a72 34 0 0 0 144 0V17" fill="url(#side)"/>
+    <ellipse cy="17" rx="72" ry="34" fill="url(#face)"/>
+    <path d="M-42 -20V17a42 20 0 0 0 84 0V-20" fill="url(#side)"/>
+    <ellipse cy="-20" rx="42" ry="20" fill="url(#face)"/>
+    <ellipse cy="-20" rx="27" ry="12.8" fill="url(#bore)"/>
+  </g>
+  <g id="collar" transform="translate(119 60) rotate(23)" stroke="#777" stroke-width=".55">
+    <path d="M-72 0v30a72 47 0 0 0 144 0V0" fill="url(#side)"/>
+    <ellipse rx="72" ry="47" fill="url(#face)"/>
+    <ellipse rx="26" ry="17" fill="url(#bore)"/>
+    <g clip-path="url(#opening)"><ellipse cy="30" rx="26" ry="17" fill="#fff"/></g>
+  </g>
+  <g id="gasket" transform="translate(120 74) rotate(-20)" stroke="#393939" stroke-width="1" fill="none">
+    <circle r="57"/><circle r="23.47"/>
+    <circle cy="-43.59" r="5.87"/><circle cy="43.59" r="5.87"/>
+    <circle cx="-43.59" r="5.87"/><circle cx="43.59" r="5.87"/>
+    <g stroke="#888" stroke-width=".6" stroke-dasharray="8 3 1 3">
+      <circle r="43.59"/><path d="M-71 0H71M0 -71V71"/>
+    </g>
+    <path d="M20 -14 46 -32h24M-39 -4l-25 -22h-15" stroke-width=".7"/>
+    <path d="M21 -10l-2 -5 5-1m-62 8-1 -5-5 1" stroke-width=".7"/>
+  </g>
+</svg>

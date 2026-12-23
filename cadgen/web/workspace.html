@@ -5,14 +5,54 @@
 <link rel="icon" href="/assets/cg-icon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/cg-icon.png">
 <link rel="apple-touch-icon" href="/assets/cg-icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>CadGen — CAD Workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;550;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/workspace.css">
 </head>
-<body>
+<body class="welcome">
+<div id="workspaceLoad" class="workspace-load">
+
+  <span role="alert" id="loadingMessage"></span>
+  <div class="load-line" role="status" aria-label="Loading"></div>
+  <a href="/app" id="retryLoad" hidden>Reload workspace</a>
+</div>
+<svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="upload-icon" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="arrow-icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="cube-icon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="undo-icon" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h12a6 6 0 0 1 6 6v3"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 6"/></symbol>
+    <symbol id="keys-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 15h6"/></symbol>
+    <symbol id="down-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="back-icon" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="logout-icon" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="home-icon" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></symbol>
+    <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="contract-icon" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="wrap-icon" viewBox="0 0 24 24"><path d="M3 5h18M3 12h14a3.5 3.5 0 0 1 0 7h-5m3-3-3 3 3 3M3 19h4"/></symbol>
+    <symbol id="code-icon" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></symbol>
+    <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="layers-icon" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="plane-icon" viewBox="0 0 24 24"><path d="m2 12 10-6 10 6-10 6z"/></symbol>
+    <symbol id="ring-icon" viewBox="0 0 24 24"><path d="M22 12a10 8 0 1 1-20 0 10 8 0 1 1 20 0Zm-6 0a4 3 0 1 1-8 0 4 3 0 1 1 8 0Z"/></symbol>
+    <symbol id="cylinder-icon" viewBox="0 0 24 24"><path d="M20 6a8 3 0 1 1-16 0 8 3 0 1 1 16 0ZM4 6v12a8 3 0 0 0 16 0V6"/></symbol>
+    <symbol id="view-icon" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
+    <symbol id="panel-icon" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM10 4v16"/></symbol>
+    <symbol id="enter-icon" viewBox="0 0 24 24"><path d="M20 5v10H4m5-5-5 5 5 5"/></symbol>
+    <symbol id="check-icon" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="grid-icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4zm0 8h16M12 4v16"/></symbol>
+    <symbol id="wire-icon" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 15 9-15H3m0 10L12 2l9 15z"/></symbol>
+    <symbol id="edit-icon" viewBox="0 0 24 24"><path d="M4 16 16 4l4 4L8 20H4zM13 7l4 4"/></symbol>
+  </defs>
+</svg>
+<div id="drop">Drop to import</div>
+<div id="workspaceUI" inert aria-busy="true">
 <div id="buildModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <div class="modal-header">
@@ -31,56 +71,115 @@
 
 <header class="app-header">
   <div class="header-left">
-    <a class="brand-home" href="/" aria-label="CadGen home"><img src="/assets/cg-icon.png" class="brand-icon" width="24" height="26" alt=""></a>
-    <span class="header-divider"></span>
+    <button class="brand-home" popovertarget="workspaceMenu" aria-label="Workspace menu" title="Workspace menu">
+      <img src="/assets/cg-icon.png" class="brand-icon" width="24" height="26" alt=""><span>CadGen</span><svg class="ui-icon" aria-hidden="true"><use href="#down-icon"/></svg>
+    </button>
+    <nav id="workspaceMenu" popover class="action-menu" aria-label="Workspace">
+      <button id="mainMenu"><svg class="ui-icon" aria-hidden="true"><use href="#back-icon"/></svg>Main menu</button>
+      <button id="menuResume" hidden><svg class="ui-icon" aria-hidden="true"><use href="#cube-icon"/></svg>Resume editing</button>
+      <button id="menuImport" data-upload><svg class="ui-icon" aria-hidden="true"><use href="#upload-icon"/></svg>Import file</button>
+      <button id="menuCommands"><svg class="ui-icon" aria-hidden="true"><use href="#keys-icon"/></svg>Commands</button>
+      <a href="/"><svg class="ui-icon" aria-hidden="true"><use href="#home-icon"/></svg>CadGen homepage</a>
+      <button id="logout"><svg class="ui-icon" aria-hidden="true"><use href="#logout-icon"/></svg>Log out</button>
+    </nav>
+    <span class="header-divider" aria-hidden="true">/</span>
     <div class="header-doc">
-      <h1 id="hdrPart">Untitled workspace</h1>
+      <h1 id="hdrPart">Workspace</h1>
       <span id="hdrDims" class="hdr-dims" hidden></span>
-      <span id="connection" class="connection" title="Engine status">Connecting</span>
     </div>
   </div>
 
   <div class="header-actions">
-    <div class="pill-group" role="group" aria-label="Edit history">
-      <button id="undoBtn" class="sm ghost" disabled title="Undo (Ctrl+Z)">Undo</button>
-      <button id="redoBtn" class="sm ghost" disabled title="Redo (Ctrl+Y)">Redo</button>
-      <button id="resetMeshBtn" class="sm ghost hide-compact" disabled title="Reset to original part">Reset</button>
+    <div class="pill-group history-tools" role="group" aria-label="Edit history">
+      <button id="undoBtn" class="sm ghost" disabled title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="ui-icon" aria-hidden="true"><use href="#undo-icon"/></svg></button>
+      <button id="redoBtn" class="sm ghost" disabled title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="ui-icon" aria-hidden="true"><use href="#undo-icon"/></svg></button>
+      <button id="resetMeshBtn" class="sm ghost" disabled title="Reset to original part" aria-label="Reset"><svg class="ui-icon" aria-hidden="true"><use href="#reset-icon"/></svg></button>
     </div>
 
     <div class="pill-group layout-icons" role="group" aria-label="Layout panels">
-      <button id="toggleLeft" class="sm ghost icon-btn" aria-pressed="true" title="Toggle Left Overview">
+      <button id="toggleLeft" aria-label="Features and parts" aria-controls="left" class="sm ghost icon-btn" aria-pressed="true" title="Toggle features and parts">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/></svg>
       </button>
-      <button id="toggleChat" class="sm ghost icon-btn" aria-pressed="true" title="Toggle Changes &amp; Chat panel">
+      <button id="toggleChat" aria-label="Edit bar" aria-controls="chatDock" class="sm ghost icon-btn" aria-pressed="true" title="Toggle edit bar">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/></svg>
       </button>
-      <button id="toggleRight" class="sm ghost icon-btn" aria-pressed="true" title="Toggle Right Inspector">
+      <button id="toggleRight" aria-label="Inspector and code" aria-controls="right" class="sm ghost icon-btn" aria-pressed="true" title="Toggle inspector">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="10.5" y1="2.5" x2="10.5" y2="13.5"/></svg>
       </button>
     </div>
 
-    <button id="commands" class="command-trigger hide-compact" aria-haspopup="dialog" title="Command palette">⌘K</button>
-    <button class="primary import-pill" data-upload title="Import 3D (.stl, .step, .iges, .obj, .glb, .3mf, .ply, .off, .fbx) or 2D (.dxf, .svg, .png, .jpg)">Import File</button>
+    <button id="resume" hidden>Resume editing</button>
+    <button id="commands" class="command-trigger" aria-haspopup="dialog" aria-label="Commands" title="Commands"><svg class="ui-icon" aria-hidden="true"><use href="#keys-icon"/></svg><span>Commands</span><kbd>⌘K</kbd></button>
+    <button class="ghost import-pill" aria-label="Import file" data-upload title="Import file"><svg class="ui-icon" aria-hidden="true"><use href="#upload-icon"/></svg><span>Import</span></button>
+    <button id="exportTrigger" class="primary" popovertarget="exportMenu">Export <svg class="ui-icon" aria-hidden="true"><use href="#down-icon"/></svg></button>
+    <div class="action-menu" id="exportMenu" popover aria-label="Export part">
+      <h3>3D model</h3>
+      <button id="dlStl" disabled>STL <small>Triangle mesh</small></button>
+      <button id="dlObj" disabled>OBJ <small>Wavefront</small></button>
+      <button id="dlGlb" disabled>GLB <small>Binary glTF</small></button>
+      <h3>2D drawing</h3>
+      <button id="dlDxf" disabled>DXF <small>CAD drawing</small></button>
+      <button id="dlSvg" disabled>SVG <small>Vector outline</small></button>
+      <h3>Inventor</h3>
+      <button id="dl" disabled>VBA <small>Macro</small></button>
+      <button id="dlIpt" style="display:none" disabled>Download .ipt</button>
+      <button id="btnBuild" disabled>Build in Inventor</button>
+      <h3>Report</h3>
+      <button id="reportDownload" disabled>JSON <small>Geometry review</small></button>
+    </div>
   </div>
   <input type="file" id="file" accept=".stl,.obj,.ply,.gltf,.glb,.3mf,.amf,.off,.fbx,.dae,.wrl,.vrml,.step,.stp,.iges,.igs,.brep,.dxf,.svg,.png,.jpg,.jpeg,.webp,.bmp" multiple hidden>
 </header>
 
+<main id="viewEmpty" aria-label="Open a part">
+  <div class="start-content">
+    <section class="import-intro" aria-labelledby="start-title">
+      <div class="import-copy">
+        <h2 id="start-title">Open a CAD file</h2>
+        <p>Drop a 3D model or 2D drawing anywhere to start editing.</p>
+        <button class="primary" data-upload><svg class="ui-icon" aria-hidden="true"><use href="#upload-icon"/></svg>Import file</button>
+        <span class="formats">STL, STEP, OBJ, DXF, SVG and more</span>
+      </div>
+      <img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="" fetchpriority="high">
+    </section>
+    <section class="starter-section" aria-labelledby="sample-title">
+      <h2 id="sample-title">Try a sample</h2>
+      <div class="starter-files">
+        <button id="sample">
+          <svg class="part-art" viewBox="0 0 240 148" aria-hidden="true"><use href="/assets/parts.svg#ring"/></svg>
+          <span>Flanged ring<small>STL · 48 × 48 × 22 mm</small></span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#arrow-icon"/></svg>
+        </button>
+        <button id="sampleFlange">
+          <svg class="part-art" viewBox="0 0 240 148" aria-hidden="true"><use href="/assets/parts.svg#collar"/></svg>
+          <span>Shaft collar<small>STL · 44 × 44 × 12 mm</small></span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#arrow-icon"/></svg>
+        </button>
+        <button id="sample2D">
+          <svg class="part-art" viewBox="0 0 240 148" aria-hidden="true"><use href="/assets/parts.svg#gasket"/></svg>
+          <span>Flange gasket<small>SVG · 2D profile</small></span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#arrow-icon"/></svg>
+        </button>
+      </div>
+    </section>
+    <section class="starter-section" id="savedParts" hidden>
+      <h2>Saved parts</h2>
+      <div id="savedList"></div>
+    </section>
+  </div>
+</main>
 <main class="app-shell">
   <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 
   <!-- Left Drawer: Feature Overview + Parts -->
-  <aside id="left" aria-label="Overview and Parts">
+  <aside id="left" aria-label="Features and parts">
     <section class="side-section overview-section">
       <div class="section-hdr">
-        <h2>Overview</h2>
+        <h2>Features</h2>
         <div class="hdr-end">
           <span id="overviewStats" class="meta-pill">—</span>
-          <button id="closeLeft" type="button" class="drawer-close" aria-label="Close Overview" title="Close Overview">×</button>
+          <button id="closeLeft" type="button" class="drawer-close" aria-label="Close features" title="Close features">×</button>
         </div>
-      </div>
-      <div class="overview-kpis">
-        <div><span>Dimensions</span><strong id="overviewSize">—</strong></div>
-        <div><span>Fit</span><strong id="overviewFit">—</strong></div>
       </div>
       <div id="overviewLayers" class="overview-list" role="list" aria-label="Hoverable features and layers">
         <div class="side-empty">Import a 3D CAD file or 2D drawing to inspect features.</div>
@@ -97,45 +196,24 @@
         <input id="partSearch" type="search" placeholder="Filter parts" aria-label="Find a part">
       </label>
       <div id="list"></div>
-      <div class="sample-row">
-        <button id="sampleRingSide" class="sm ghost">Ring</button>
-        <button id="sampleFlangeSide" class="sm ghost">Collar</button>
-        <button id="sample2DSide" class="sm ghost" title="Load sample 2D SVG profile">2D Plate</button>
-      </div>
     </section>
   </aside>
 
-  <!-- Center Stage: Clean 3D Canvas + Corner 3x2 Controls + Docked Changes Bar -->
+  <!-- Model viewport and edit controls -->
   <section id="mid" aria-label="3D Drawing and Changes">
     <div class="canvas-shell">
-      <div id="view">
-        <!-- Neat 3x2 Corner Viewport Control Grid -->
         <div class="hud-top">
           <div class="hud-pill viewer-grid" role="toolbar" aria-label="Viewport controls">
-            <button id="cameraViewBtn" class="hud-btn" disabled title="Cycle camera view">Iso</button>
-            <button id="edgesToggle" class="hud-btn" aria-pressed="true" disabled title="CAD crease edges">Edges</button>
-            <button id="xrayToggle" class="hud-btn" aria-pressed="false" disabled title="See inner layers">X-Ray</button>
-            <button id="wire" class="hud-btn" aria-pressed="false" disabled title="Wireframe">Wire</button>
-            <button id="gridToggle" class="hud-btn" aria-pressed="true" disabled title="Floor grid">Grid</button>
-            <button id="fit" class="hud-btn" disabled title="Fit model in view">Fit</button>
+            <button id="cameraViewBtn" class="hud-btn" disabled title="Cycle camera view"><svg class="ui-icon" aria-hidden="true"><use href="#view-icon"/></svg><span>Iso</span></button>
+            <button aria-label="Edges" id="edgesToggle" class="hud-btn" aria-pressed="true" disabled title="Show edges"><svg class="ui-icon" aria-hidden="true"><use href="#cube-icon"/></svg><span>Edges</span></button>
+            <button aria-label="X-Ray" id="xrayToggle" class="hud-btn" aria-pressed="false" disabled title="X-ray view"><svg class="ui-icon" aria-hidden="true"><use href="#layers-icon"/></svg><span>X-Ray</span></button>
+            <button aria-label="Wireframe" id="wire" class="hud-btn" aria-pressed="false" disabled title="Wireframe"><svg class="ui-icon" aria-hidden="true"><use href="#wire-icon"/></svg><span>Wire</span></button>
+            <button aria-label="Grid" id="gridToggle" class="hud-btn" aria-pressed="true" disabled title="Floor grid"><svg class="ui-icon" aria-hidden="true"><use href="#grid-icon"/></svg><span>Grid</span></button>
+            <button aria-label="Fit to view" id="fit" class="hud-btn" disabled title="Fit model to view"><svg class="ui-icon" aria-hidden="true"><use href="#expand-icon"/></svg><span>Fit</span></button>
           </div>
         </div>
 
-        <!-- Empty State -->
-        <div id="viewEmpty">
-          <div class="welcome-art"><img src="/assets/mesh-to-solid.jpg" width="1774" height="887" alt="Wireframe mesh becoming a solid metal part"></div>
-          <h2>Any 3D or 2D CAD.<br><span>Ready to edit.</span></h2>
-          <p>Drop STL, STEP, IGES, OBJ, GLB, 3MF, PLY, DXF, SVG, or 2D drawings.<br>Hover any feature to highlight, click to select, and edit via chat.</p>
-          <div class="empty-actions">
-            <button class="primary" data-upload>Import 3D / 2D</button>
-            <button id="sample" class="sample-link">Try Ring</button>
-            <button id="sampleFlange" class="sample-link">Try Collar</button>
-            <button id="sample2D" class="sample-link">Try 2D Gasket</button>
-          </div>
-          <span class="drop-hint">or drop any 3D or 2D file anywhere</span>
-        </div>
-
-        <div id="drop">Release to import 3D / 2D CAD</div>
+      <div id="view">
         <div id="hoverTooltip" class="hover-tooltip" hidden></div>
       </div>
     </div>
@@ -145,25 +223,26 @@
       <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
       <div class="chat-bar-top">
         <div class="chat-target-wrap">
-          <span class="chat-spark" aria-hidden="true"></span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#cube-icon"/></svg>
           <span id="chatTargetPill" class="chat-target-pill">No model loaded</span>
-          <button id="chatClearTarget" class="chat-clear-target" hidden title="Clear selected part">×</button>
+          <button id="chatClearTarget" aria-label="Clear selection" class="chat-clear-target" hidden title="Clear selection">×</button>
         </div>
         <span id="lastChangePill" class="last-change-pill" hidden></span>
-        <div id="chatChips" class="chat-chips" aria-label="Quick edit suggestions"></div>
+        <div id="chatChips" class="action-menu" popover aria-label="Quick edits"></div>
         <div class="chat-meta-btns">
-          <button id="chatHistoryBtn" type="button" class="sm ghost chat-hist-btn" hidden>Changes</button>
-          <button id="chatMinBtn" type="button" class="sm ghost chat-hist-btn" title="Collapse chat bar">Collapse</button>
+          <button id="quickEdits" type="button" class="sm ghost" popovertarget="chatChips" aria-label="Quick edits" title="Quick edits"><svg class="ui-icon" aria-hidden="true"><use href="#edit-icon"/></svg><span>Quick edits</span></button>
+          <button id="chatHistoryBtn" type="button" class="sm ghost" aria-controls="chatLog" aria-label="Show changes" title="Show changes" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 6M12 7v5l3 2"/></svg></button>
+          <button id="chatMinBtn" type="button" class="sm ghost" title="Collapse edit bar" aria-label="Collapse edit bar" aria-expanded="true"><svg class="ui-icon" aria-hidden="true"><use href="#down-icon"/></svg></button>
         </div>
       </div>
       <form id="chatForm" class="chat-form">
-        <input id="chatInput" type="text" placeholder="Ask or edit feature (e.g. set diameter to 14 mm)…" autocomplete="off" disabled>
-        <button id="chatSend" type="submit" class="primary sm" disabled>Apply</button>
+        <input id="chatInput" aria-label="Ask or edit feature" type="text" placeholder="Ask or edit feature (e.g. set diameter to 14 mm)…" autocomplete="off" disabled>
+        <button id="chatSend" type="submit" class="primary sm" disabled aria-label="Apply edit" title="Apply edit"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
       </form>
     </section>
   </section>
 
-  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="260" aria-valuemax="720" aria-valuenow="304" tabindex="0"></div>
+  <div id="inspectorResize" role="separator" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="720" aria-valuenow="348" tabindex="0"></div>
 
   <!-- Right Drawer: Clean Inspector -->
   <aside id="right" aria-label="Inspector">
@@ -171,21 +250,21 @@
       <div class="inspector-tabs" role="tablist" aria-label="Inspector views">
         <button role="tab" id="features-tab" aria-controls="features-panel" aria-selected="true" tabindex="0">Inspector</button>
         <button role="tab" id="quality-tab" aria-controls="quality-panel" aria-selected="false" tabindex="-1">Quality</button>
-        <button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">VBA</button>
+        <button role="tab" id="code-tab" aria-controls="code-panel" aria-selected="false" tabindex="-1">Code</button>
       </div>
-      <button id="closeRight" type="button" class="drawer-close" aria-label="Close Inspector" title="Close Inspector">×</button>
+      <button id="closeRight" type="button" class="drawer-close" aria-label="Close inspector" title="Close inspector">×</button>
     </div>
 
     <section id="features-panel" class="inspector-panel" role="tabpanel" aria-labelledby="features-tab">
       <div id="insp" class="selected-inspector"></div>
       <div id="treeWrap">
-        <div class="panel-summary"><span>CAD Feature Tree</span><span id="treeMeta"></span></div>
+        <div class="panel-summary"><span id="treeTitle">CAD feature tree</span><span id="treeMeta"></span></div>
         <div id="tree"></div>
       </div>
     </section>
 
     <section id="quality-panel" class="inspector-panel" role="tabpanel" aria-labelledby="quality-tab" hidden>
-      <div id="qualityEmpty" class="inspector-empty"><span aria-hidden="true">◎</span><h3>Reconstruction Audit</h3><p>Quality checks appear here when connected to the reconstruction server.</p></div>
+      <div id="qualityEmpty" class="inspector-empty"><span aria-hidden="true">◎</span><h3>Reconstruction Audit</h3><p>Quality checks appear here after reconstruction.</p></div>
       <div id="metricsHud" class="metrics-hud"></div>
       <div class="validation-scope" hidden><strong>Estimated reconstruction</strong><p>Evaluates the internal feature tree against the geometry.</p></div>
       <div class="quality-actions"><button id="btnCheck" class="sm" disabled>Validate</button><button id="btnRefine" class="sm" disabled>Refine</button></div>
@@ -195,48 +274,49 @@
       <div class="editor-toolbar">
         <div class="editor-file"><strong id="codeFilename">Inventor macro</strong><span id="codeMeta">VBA</span></div>
         <div class="editor-btns">
-          <button id="codeSmaller" class="sm ghost" aria-label="Decrease font">A-</button>
-          <span id="codeFontSize" class="font-sz">12</span>
-          <button id="codeLarger" class="sm ghost" aria-label="Increase font">A+</button>
-          <button id="wrapCode" class="sm ghost" aria-pressed="true">Wrap</button>
-          <button id="copy" class="sm ghost" disabled>Copy</button>
-          <button id="expandCode" class="sm ghost" aria-pressed="false">Expand</button>
+          <button id="wrapCode" aria-label="Wrap lines" title="Wrap lines" aria-pressed="true"><svg class="ui-icon" aria-hidden="true"><use href="#wrap-icon"/></svg></button>
+          <button id="copy" aria-label="Copy VBA" title="Copy VBA" disabled><svg class="ui-icon" aria-hidden="true"><use href="#copy-icon"/></svg></button>
+          <button id="expandCode" aria-label="Expand code" title="Expand code" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#expand-icon"/></svg></button>
+          <button id="codeOptions" popovertarget="codeMenu" aria-label="Code options" title="Code options">•••</button>
+          <div id="codeMenu" popover class="action-menu">
+            <div class="font-tools">Font size <button id="codeSmaller" aria-label="Decrease font">−</button><span id="codeFontSize">14</span><button id="codeLarger" aria-label="Increase font">+</button></div>
+            <button id="saveMacro"><svg class="ui-icon" aria-hidden="true"><use href="#download-icon"/></svg>Download VBA</button>
+          </div>
         </div>
       </div>
       <div id="code" class="code-editor wrap-lines" tabindex="0" role="region" aria-label="Generated VBA source code"></div>
-      <div class="editor-status"><span>Visual Basic</span><span id="codeState">Waiting</span></div>
     </section>
-
-    <div class="export-panel">
-      <div class="export-grid">
-        <button id="dlStl" class="primary sm" disabled>Export STL</button>
-        <button id="dl" class="sm" disabled>Export VBA</button>
-      </div>
-      <div class="export-formats" aria-label="Additional 3D and 2D exports">
-        <button id="dlObj" class="sm ghost" disabled title="Export 3D Wavefront OBJ">OBJ</button>
-        <button id="dlGlb" class="sm ghost" disabled title="Export 3D GLB binary">GLB</button>
-        <button id="dlDxf" class="sm ghost" disabled title="Export 2D DXF section">DXF</button>
-        <button id="dlSvg" class="sm ghost" disabled title="Export 2D SVG section">SVG</button>
-      </div>
-      <div class="export-sub">
-        <button id="dlIpt" class="sm ghost" style="display:none;" disabled>Download .ipt</button>
-        <button id="reportDownload" class="sm ghost" disabled>Review JSON</button>
-        <button id="btnBuild" class="sm ghost" disabled>Build in Inventor</button>
-      </div>
-      <p id="inventorStatus" class="export-note">Checking connection…</p>
-    </div>
   </aside>
 </main>
 
-<dialog id="commandPalette" aria-labelledby="commandTitle">
-  <div class="palette-heading"><h2 id="commandTitle">Commands</h2><button id="closeCommands" aria-label="Close commands">×</button></div>
-  <label class="command-search"><span class="sr-only">Search commands</span><input id="commandSearch" type="search" placeholder="Type a command…" autocomplete="off"></label>
-  <div id="commandResults"></div>
-  <div class="palette-footer">Up/Down navigate <span>Enter run</span><kbd>Esc</kbd> close</div>
+<dialog id="logoutDialog" aria-labelledby="logoutTitle">
+  <h2 id="logoutTitle">Log out of this workspace?</h2>
+  <p>This closes the workspace in this tab. Unsaved edits will be lost. Saved parts will stay on the server.</p>
+  <form method="dialog"><button autofocus>Cancel</button><button id="confirmLogout" class="primary" value="logout">Log out</button></form>
 </dialog>
 
+<dialog id="commandPalette" aria-label="Commands">
+  <div class="command-search">
+    <svg class="ui-icon" aria-hidden="true"><use href="#search-icon"/></svg>
+    <input id="commandSearch" placeholder="Search commands…" type="search" aria-label="Search commands" role="combobox" aria-controls="commandResults" aria-expanded="true" autocomplete="off">
+    <button id="closeCommands" aria-label="Close commands">Esc</button>
+  </div>
+  <div id="commandResults" role="listbox" aria-label="Commands"></div>
+  <div class="palette-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Select</span></div>
+</dialog>
+
+</div>
 <div id="toast" role="status"></div>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three-mesh-bvh":"/vendor/three-mesh-bvh/index.module.js","three-bvh-csg":"/vendor/three-bvh-csg/index.module.js"}}</script>
-<script type="module" src="/workspace.js"></script>
+<script type="module">
+  import('/workspace.js').catch(error => {
+    console.error(error);
+    document.querySelector('#loadingMessage').textContent = /webgl/i.test(error.message)
+      ? 'The 3D viewer needs WebGL. Enable hardware acceleration and reload.'
+      : 'Couldn’t start CadGen. Check your connection and reload.';
+    document.querySelector('.load-line').hidden = true;
+    document.querySelector('#retryLoad').hidden = false;
+  });
+</script>
 </body>
 </html>
