@@ -57,6 +57,14 @@ button[aria-pressed=true] { background:rgba(0,0,0,0.14); color:var(--fg); }
 :focus-visible { outline:1.5px solid rgba(0,0,0,0.45); outline-offset:2px; }
 
 /* Startup and part loading */
+#authGate {
+  position:fixed; inset:0; z-index:2200; background:var(--bg); overflow:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:safe center;
+  gap:20px; padding:24px 12px; text-align:center; color:var(--fg-dim);
+}
+#authGate.loading > :not(.load-line), #authGate:not(.loading) .load-line, #signIn:empty { display:none; }
+#authGate a { text-decoration:underline; text-underline-offset:4px; }
+#signIn { max-width:100%; }
 .workspace-load {
   position:fixed; inset:0; z-index:2100; background:white;
   display:flex; align-items:center; justify-content:center; gap:20px; flex-direction:column;

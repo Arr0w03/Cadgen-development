@@ -39,6 +39,7 @@ PATTERNS = [
      re.compile(r"(postgres(?:ql)?|mysql|mongodb(?:\+srv)?)://[^\s:\"']+"
                 r":[^\s@\"']+@")),
     ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("Clerk secret key", re.compile(r"\bsk_(?:live|test)_[A-Za-z0-9]{20,}")),
 ]
 
 #: this file necessarily contains the patterns it looks for

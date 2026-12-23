@@ -1,4 +1,5 @@
 (() => {
+  window.CadgenAuth?.protectWorkspaceLinks();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const header = document.querySelector('.site-header');
   const menuButton = document.querySelector('.menu-toggle');

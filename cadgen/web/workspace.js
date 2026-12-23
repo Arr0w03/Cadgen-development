@@ -204,7 +204,6 @@ for (const menu of document.querySelectorAll('.action-menu')) {
   });
 }
 
-// There is no user account API. End this tab's workspace without cancelling shared jobs.
 const logoutDialog = $('#logoutDialog');
 $('#logout').onclick = () => {
   logoutDialog.returnValue = '';
@@ -212,8 +211,14 @@ $('#logout').onclick = () => {
 };
 let lastLogout;
 try { lastLogout = sessionStorage.getItem('cadgen.logout'); } catch {}
-logoutDialog.addEventListener('close', () => {
+logoutDialog.addEventListener('close', async () => {
   if (logoutDialog.returnValue !== 'logout') return;
+  try {
+    await window.Clerk.signOut({ redirectUrl: '/' });
+  } catch {
+    notify('Could not log out. Check your connection and try again.');
+    return;
+  }
   try { sessionStorage.setItem('cadgen.logout', String(Date.now())); } catch {}
   location.replace('/');
 });

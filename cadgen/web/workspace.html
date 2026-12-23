@@ -13,6 +13,13 @@
 <link rel="stylesheet" href="/workspace.css">
 </head>
 <body class="welcome">
+<div id="authGate" class="loading" aria-live="polite">
+  <div class="load-line" role="status" aria-label="Loading"></div>
+  <p id="authStatus" role="status"></p>
+  <div id="signIn"></div>
+  <button id="authRetry" class="primary" hidden>Try again</button>
+  <a href="/">Back to home</a>
+</div>
 <div id="workspaceLoad" class="workspace-load">
 
   <span role="alert" id="loadingMessage"></span>
@@ -52,7 +59,7 @@
   </defs>
 </svg>
 <div id="drop">Drop to import</div>
-<div id="workspaceUI" inert aria-busy="true">
+<div id="workspaceUI" hidden inert aria-busy="true">
 <div id="buildModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <div class="modal-header">
@@ -291,7 +298,7 @@
 
 <dialog id="logoutDialog" aria-labelledby="logoutTitle">
   <h2 id="logoutTitle">Log out of this workspace?</h2>
-  <p>This closes the workspace in this tab. Unsaved edits will be lost. Saved parts will stay on the server.</p>
+  <p>This signs you out of CadGen. Unsaved edits will be lost. Saved parts will stay on the server.</p>
   <form method="dialog"><button autofocus>Cancel</button><button id="confirmLogout" class="primary" value="logout">Log out</button></form>
 </dialog>
 
@@ -308,15 +315,24 @@
 </div>
 <div id="toast" role="status"></div>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three-mesh-bvh":"/vendor/three-mesh-bvh/index.module.js","three-bvh-csg":"/vendor/three-bvh-csg/index.module.js"}}</script>
+<script src="/auth.js"></script>
 <script type="module">
-  import('/workspace.js').catch(error => {
+  function showStartupError(error) {
+    document.querySelector('#authGate').hidden = true;
     console.error(error);
     document.querySelector('#loadingMessage').textContent = /webgl/i.test(error.message)
       ? 'The 3D viewer needs WebGL. Enable hardware acceleration and reload.'
       : 'Couldn’t start CadGen. Check your connection and reload.';
-    document.querySelector('.load-line').hidden = true;
+    document.querySelector('#workspaceLoad .load-line').hidden = true;
     document.querySelector('#retryLoad').hidden = false;
-  });
+  }
+  try {
+    await window.CadgenAuth.guardWorkspace({
+      onReady: () => import('/workspace.js').catch(showStartupError)
+    });
+  } catch (error) {
+    showStartupError(error);
+  }
 </script>
 </body>
 </html>

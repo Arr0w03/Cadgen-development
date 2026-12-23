@@ -30,6 +30,20 @@ def editor(browser):
 
     def serve(route):
         url = urlsplit(route.request.url)
+        if (url.hostname or "").endswith(".clerk.accounts.dev") and url.path.endswith("/clerk.browser.js"):
+            return route.fulfill(content_type="application/javascript", body="""
+                window.Clerk = {
+                    user: sessionStorage.signedOut ? null : {id: 'test-user'},
+                    async load() {},
+                    addListener(callback) { this.update = callback; },
+                    mountSignIn(node, options) { node.textContent = options.forceRedirectUrl; },
+                    async signOut() {
+                        sessionStorage.signedOut = 'yes';
+                        this.user = null;
+                        this.update();
+                    }
+                };
+            """)
         if url.hostname != "cadgen.test":
             return route.abort()
         if url.path == "/api/health":
@@ -132,3 +146,15 @@ def test_late_results_cannot_change_another_part(editor, action):
     assert editor.evaluate("S.vba") == macro
     assert not editor.evaluate("S.iptUrl")
     assert not editor.is_visible("#buildModal")
+
+
+def test_logout_protects_sample_link(editor):
+    editor.click(".brand-home")
+    editor.click("#logout")
+    editor.click("#confirmLogout")
+    editor.wait_for_url("http://cadgen.test/")
+    editor.goto("http://cadgen.test/app?sample=ring")
+    editor.wait_for_selector("#signIn")
+    assert editor.text_content("#signIn") == "/app?sample=ring"
+    assert editor.is_hidden("#workspaceUI")
+    assert editor.locator("#view canvas").count() == 0
